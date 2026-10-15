@@ -14,6 +14,12 @@
 	--popout-shadow: rgb(0 0 0 / 0.14);
 }
 
+/* Micup: popouts take the menu corner and cast the popout shadow of the coal and dark elevation scale. */
+:global(html:is(.theme-coal, .theme-dark)) .popout {
+	--popout-radius: var(--radius-xl);
+	box-shadow: var(--shadow-lg);
+}
+
 .popouts {
 	background: none;
 	inset: 0;

@@ -64,7 +64,10 @@ import {
 	isMutedOrDeafened,
 	isPermissionDeniedError,
 } from '@app/features/voice/engine/v2/VoiceEngineV2AppAdapterAssertions';
-import {getCameraCaptureDimensions} from '@app/features/voice/engine/v2/VoiceEngineV2AppCameraResolutionPresets';
+import {
+	getCameraCaptureDimensions,
+	getCameraVideoEncoding,
+} from '@app/features/voice/engine/v2/VoiceEngineV2AppCameraResolutionPresets';
 import {
 	runCameraTransition,
 	type VoiceEngineV2AppCameraTransitionOutcome,
@@ -99,6 +102,7 @@ import {
 	resolveRuntimeVoiceProcessing,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime';
 import {applyBackgroundProcessor, clearCameraVideoProcessor} from '@app/features/voice/utils/VideoBackgroundProcessor';
+import {getEffectiveVideoQualityProfile} from '@app/features/voice/utils/VideoQualityEntitlement';
 import {readVoiceInputProcessor, VoiceInputTrackProcessor} from '@app/features/voice/utils/VoiceInputProcessor';
 import {
 	isVoicePermissionMuteActive,
@@ -1248,7 +1252,8 @@ export class VoiceEngineV2AppMediaExecutionAdapter extends Store {
 		if (typeof options.frameRate === 'number') constraints.frameRate = {ideal: options.frameRate};
 		if (Object.keys(constraints).length === 0) return;
 		try {
-			await track.mediaStreamTrack.applyConstraints(constraints);
+			const sourceTrack = track.mediaStream?.getVideoTracks()[0] ?? track.mediaStreamTrack;
+			await sourceTrack.applyConstraints(constraints);
 		} catch (error) {
 			logger.warn('Failed to apply in-place camera constraints', {error, constraints});
 		}
@@ -1258,21 +1263,30 @@ export class VoiceEngineV2AppMediaExecutionAdapter extends Store {
 		track: LocalVideoTrack,
 		options: VoiceEngineV2CameraEncodingOptions,
 	): Promise<void> {
-		if (typeof options.maxBitrateBps !== 'number') return;
-		const sender = track.sender;
-		if (!sender) {
+		if (typeof options.maxBitrateBps !== 'number' && typeof options.frameRate !== 'number') return;
+		const senders = new Set([
+			track.sender,
+			...Array.from(track.simulcastCodecs?.values() ?? [], (codec) => codec.sender),
+		]);
+		senders.delete(undefined);
+		if (senders.size === 0) {
 			logger.warn('Failed to apply in-place camera bitrate: no sender');
 			return;
 		}
-		const senderParameters = sender.getParameters();
-		const encodings = senderParameters.encodings?.length ? senderParameters.encodings : [{}];
-		const alreadyApplied = encodings.every((encoding) => encoding.maxBitrate === options.maxBitrateBps);
-		if (alreadyApplied) return;
-		senderParameters.encodings = encodings.map((encoding) => ({...encoding, maxBitrate: options.maxBitrateBps}));
-		try {
-			await sender.setParameters(senderParameters);
-		} catch (error) {
-			logger.warn('Failed to apply in-place camera bitrate', {error, maxBitrateBps: options.maxBitrateBps});
+		for (const sender of senders) {
+			if (!sender) continue;
+			const senderParameters = sender.getParameters();
+			const encodings = senderParameters.encodings?.length ? senderParameters.encodings : [{}];
+			senderParameters.encodings = encodings.map((encoding) => ({
+				...encoding,
+				...(typeof options.maxBitrateBps === 'number' ? {maxBitrate: options.maxBitrateBps} : {}),
+				...(typeof options.frameRate === 'number' ? {maxFramerate: options.frameRate} : {}),
+			}));
+			try {
+				await sender.setParameters(senderParameters);
+			} catch (error) {
+				logger.warn('Failed to apply in-place camera encoding', {error, options});
+			}
 		}
 	}
 
@@ -1302,6 +1316,8 @@ export class VoiceEngineV2AppMediaExecutionAdapter extends Store {
 			assertObjectLike<SetCameraEnabledOptions>(options, 'setCameraEnabled.options');
 		}
 		const room = this.getActiveRoom();
+		const epoch = this.microphoneSessionEpoch;
+		const isCurrent = () => epoch === this.microphoneSessionEpoch && room === this.getActiveRoom();
 		const {sendUpdate = true, ...restOptions} = options || {};
 		if (!room?.localParticipant) {
 			logger.warn('No room or local participant');
@@ -1313,21 +1329,30 @@ export class VoiceEngineV2AppMediaExecutionAdapter extends Store {
 			currentlyEnabled: room.localParticipant.isCameraEnabled ?? false,
 		});
 		const outcome = await runCameraTransition({
+			...{isCurrent},
 			enabled,
 			sendUpdate,
-			publish: () => this.publishCameraTransition(room, enabled, restOptions),
+			publish: () => {
+				if (!isCurrent()) throw new Error('Camera transition session ended');
+				return this.publishCameraTransition(room, enabled, restOptions);
+			},
 			readActualEnabled: () => room.localParticipant?.isCameraEnabled ?? false,
 			onPermissionDenied: () => {
+				if (!isCurrent()) return;
 				this.transitionMediaState({type: 'camera.failure', actualEnabled: false, permissionDenied: true});
 			},
-			onSuccessSettled: () => updateLocalParticipantFromRoom(room),
+			onSuccessSettled: () => {
+				if (isCurrent()) updateLocalParticipantFromRoom(room);
+			},
 			onFailure: (actual, error) => {
+				if (!isCurrent()) return;
 				logger.error('Failed', {enabled, error});
 				this.transitionMediaState({type: 'camera.failure', actualEnabled: actual});
 				updateLocalParticipantFromRoom(room);
 			},
 			rethrowOnFailure: false,
 		});
+		if (!isCurrent()) return 'failed';
 		if (outcome === 'applied') {
 			this.transitionMediaState({type: 'camera.success', enabled});
 			logger.info('Success', {enabled});
@@ -1341,9 +1366,19 @@ export class VoiceEngineV2AppMediaExecutionAdapter extends Store {
 		restOptions: Omit<SetCameraEnabledOptions, 'sendUpdate'>,
 	): Promise<void> {
 		const participant = room.localParticipant;
+		const epoch = this.microphoneSessionEpoch;
+		const isCurrent = () => epoch === this.microphoneSessionEpoch && room === this.getActiveRoom();
 		assert.ok(participant, 'camera transition requires a local participant');
 		assertBoolean(enabled, 'publishCameraTransition.enabled');
+		let capturedCameraTrack: LocalTrack | undefined;
+		const ensureCurrent = async () => {
+			if (isCurrent()) return;
+			capturedCameraTrack?.stop();
+			if (capturedCameraTrack) await participant.unpublishTrack(capturedCameraTrack);
+			throw new Error('Camera transition session ended');
+		};
 		await this.enforceCameraPublicationCap(participant, enabled ? 'before camera enable' : 'before camera disable');
+		await ensureCurrent();
 		if (!enabled) {
 			this.unbindCameraLifecycle();
 			const cameraTrack = getLocalCameraPublications(participant)[0]?.track as LocalVideoTrack | undefined;
@@ -1351,20 +1386,35 @@ export class VoiceEngineV2AppMediaExecutionAdapter extends Store {
 				await clearCameraVideoProcessor(cameraTrack);
 			}
 		}
+		const profile = getEffectiveVideoQualityProfile();
+		const resolution = getCameraCaptureDimensions(VoiceSettings.cameraResolution, profile);
 		const captureOptions: VideoCaptureOptions = {
-			resolution: getCameraCaptureDimensions(VoiceSettings.getCameraResolution()),
+			resolution,
 			...restOptions,
 		};
 		if (enabled) {
-			const publishOptions = buildCameraPublishOptions();
-			await participant.setCameraEnabled(true, captureOptions, publishOptions);
+			const codecOptions = buildCameraPublishOptions();
+			const publishOptions: TrackPublishOptions = {
+				...codecOptions,
+				videoEncoding: {
+					...getCameraVideoEncoding(VoiceSettings.cameraResolution, profile),
+					...codecOptions.videoEncoding,
+					maxFramerate: resolution.frameRate,
+				},
+			};
+			const publication = await participant.setCameraEnabled(true, captureOptions, publishOptions);
+			capturedCameraTrack = publication?.track;
+			await ensureCurrent();
 			await this.enforceCameraPublishCodecPolicy(participant, publishOptions);
+			await ensureCurrent();
 		} else {
 			await participant.setCameraEnabled(false, captureOptions);
 		}
 		await this.enforceCameraPublicationCap(participant, enabled ? 'after camera enable' : 'after camera disable');
+		await ensureCurrent();
 		if (enabled) {
 			await this.applyBackgroundToCamera(participant);
+			await ensureCurrent();
 			const cameraPublication = Array.from(participant.videoTrackPublications.values()).find(
 				(pub) => pub.source === Track.Source.Camera,
 			);
@@ -1395,7 +1445,10 @@ export class VoiceEngineV2AppMediaExecutionAdapter extends Store {
 				);
 			}
 			await participant.unpublishTrack(track, false);
-			publishOptions = buildCameraPublishOptions(violation.alternative);
+			publishOptions = {
+				...buildCameraPublishOptions(violation.alternative),
+				videoEncoding: publishOptions.videoEncoding,
+			};
 			await participant.publishTrack(track, {...publishOptions, source: Track.Source.Camera});
 		}
 	}
@@ -1459,6 +1512,45 @@ export class VoiceEngineV2AppMediaExecutionAdapter extends Store {
 		}
 		assert.ok(this.mediaStateSnapshot !== null, 'refreshCameraCapture pre-condition: snapshot present');
 		const refresh = async () => this.refreshCameraCaptureNow(room);
+		const pendingRefresh = this.cameraCaptureRefreshQueue.then(refresh, refresh);
+		this.cameraCaptureRefreshQueue = pendingRefresh.catch(() => {});
+		return pendingRefresh;
+	}
+
+	async refreshCameraQuality(room?: Room | null): Promise<void> {
+		const refresh = async () => {
+			const activeRoom = room === undefined ? this.getActiveRoom() : room;
+			if (!activeRoom || activeRoom !== this.getActiveRoom()) return;
+			const participant = activeRoom.localParticipant;
+			if (!participant.isCameraEnabled) return;
+			const track = getLocalCameraPublications(participant)[0]?.track as LocalVideoTrack | undefined;
+			if (!track) return;
+			const dimensions = getCameraCaptureDimensions(VoiceSettings.cameraResolution, getEffectiveVideoQualityProfile());
+			const sourceTrack = track.mediaStream?.getVideoTracks()[0] ?? track.mediaStreamTrack;
+			const constraints = sourceTrack.getConstraints();
+			const requestedValue = (value: ConstrainULong | ConstrainDouble | undefined) =>
+				typeof value === 'number' ? value : (value?.exact ?? value?.ideal);
+			if (
+				requestedValue(constraints.width) === dimensions.width &&
+				requestedValue(constraints.height) === dimensions.height &&
+				requestedValue(constraints.frameRate) === dimensions.frameRate
+			)
+				return;
+			const epoch = this.microphoneSessionEpoch;
+			const isCurrent = () => epoch === this.microphoneSessionEpoch && activeRoom === this.getActiveRoom();
+			await clearCameraVideoProcessor(track);
+			if (!isCurrent()) return;
+			await this.applyCameraEncodingConstraints(track, dimensions);
+			if (!isCurrent()) return;
+			await this.applyCameraEncodingBitrate(track, dimensions);
+			if (!isCurrent()) return;
+			await this.applyBackgroundToCamera(participant);
+			if (!isCurrent()) {
+				await clearCameraVideoProcessor(track);
+				return;
+			}
+			updateLocalParticipantFromRoom(activeRoom);
+		};
 		const pendingRefresh = this.cameraCaptureRefreshQueue.then(refresh, refresh);
 		this.cameraCaptureRefreshQueue = pendingRefresh.catch(() => {});
 		return pendingRefresh;

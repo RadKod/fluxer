@@ -239,3 +239,12 @@
 		overflow-wrap: anywhere;
 	}
 }
+
+/* Micup: in the coal and dark themes the head row carries a thin violet band along its foot and a faint violet tone
+   rising into it; the names over it stay solid. */
+:global(html:is(.theme-coal, .theme-dark)) .headRow {
+	background:
+		linear-gradient(90deg, transparent, color-mix(in srgb, var(--premium-violet) 70%, transparent) 75%, transparent)
+		bottom / 100% 0.125rem no-repeat,
+		linear-gradient(0deg, color-mix(in srgb, var(--premium-violet) 9%, transparent), transparent 70%);
+}

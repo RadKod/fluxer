@@ -416,13 +416,24 @@
 	border-color: transparent;
 }
 
-/* Micup: in the coal and dark themes a selected or hovered rail tile is a soft gray lift like the feed's
-   selected row, not solid white, and its glyph stays light. Set on the tiles themselves, so their brand-primary rules and
-   the Discovery/Feed inline styles follow while folders keep the real accent. */
-:global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style)))
-:is(.fluxerButtonIcon, .guildIconNoImage, .createGuildButtonIcon) {
-	--brand-primary: color-mix(in srgb, var(--guild-list-foreground) 88%, var(--text-primary) 12%);
-	--text-on-brand-primary: var(--text-primary);
+/* Micup: in the coal and dark themes the rail pill of the current page carries the signal color and its glow; hover and
+   unread pills take the light tint of the accent. The color change eases while the pill height keeps its motion tween. */
+:global(html:is(.theme-coal, .theme-dark))
+	:is([aria-current='page'], [data-selected='true']:not([data-expanded]), .createGuildButton:has([aria-current='page']))
+	.guildIndicatorBar {
+	background-color: var(--accent-signal);
+	box-shadow: var(--glow-signal);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .guildIndicatorBar {
+	background-color: var(--brand-primary-light);
+	transition:
+		background-color var(--duration-hover) var(--ease-out-quart),
+		box-shadow var(--duration-hover) var(--ease-out-quart);
+}
+
+:global(html.reduced-motion:is(.theme-coal, .theme-dark)) .guildIndicatorBar {
+	transition: none;
 }
 
 .guildDividerSlot {

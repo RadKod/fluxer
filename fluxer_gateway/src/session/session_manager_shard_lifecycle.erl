@@ -146,10 +146,30 @@ handle_existing_pending(
             )
     end.
 
+%% The node session limit (FLUXER_GATEWAY_MAX_SESSIONS) is checked here, on the owner, before
+%% anything is spent on the Identify fetch, and again in session_manager_shard_start once the
+%% fetch completes.
 -spec try_start_identify(map(), pid(), gen_server:from(), state(), session_id()) ->
     {reply, start_reply(), state()} | {noreply, state()}.
 try_start_identify(Request, SocketPid, From, State, SessionId) ->
-    start_identify_fetch(Request, SocketPid, SessionId, From, State).
+    case gateway_ip_connections:admit_session() of
+        ok ->
+            try_start_rate_limited_identify(Request, SocketPid, From, State, SessionId);
+        {error, session_at_capacity} ->
+            {reply, {error, session_at_capacity}, State}
+    end.
+
+-spec try_start_rate_limited_identify(map(), pid(), gen_server:from(), state(), session_id()) ->
+    {reply, start_reply(), state()} | {noreply, state()}.
+try_start_rate_limited_identify(Request, SocketPid, From, State, SessionId) ->
+    Attempts = maps:get(identify_attempts, State),
+    case session_manager_shard_drain:check_identify_rate_limit(Attempts) of
+        {ok, NewAttempts} ->
+            NewState = State#{identify_attempts := NewAttempts},
+            start_identify_fetch(Request, SocketPid, SessionId, From, NewState);
+        {error, rate_limited} ->
+            {reply, {error, identify_rate_limited}, State}
+    end.
 
 -spec start_session_process(map(), session_id(), #{session_id() => session_ref()}, state()) ->
     {reply, start_reply(), state()}.

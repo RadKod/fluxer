@@ -367,3 +367,70 @@
 :global(html:is(.theme-coal, .theme-dark)) .button.danger:active:not(:disabled):not([data-disabled]) {
 	background-color: hsl(355.2, calc(33.3% * var(--saturation-factor)), 14.7%);
 }
+
+/* Micup: coal and dark buttons. White primary with ink text and a border equal to the fill, translucent secondary on
+   the edge border, a short press scale on every variant. The keyboard focus ring comes from FocusRing. */
+:global(html:is(.theme-coal, .theme-dark)) .button {
+	transition:
+		background-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		border-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		box-shadow var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		opacity var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		transform var(--duration-press, 100ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(html:is(.theme-coal, .theme-dark):not(.reduced-motion)) .button:active:not(:disabled):not([data-disabled]) {
+	transform: scale(0.98);
+}
+
+/* Micup: the primary button is the blue-violet action color with white text in the coal and dark themes; hover and
+   press step the fill darker. The accent tokens stay white for everything else. */
+:global(html:is(.theme-coal, .theme-dark)) .button.primary {
+	background-color: var(--button-primary-fill);
+	border-color: var(--button-primary-fill);
+	color: var(--button-primary-text);
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.button.primary:hover:not(:disabled):not([data-disabled]),
+:global(html:is(.theme-coal, .theme-dark))
+	.button.primary[data-context-menu-open='true']:not(:disabled):not([data-disabled]) {
+	background-color: var(--button-primary-active-fill);
+	border-color: var(--button-primary-active-fill);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .button.primary:active:not(:disabled):not([data-disabled]) {
+	background-color: var(--button-primary-pressed-fill);
+	border-color: var(--button-primary-pressed-fill);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .button.secondary {
+	background-color: var(--button-secondary-fill);
+	border-color: var(--background-modifier-accent);
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.button.secondary:hover:not(:disabled):not([data-disabled]),
+:global(html:is(.theme-coal, .theme-dark))
+	.button.secondary[data-context-menu-open='true']:not(:disabled):not([data-disabled]) {
+	background-color: var(--button-secondary-active-fill);
+	border-color: var(--background-modifier-accent-focus);
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.button.ghost:hover:not(:disabled):not([data-disabled]) {
+	background-color: color-mix(in srgb, currentColor 10%, transparent);
+}

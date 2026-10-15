@@ -25,7 +25,7 @@ interface DMListPageRowProps {
 	accent?: boolean;
 }
 
-// Micup: one row of the DM list (Friends, Personal notes), also the rows of the feed sidebar.
+// A row shared by the DM list and the feed sidebar.
 export const DMListPageRow = ({icon: RowIcon, label, selected, onClick, accent = false}: DMListPageRowProps) => (
 	<FocusRing offset={-2} data-flx="channel.direct-message.dm-list-page-row.focus-ring">
 		<button

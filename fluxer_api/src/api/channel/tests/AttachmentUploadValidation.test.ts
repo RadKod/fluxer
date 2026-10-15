@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {createTestAccount} from '@app/api/auth/tests/AuthTestUtils';
+import {MessagePersistenceService} from '@app/api/channel/services/message/MessagePersistenceService';
 import {
 	createChannel,
 	createGuild,
@@ -9,6 +10,7 @@ import {
 } from '@app/api/channel/tests/AttachmentTestUtils';
 import type {MediaProxyMetadataRequest} from '@app/api/infrastructure/IMediaService';
 import {setInjectedMediaService} from '@app/api/middleware/ServiceRegistry';
+import {getGuildRepository} from '@app/api/middleware/ServiceSingletons';
 import {type ApiTestHarness, createApiTestHarness} from '@app/api/test/ApiTestHarness';
 import {HTTP_STATUS} from '@app/api/test/TestConstants';
 import {TestMediaService} from '@app/api/test/TestMediaService';
@@ -36,6 +38,97 @@ describe('Attachment Upload Validation', () => {
 	});
 	describe('File Validation', () => {
 		describe('size limits', () => {
+			it('reads storage metadata once per attachment when sending ten attachments', async () => {
+				const account = await createTestAccount(harness);
+				const guild = await createGuild(harness, account.token, 'Attachment Storage Reads');
+				const channel = await createChannel(harness, account.token, guild.id, 'test-channel');
+				const files = Array.from({length: 10}, (_, index) => ({
+					index,
+					filename: `file-${index}.txt`,
+					data: Buffer.from('attachment bytes'),
+				}));
+				const getMetadata = harness.storageService.getObjectMetadata.bind(harness.storageService);
+				let activeReads = 0;
+				let peakReads = 0;
+				const metadataSpy = vi
+					.spyOn(harness.storageService, 'getObjectMetadata')
+					.mockImplementation(async (...args) => {
+						peakReads = Math.max(peakReads, ++activeReads);
+						await new Promise<void>((resolve) => setImmediate(resolve));
+						activeReads--;
+						return getMetadata(...args);
+					});
+				const copyObject = harness.storageService.copyObjectWithMetadataStripping.bind(harness.storageService);
+				const guildLookup = vi.spyOn(getGuildRepository(), 'findUnique');
+				const copySpy = vi
+					.spyOn(harness.storageService, 'copyObjectWithMetadataStripping')
+					.mockImplementation(async (params) => {
+						guildLookup.mockClear();
+						return copyObject(params);
+					});
+				try {
+					const {response, json} = await sendMessageWithAttachments(
+						harness,
+						account.token,
+						channel.id,
+						{attachments: files.map(({index, filename}) => ({id: index, filename}))},
+						files,
+					);
+					expect(response.status).toBe(200);
+					expect(json.attachments).toHaveLength(10);
+					expect(metadataSpy).toHaveBeenCalledTimes(10);
+					expect(peakReads).toBe(10);
+					expect(guildLookup).not.toHaveBeenCalled();
+				} finally {
+					metadataSpy.mockRestore();
+					copySpy.mockRestore();
+					guildLookup.mockRestore();
+				}
+			});
+			it.each([false, true])(
+				'checks final bytes against the target guild with foreign features: %s',
+				async (foreignGuild) => {
+					const account = await createTestAccount(harness);
+					const guild = await createGuild(harness, account.token, 'Final Attachment Bytes');
+					const channel = await createChannel(harness, account.token, guild.id, 'test-channel');
+					const copySpy = vi.spyOn(harness.storageService, 'copyObjectWithMetadataStripping').mockResolvedValue({
+						contentType: 'image/png',
+						contentLength: 25 * 1024 * 1024 + 1,
+						contentHash: 'processed-content',
+					});
+					const createMessage = MessagePersistenceService.prototype.createMessage;
+					const persistenceSpy = vi
+						.spyOn(MessagePersistenceService.prototype, 'createMessage')
+						.mockImplementation(function (this: MessagePersistenceService, params) {
+							return createMessage.call(
+								this,
+								foreignGuild
+									? {
+											...params,
+											guild: {...params.guild!, id: '999999', features: ['BOOST_LEVEL_3']},
+										}
+									: params,
+							);
+						});
+					try {
+						const {response} = await sendMessageWithAttachments(
+							harness,
+							account.token,
+							channel.id,
+							{attachments: [{id: 0, filename: 'final.png'}]},
+							[{index: 0, filename: 'final.png', data: loadFixture('yeah.png')}],
+						);
+						expect(response.status).toBe(400);
+						expect(harness.storageService.deleteObjectSpy).toHaveBeenCalledWith(
+							expect.any(String),
+							expect.stringContaining(`attachments/${channel.id}/`),
+						);
+					} finally {
+						copySpy.mockRestore();
+						persistenceSpy.mockRestore();
+					}
+				},
+			);
 			it('should reject files exceeding size limits', async () => {
 				const account = await createTestAccount(harness);
 				const guild = await createGuild(harness, account.token, 'Too Large File Test Guild');

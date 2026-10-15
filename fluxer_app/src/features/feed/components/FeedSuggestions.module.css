@@ -76,6 +76,21 @@
 	white-space: nowrap;
 }
 
+/* The online count after the member count, behind a green dot. */
+.online {
+	margin-inline-start: 0.5rem;
+}
+
+.onlineDot {
+	display: inline-block;
+	width: 0.5rem;
+	height: 0.5rem;
+	margin-inline-end: 0.25rem;
+	border-radius: var(--radius-full);
+	background-color: var(--status-online);
+	vertical-align: 0.0625rem;
+}
+
 .action {
 	flex-shrink: 0;
 }
@@ -96,4 +111,98 @@
 	.section .row .action {
 		min-height: 2.75rem;
 	}
+}
+
+/* Micup: coal and dark. The sections lie flat on the rail under the profile card, a full-width hairline between
+   them, and fade in once when the picks arrive; rows take a rounded hover, the actions a pill. */
+@keyframes sectionIn {
+	from {
+		opacity: 0;
+		transform: translateY(0.25rem);
+	}
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .section {
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background-color: transparent;
+	animation: sectionIn var(--duration-popout, 160ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)) both;
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .section + .section {
+	padding-top: 0.875rem;
+	border-top: 0.0625rem solid var(--border-color);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .heading {
+	font-size: 0.8125rem;
+	font-weight: 700;
+}
+
+/* The rows reach into the rail's padding, so their text lines up with the heading and the hover has room. */
+:global(html:is(.theme-coal, .theme-dark)) .list {
+	gap: 0.125rem;
+	margin-inline: -0.5rem;
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .row {
+	box-sizing: border-box;
+	padding: 0.25rem 0.5rem;
+	border-radius: 0.5rem;
+	transition: background-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(
+			html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+				.window-focus-activation-guard
+			)
+		)
+		.row:hover {
+		background-color: var(--background-modifier-hover);
+	}
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .detail {
+	color: var(--text-tertiary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .row .communityIcon {
+	border-radius: 30%;
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .action {
+	border-radius: var(--radius-full);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .joined {
+	color: var(--brand-primary-light);
+}
+
+:global(html.reduced-motion) .section {
+	animation: none;
+}
+
+:global(html.reduced-motion) .row {
+	transition: none;
+}
+
+/* Micup: the Follow and Join buttons beside the feed are transparent with a hairline and the primary text in the coal
+   and dark themes; four parts to outrank the coal primary button rules. Following keeps its own look. */
+:global(html:is(.theme-coal, .theme-dark)) .section .row .actionSoft {
+	border-color: var(--border-color-hover);
+	background-color: transparent;
+	color: var(--text-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(html:is(.theme-coal, .theme-dark)) .section .row .actionSoft:hover:not(:disabled) {
+		border-color: var(--background-modifier-accent-focus);
+		background-color: var(--background-modifier-hover);
+	}
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .section .row .actionSoft:active:not(:disabled) {
+	background-color: var(--background-modifier-selected);
 }

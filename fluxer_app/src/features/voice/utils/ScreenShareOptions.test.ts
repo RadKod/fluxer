@@ -8,6 +8,7 @@ import {
 	resolveScreenShareDegradationPreference,
 	resolveScreenShareFrameRate,
 	resolveScreenShareLayering,
+	resolveScreenShareQualityPick,
 	resolveScreenShareTarget,
 } from '@app/features/voice/utils/ScreenShareOptions';
 import {describe, expect, it, vi} from 'vitest';
@@ -87,6 +88,99 @@ describe('display capture constraints', () => {
 });
 
 describe('screen share quality', () => {
+	it('keeps both operator and personal profiles without granting their cross product', () => {
+		const input = {
+			mode: 'custom' as const,
+			storedResolution: 'high' as const,
+			storedFrameRate: 30,
+			entitled: false,
+			context: 'display' as const,
+			sourceDimensions: null,
+			hintSetting: 'auto' as const,
+			profile: {
+				maxHeight: 1080,
+				maxFrameRate: 30,
+				profiles: [
+					{maxHeight: 720, maxFrameRate: 30},
+					{maxHeight: 1080, maxFrameRate: 15},
+				],
+			},
+		};
+		expect(resolveScreenShareTarget(input)).toMatchObject({resolution: 'high', frameRate: 15});
+		expect(resolveScreenShareTarget({...input, storedResolution: 'medium'})).toMatchObject({
+			resolution: 'medium',
+			frameRate: 30,
+		});
+		expect(resolveScreenShareQualityPick(input, {axis: 'frameRate', frameRate: 30})).toBeNull();
+		expect(
+			resolveScreenShareQualityPick({...input, storedResolution: 'medium'}, {axis: 'resolution', resolution: 'high'}),
+		).toEqual({streamingMode: 'custom', screenshareResolution: 'high', videoFrameRate: 15});
+	});
+	it('allows guild S1 720p60 without allowing 1080p or 4K', () => {
+		const input = {
+			mode: 'custom' as const,
+			storedResolution: 'medium' as const,
+			storedFrameRate: 60,
+			entitled: false,
+			profile: {maxHeight: 720, maxFrameRate: 60},
+			context: 'display' as const,
+			sourceDimensions: null,
+			hintSetting: 'auto' as const,
+		};
+		expect(resolveScreenShareTarget(input)).toMatchObject({resolution: 'medium', frameRate: 60, tierLimited: false});
+		for (const resolution of ['high', 'source'] as const) {
+			expect(resolveScreenShareQualityPick(input, {axis: 'resolution', resolution})).toBeNull();
+			expect(resolveScreenShareTarget({...input, storedResolution: resolution})).toMatchObject({
+				resolution: 'medium',
+				frameRate: 60,
+				tierLimited: true,
+			});
+		}
+	});
+
+	it('allows guild S2 1080p60 and rejects 4K while personal premium retains 4K', () => {
+		const input = {
+			mode: 'custom' as const,
+			storedResolution: 'high' as const,
+			storedFrameRate: 60,
+			entitled: false,
+			profile: {maxHeight: 1080, maxFrameRate: 60},
+			context: 'display' as const,
+			sourceDimensions: null,
+			hintSetting: 'auto' as const,
+		};
+		expect(resolveScreenShareTarget(input)).toMatchObject({resolution: 'high', frameRate: 60});
+		expect(resolveScreenShareQualityPick(input, {axis: 'resolution', resolution: 'source'})).toBeNull();
+		expect(resolveScreenShareTarget({...input, storedResolution: 'source'})).toMatchObject({resolution: 'high'});
+		expect(
+			resolveScreenShareTarget({...input, profile: {maxHeight: 2160, maxFrameRate: 60}, storedResolution: 'source'}),
+		).toMatchObject({resolution: 'source', frameRate: 60});
+	});
+
+	it('clamps presets and keeps the software encoder budget below the guild profile', () => {
+		const input = {
+			mode: 'gaming' as const,
+			storedResolution: 'source' as const,
+			storedFrameRate: 60,
+			entitled: false,
+			profile: {maxHeight: 720, maxFrameRate: 60},
+			context: 'display' as const,
+			sourceDimensions: null,
+			hintSetting: 'auto' as const,
+		};
+		expect(resolveScreenShareTarget(input)).toMatchObject({resolution: 'medium', frameRate: 60});
+		expect(resolveScreenShareTarget({...input, softwareEncoderClamp: true})).toMatchObject({
+			resolution: 'medium',
+			frameRate: 30,
+		});
+		expect(
+			resolveScreenShareQualityPick(
+				{...input, mode: 'custom', storedFrameRate: 30},
+				{axis: 'frameRate', frameRate: 60},
+			),
+		).toMatchObject({videoFrameRate: 60});
+	});
+
 	it('uses the 1080p30 preset and lands the faster rungs on 60 FPS', () => {
 		expect(targetOf()).toMatchObject({resolution: 'high', frameRate: 30});
 		expect(resolveScreenShareFrameRate(120)).toBe(60);

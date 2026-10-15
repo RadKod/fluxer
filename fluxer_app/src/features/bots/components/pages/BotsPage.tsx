@@ -134,7 +134,7 @@ export const BotsPage = observer(function BotsPage() {
 								{application.name}
 							</h2>
 							<p className={styles.appDescription} data-flx="discovery.apps.app-description">
-								{application.description}
+								{application.description ?? application.bot?.bio}
 							</p>
 							<Button
 								onClick={() => openOAuthAuthorizeModalFromUrl(buildBotInviteUrl({applicationId, permissions}))}

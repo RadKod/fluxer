@@ -37,7 +37,7 @@ response_for_mode(undrain, Req) ->
 
 -spec readiness_response(cowboy_req:req()) -> {200 | 403 | 503, binary()}.
 readiness_response(Req) ->
-    case is_loopback_request(Req) of
+    case is_loopback_request(Req) orelse is_readiness_network_request(Req) of
         false ->
             {403, <<"FORBIDDEN">>};
         true ->
@@ -105,6 +105,18 @@ activate_drain() ->
 deactivate_drain() ->
     gateway_cluster_handoff:undrain().
 
+%% An edge probing readiness over the private network (FLUXER_GATEWAY_READINESS_ALLOWED_CIDRS).
+%% Judged by the socket peer, never a forwarded header. Drain and undrain stay loopback only.
+-spec is_readiness_network_request(cowboy_req:req()) -> boolean().
+is_readiness_network_request(Req) ->
+    case fluxer_gateway_env:get(readiness_allowed_networks) of
+        [_ | _] = Networks ->
+            {Ip, _Port} = cowboy_req:peer(Req),
+            gateway_metrics_access:is_peer_allowed(Ip, Networks);
+        _ ->
+            false
+    end.
+
 -spec is_loopback_request(cowboy_req:req()) -> boolean().
 is_loopback_request(Req) ->
     case cowboy_req:peer(Req) of
@@ -132,5 +144,68 @@ cluster_rpc_gate_readiness_test() ->
             _ -> persistent_term:put(Key, Previous)
         end
     end.
+
+readiness_allowed_networks_reach_readiness_only_test() ->
+    Networks = [{{10, 0, 0, 0}, 24}],
+    with_runtime_config(
+        #{cluster_enabled => true, readiness_allowed_networks => Networks}, fun() ->
+            persistent_term:erase({fluxer_gateway, draining}),
+            Allowed = #{peer => {{10, 0, 0, 7}, 1}},
+            ?assertEqual({503, <<"DRAINING">>}, readiness_response(Allowed)),
+            ?assertEqual(
+                {403, <<"FORBIDDEN">>}, readiness_response(#{peer => {{10, 0, 1, 7}, 1}})
+            ),
+            ?assertEqual({403, <<"FORBIDDEN">>}, drain_response(Allowed)),
+            ?assertNot(gateway_node_router:is_draining()),
+            ?assertEqual({403, <<"FORBIDDEN">>}, undrain_response(Allowed))
+        end
+    ).
+
+readiness_without_allowed_networks_answers_loopback_only_test() ->
+    with_runtime_config(#{cluster_enabled => false}, fun() ->
+        persistent_term:erase({fluxer_gateway, draining}),
+        ?assertEqual({200, <<"OK">>}, readiness_response(#{peer => {{127, 0, 0, 1}, 1}})),
+        ?assertEqual(
+            {403, <<"FORBIDDEN">>}, readiness_response(#{peer => {{127, 0, 0, 2}, 1}})
+        ),
+        ?assertEqual({403, <<"FORBIDDEN">>}, readiness_response(#{peer => {{10, 0, 0, 7}, 1}}))
+    end).
+
+with_runtime_config(Config, Fun) ->
+    Key = {fluxer_gateway, runtime_config},
+    Previous = persistent_term:get(Key, undefined),
+    persistent_term:put(Key, Config),
+    try
+        Fun()
+    after
+        case Previous of
+            undefined -> persistent_term:erase(Key);
+            _ -> persistent_term:put(Key, Previous)
+        end
+    end.
+
+readiness_status_test() ->
+    ?assertEqual({200, <<"OK">>}, readiness_status(true)),
+    ?assertEqual({503, <<"DRAINING">>}, readiness_status(false)).
+
+undrain_status_test() ->
+    ?assertEqual({200, <<"READY">>}, undrain_status(ok)),
+    ?assertEqual({409, <<"HANDOFF_IN_FLIGHT">>}, undrain_status({error, handoff_in_flight})),
+    ?assertEqual({409, <<"UNAVAILABLE">>}, undrain_status({error, unavailable})).
+
+activate_drain_sets_draining_flag_test() ->
+    persistent_term:erase({fluxer_gateway, draining}),
+    ?assertEqual(ok, activate_drain()),
+    ?assert(gateway_node_router:is_draining()),
+    persistent_term:erase({fluxer_gateway, draining}).
+
+deactivate_drain_clears_draining_flag_test() ->
+    persistent_term:erase({fluxer_gateway, draining}),
+    ?assertEqual(ok, activate_drain()),
+    ?assert(gateway_node_router:is_draining()),
+    ?assertEqual(ok, deactivate_drain()),
+    ?assertNot(gateway_node_router:is_draining()),
+    ?assertEqual({200, <<"OK">>}, readiness_status(gateway_node_router:is_ready())),
+    persistent_term:erase({fluxer_gateway, draining}).
 
 -endif.

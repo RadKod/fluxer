@@ -56,3 +56,10 @@
 	word-break: break-word;
 	text-align: center;
 }
+
+/* Micup: the value bubble uses the tooltip surface (edge) in the coal and dark themes. */
+:global(html:is(.theme-coal, .theme-dark)) .tooltip {
+	--slider-tooltip-surface: var(--background-modifier-accent);
+	--slider-tooltip-border: var(--background-modifier-accent-focus);
+	--slider-tooltip-shadow: var(--shadow-md);
+}

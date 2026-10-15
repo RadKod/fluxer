@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import type {UserID} from '@app/api/BrandedTypes';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {UserGuildSettings} from '@app/api/models/UserGuildSettings';
@@ -9,16 +10,18 @@ import {mapUserSettingsToResponse} from '@app/api/user/UserMappers';
 
 interface UserAccountUpdatePropagatorDeps {
 	gatewayService: IGatewayService;
+	userRepository: UserRepository;
 }
 
 export class UserAccountUpdatePropagator {
 	constructor(private readonly deps: UserAccountUpdatePropagatorDeps) {}
 
 	async dispatchUserSettingsUpdate({userId, settings}: {userId: UserID; settings: UserSettings}): Promise<void> {
+		const user = await this.deps.userRepository.findUnique(userId);
 		await this.deps.gatewayService.dispatchPresence({
 			userId,
 			event: 'USER_SETTINGS_UPDATE',
-			data: mapUserSettingsToResponse({settings}),
+			data: mapUserSettingsToResponse({settings, user}),
 		});
 	}
 

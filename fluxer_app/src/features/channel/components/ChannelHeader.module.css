@@ -499,3 +499,17 @@
 :global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style))) .headerWrapper {
 	--background-secondary-lighter: var(--background-channel-header);
 }
+
+/* Micup: coal and dark header buttons hover with the palette hover overlay */
+:global(html:is(.theme-coal, .theme-dark)) .headerContainer:not(.headerContainerCallActive) {
+	--channel-header-hover-background: var(--background-modifier-hover);
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	:is(.iconButtonDefault, .iconButtonSelected):hover {
+	background-color: var(--channel-header-hover-background);
+}

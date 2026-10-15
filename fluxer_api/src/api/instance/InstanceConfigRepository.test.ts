@@ -738,6 +738,9 @@ describe('InstanceConfigRepository', () => {
 				premium_discount_percent: 10,
 				visionary_on_sale: true,
 				visionary_reward_item_ids: ['1420000000000000001'],
+				early_plus_badge_id: '1420000000000000002',
+				early_plus_open: true,
+				early_plus_opened_once: true,
 			};
 			await repository.setConfig('shop_config', JSON.stringify(row));
 

@@ -61,6 +61,8 @@ export const GUILD_COLUMNS = [
 	'name',
 	'vanity_url_code',
 	'icon_hash',
+	'color_secondary',
+	'icon_emoji_id',
 	'banner_hash',
 	'banner_width',
 	'banner_height',
@@ -174,6 +176,9 @@ export interface GuildRoleRow {
 	position: number;
 	hoist_position: number | null;
 	color: number;
+	// Micup: role appearance (gradient second colour, custom emoji icon).
+	color_secondary?: number | null;
+	icon_emoji_id?: EmojiID | null;
 	icon_hash: string | null;
 	unicode_emoji: string | null;
 	hoist: boolean;
@@ -318,3 +323,20 @@ export interface GuildMemberByUserIdRow {
 export const GUILD_MEMBER_BY_USER_ID_COLUMNS = ['user_id', 'guild_id'] as const satisfies ReadonlyArray<
 	keyof GuildMemberByUserIdRow
 >;
+
+// Micup: one writer at a time per guild resource kind (emoji, sticker, role, channel) while a limit is checked.
+export interface GuildResourceWriteGuardRow {
+	guild_id: GuildID;
+	owner: string;
+	operation_id: string;
+	resource_kind: string;
+	acquired_at: Date;
+}
+
+export const GUILD_RESOURCE_WRITE_GUARD_COLUMNS = [
+	'guild_id',
+	'owner',
+	'operation_id',
+	'resource_kind',
+	'acquired_at',
+] as const satisfies ReadonlyArray<keyof GuildResourceWriteGuardRow>;

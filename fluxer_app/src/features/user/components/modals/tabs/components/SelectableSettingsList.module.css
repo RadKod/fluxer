@@ -35,3 +35,9 @@
 	width: 0.875rem;
 	color: var(--background-primary);
 }
+
+/* Micup: a checked row of a settings list takes the accent in the coal and dark themes. */
+:global(html:is(.theme-coal, .theme-dark)) .checkboxChecked::before {
+	border-color: var(--brand-primary);
+	background-color: var(--brand-primary);
+}

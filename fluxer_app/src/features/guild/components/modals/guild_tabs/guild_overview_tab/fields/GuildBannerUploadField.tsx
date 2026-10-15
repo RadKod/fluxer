@@ -2,13 +2,17 @@
 
 import {ImagePreviewField} from '@app/features/app/components/shared/ImagePreviewField';
 import {
-	ANIMATED_BANNER_FEATURE,
 	ANIMATED_IMAGE_FORMATS,
+	IMAGE_MAX_SIZE_BYTES,
 	STATIC_IMAGE_FORMATS,
 	WIDE_IMAGE_ASPECT_RATIO_LABEL,
 } from '@app/features/app/config/I18nDisplayConstants';
-import {GlobalLimits} from '@app/features/app/utils/GlobalLimits';
+import {useAnimatedMediaPlaybackAllowed} from '@app/features/app/hooks/useAnimatedMediaPlayback';
+import {useHover} from '@app/features/app/hooks/useHover';
+import {useShouldAnimate} from '@app/features/app/hooks/useShouldAnimate';
+import {useViewportPlayback} from '@app/features/app/hooks/useViewportPlayback';
 import {AssetType, getAssetConfig} from '@app/features/expressions/components/modals/AssetCropModal';
+import {getAcceptStringFiltered} from '@app/features/expressions/utils/AssetFormatCopy';
 import {getAspectRatioFromDimensions} from '@app/features/expressions/utils/AssetImageGeometry';
 import {formatImageUploadMinimumHint} from '@app/features/expressions/utils/AssetUploadHintCopy';
 import styles from '@app/features/guild/components/modals/guild_tabs/guild_overview_tab/GuildOverviewTab.module.css';
@@ -18,11 +22,11 @@ import type {FormInputs} from '@app/features/guild/utils/guild_tabs/GuildOvervie
 import {formatFileSize} from '@app/features/messaging/utils/FileUtils';
 import {Button} from '@app/features/ui/button/Button';
 import * as AvatarUtils from '@app/features/user/utils/AvatarUtils';
-import {getAcceptString} from '@fluxer/constants/src/AssetFormatPolicy';
 import {GuildFeatures} from '@fluxer/constants/src/GuildConstants';
 import {msg} from '@lingui/core/macro';
 import {Trans, useLingui} from '@lingui/react/macro';
 import type React from 'react';
+import {useState} from 'react';
 import type {UseFormReturn} from 'react-hook-form';
 
 const BANNER_DESCRIPTOR = msg({
@@ -30,10 +34,10 @@ const BANNER_DESCRIPTOR = msg({
 	comment:
 		'Button or menu action label in the guild banner upload field. Keep it concise. Keep the tone plain and specific.',
 });
-const ANIMATED_BANNERS_REQUIRE_THE_COMMUNITY_FEATURE_DESCRIPTOR = msg({
-	message: 'Animated banners require the {animatedBannerFeature} community feature.',
+const ANIMATED_BANNER_BOOST_HINT_DESCRIPTOR = msg({
+	message: 'Boost to Level 3 to upload animated banners.',
 	comment:
-		'Description text in the guild banner upload field. Preserve {animatedBannerFeature}; it is inserted by code. Keep the tone plain and specific.',
+		'Upgrade hint and upload error for a community without the animated banner feature. Static uploads remain available.',
 });
 const BANNER_PREVIEW_DESCRIPTOR = msg({
 	message: 'Banner preview',
@@ -71,6 +75,21 @@ export const GuildBannerUploadField: React.FC<{
 	const {i18n} = useLingui();
 	const bannerConfig = getAssetConfig(AssetType.GUILD_BANNER);
 	const canUseAnimatedBanner = guild.features.has(GuildFeatures.ANIMATED_BANNER);
+	const [hoverRef, isHovering] = useHover();
+	const [isFocused, setIsFocused] = useState(false);
+	const [previewNode, setPreviewNode] = useState<HTMLElement | null>(null);
+	const viewportVisible = useViewportPlayback(previewNode);
+	const playbackAllowed =
+		useAnimatedMediaPlaybackAllowed({
+			isAnimated: Boolean(previewBannerUrl || guild.banner?.startsWith('a_')),
+		}) && viewportVisible;
+	const shouldAnimate = useShouldAnimate({
+		kind: 'banner',
+		isAnimated: Boolean(guild.banner?.startsWith('a_')),
+		isHovering,
+		isFocused,
+		entitlementOk: canUseAnimatedBanner,
+	});
 	const bannerFormats = canUseAnimatedBanner ? ANIMATED_IMAGE_FORMATS : STATIC_IMAGE_FORMATS;
 	const bannerMinimumSize = `${bannerConfig.minWidth}×${bannerConfig.minHeight}`;
 	const controller = useGuildImageAssetField({
@@ -78,7 +97,7 @@ export const GuildBannerUploadField: React.FC<{
 		fieldName: 'banner',
 		assetType: AssetType.GUILD_BANNER,
 		canManage: canManageGuild,
-		filePickerAccept: getAcceptString('banner', {animatedAllowed: canUseAnimatedBanner}),
+		filePickerAccept: getAcceptStringFiltered('banner', canUseAnimatedBanner),
 		previewUrl: previewBannerUrl,
 		setPreviewUrl: setPreviewBannerUrl,
 		setHasCleared: setHasClearedBanner,
@@ -86,9 +105,7 @@ export const GuildBannerUploadField: React.FC<{
 		gif: {
 			mode: 'require-feature',
 			isAllowed: () => canUseAnimatedBanner,
-			featureMissingMessage: i18n._(ANIMATED_BANNERS_REQUIRE_THE_COMMUNITY_FEATURE_DESCRIPTOR, {
-				animatedBannerFeature: ANIMATED_BANNER_FEATURE,
-			}),
+			featureMissingMessage: i18n._(ANIMATED_BANNER_BOOST_HINT_DESCRIPTOR),
 		},
 		aspectRatio: {
 			compute: computeAspectRatioFromBase64,
@@ -97,7 +114,7 @@ export const GuildBannerUploadField: React.FC<{
 		sourceModalTitle: i18n._(CHANGE_BANNER_DESCRIPTOR),
 		uploadHint: formatImageUploadMinimumHint(i18n, {
 			formats: bannerFormats,
-			maxSize: formatFileSize(i18n.locale, GlobalLimits.getAvatarMaxSize()),
+			maxSize: formatFileSize(i18n.locale, IMAGE_MAX_SIZE_BYTES),
 			minimumSize: bannerMinimumSize,
 			aspectRatio: WIDE_IMAGE_ASPECT_RATIO_LABEL,
 		}),
@@ -112,12 +129,21 @@ export const GuildBannerUploadField: React.FC<{
 		? (bannerAspectRatio ?? bannerConfig.aspectRatio)
 		: existingBannerAspectRatio;
 	const imageUrl =
-		previewBannerUrl ||
+		(previewBannerUrl && (!controller.isPreviewAnimated || (canUseAnimatedBanner && playbackAllowed))
+			? previewBannerUrl
+			: null) ||
 		(guild.banner && !hasClearedBanner
-			? AvatarUtils.getGuildBannerURL({id: guild.id, banner: guild.banner}, true)
+			? AvatarUtils.getGuildBannerURL({id: guild.id, banner: guild.banner}, shouldAnimate && playbackAllowed)
 			: null);
 	return (
-		<div data-flx="guild.guild-tabs.guild-overview-tab.fields.guild-banner-upload-field.div">
+		<div
+			ref={hoverRef}
+			onFocusCapture={() => setIsFocused(true)}
+			onBlurCapture={(event) => {
+				if (!event.currentTarget.contains(event.relatedTarget)) setIsFocused(false);
+			}}
+			data-flx="guild.guild-tabs.guild-overview-tab.fields.guild-banner-upload-field.div"
+		>
 			<div
 				className={styles.iconField}
 				data-flx="guild.guild-tabs.guild-overview-tab.fields.guild-banner-upload-field.icon-field"
@@ -157,8 +183,12 @@ export const GuildBannerUploadField: React.FC<{
 							</Button>
 						)}
 					</div>
+					{!canUseAnimatedBanner && (
+						<p className={styles.imageUploadDescription}>{i18n._(ANIMATED_BANNER_BOOST_HINT_DESCRIPTOR)}</p>
+					)}
 				</div>
 				<div
+					ref={setPreviewNode}
 					className={styles.imagePreviewColumn}
 					data-flx="guild.guild-tabs.guild-overview-tab.fields.guild-banner-upload-field.image-preview-column"
 				>

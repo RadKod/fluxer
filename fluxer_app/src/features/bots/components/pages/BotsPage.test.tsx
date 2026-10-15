@@ -120,6 +120,19 @@ describe('Bot System catalog', () => {
 		expect(container.textContent).toContain('Public description');
 		expect(http.get).toHaveBeenCalledTimes(2);
 	});
+	it('shows the bot bio when the public application description is null', async () => {
+		const bot: ApplicationPublicResponse['bot'] = {
+			id: officialApps[0].application_id,
+			username: 'Test bot',
+			discriminator: '0001',
+			bio: 'Bot bio text',
+			flags: 0,
+		};
+		await render([officialApps[0]], async () => ({
+			body: {...publicApp(officialApps[0].application_id), description: null, bot},
+		}));
+		expect(container.querySelector('[data-flx="discovery.apps.app-description"]')?.textContent).toBe('Bot bio text');
+	});
 	it('Add to community opens the authorize modal without a fixed community', async () => {
 		const {authorize} = await render();
 		await act(async () => button('Add to community').click());

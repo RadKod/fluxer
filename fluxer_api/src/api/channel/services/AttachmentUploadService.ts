@@ -19,6 +19,7 @@ import {
 	makeAttachmentCdnKey,
 	makeAttachmentCdnUrl,
 	purgeMessageAttachments as purgeMessageAttachmentsHelper,
+	resolveAttachmentMaxFileSize,
 } from '@app/api/channel/services/message/MessageHelpers';
 import {applyUploadRelayDecision, resolveUploadRelayDecision} from '@app/api/channel/services/UploadRelay';
 import {SYSTEM_USER_ID} from '@app/api/constants/Core';
@@ -27,8 +28,6 @@ import type {IPurgeQueue} from '@app/api/infrastructure/CachePurgeQueue';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import type {IStorageService} from '@app/api/infrastructure/IStorageService';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
-import {resolveLimitSafe} from '@app/api/limits/LimitConfigUtils';
-import {createLimitMatchContext} from '@app/api/limits/LimitMatchContextBuilder';
 import type {RequestCache} from '@app/api/middleware/RequestCacheMiddleware';
 import type {Attachment} from '@app/api/models/Attachment';
 import type {Channel} from '@app/api/models/Channel';
@@ -39,8 +38,6 @@ import {assertGuildMemberCanCommunicate} from '@app/api/utils/GuildCommunication
 import {Permissions, TEXT_BASED_CHANNEL_TYPES} from '@fluxer/constants/src/ChannelConstants';
 import {GuildOperations} from '@fluxer/constants/src/GuildConstants';
 import {
-	ATTACHMENT_MAX_SIZE_BOT,
-	ATTACHMENT_MAX_SIZE_NON_PREMIUM,
 	ATTACHMENT_UPLOAD_CHUNK_THRESHOLD,
 	ATTACHMENT_UPLOAD_MAX_CHUNKS,
 	resolveAttachmentUploadPartSize,
@@ -314,44 +311,34 @@ export class AttachmentUploadService {
 					);
 				}
 				const parts = await runAttachmentStorageOperation(() =>
-					this.storageService.listParts({
-						bucket,
-						key: upload_filename,
-						uploadId: upload_id,
-					}),
+					this.storageService.listParts({bucket, key: upload_filename, uploadId: upload_id}),
 				);
-				if (parts.length === 0) {
-					await this.storageService
-						.abortMultipartUpload({bucket, key: upload_filename, uploadId: upload_id})
-						.catch(() => undefined);
-					throw InputValidationError.fromCode('parts', ValidationErrorCodes.NO_UPLOADED_PARTS_TO_FINALIZE);
-				}
-				const totalUploadedBytes = parts.reduce((sum, part) => sum + (part.size ?? 0), 0);
-				if (totalUploadedBytes > maxFileSize) {
-					await this.storageService
-						.abortMultipartUpload({bucket, key: upload_filename, uploadId: upload_id})
-						.catch(() => undefined);
-					throw new FileSizeTooLargeError(maxFileSize);
-				}
 				try {
-					await runAttachmentStorageOperation(() =>
-						this.storageService.completeMultipartUpload({
-							bucket,
-							key: upload_filename,
-							uploadId: upload_id,
-							parts,
-						}),
-					);
-					await this.attachmentUploadTraceRepository.markUploadCompleted({
-						uploadKey: upload_filename,
-						completionIp: clientIp,
-					});
+					if (parts.length === 0) {
+						throw InputValidationError.fromCode('parts', ValidationErrorCodes.NO_UPLOADED_PARTS_TO_FINALIZE);
+					}
+					const totalUploadedBytes = parts.reduce((sum, {size}) => {
+						if (size == null || !Number.isSafeInteger(size) || size < 0) {
+							throw new ServiceUnavailableError({message: 'Attachment storage returned an invalid part size'});
+						}
+						return sum + size;
+					}, 0);
+					if (totalUploadedBytes > maxFileSize) {
+						throw new FileSizeTooLargeError(maxFileSize);
+					}
 				} catch (error) {
 					await this.storageService
 						.abortMultipartUpload({bucket, key: upload_filename, uploadId: upload_id})
 						.catch(() => undefined);
 					throw error;
 				}
+				await runAttachmentStorageOperation(() =>
+					this.storageService.completeMultipartUpload({bucket, key: upload_filename, uploadId: upload_id, parts}),
+				);
+				await this.attachmentUploadTraceRepository.markUploadCompleted({
+					uploadKey: upload_filename,
+					completionIp: clientIp,
+				});
 				return {upload_filename};
 			}),
 		);
@@ -485,12 +472,7 @@ export class AttachmentUploadService {
 		if (!user) {
 			throw new UnknownUserError();
 		}
-		const fallbackMaxSize = ATTACHMENT_MAX_SIZE_NON_PREMIUM;
-		const ctx = createLimitMatchContext({user, guildFeatures: guild?.features ?? null});
-		const resolvedMaxFileSize = Math.floor(
-			resolveLimitSafe(this.limitConfigService.getConfigSnapshot(), ctx, 'max_attachment_file_size', fallbackMaxSize),
-		);
-		const maxFileSize = user.isBot ? Math.min(resolvedMaxFileSize, ATTACHMENT_MAX_SIZE_BOT) : resolvedMaxFileSize;
+		const maxFileSize = resolveAttachmentMaxFileSize(user, this.limitConfigService, guild?.features ?? null);
 		return {maxFileSize};
 	}
 

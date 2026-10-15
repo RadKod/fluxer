@@ -6,7 +6,7 @@ import Authentication from '@app/features/auth/state/Authentication';
 import {Redirect, type RouteContext} from '@app/features/platform/components/router/RouterTypes';
 import {isReservedVanityCode} from '@fluxer/schema/src/primitives/MicupBrandGuard';
 import type {ReactElement} from 'react';
-import {describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 
 const available = vi.hoisted(() => ({premium: true, shop: true}));
 const none = vi.hoisted(() => () => null);
@@ -98,6 +98,13 @@ describe('the bot system route', () => {
 
 // Micup: /premium and /shop open only where the page exists; a link or a reload elsewhere lands on Friends.
 describe.each(['premium', 'shop'] as const)('the %s route', (id) => {
+	beforeEach(() => {
+		vi.spyOn(Authentication, 'isAuthenticated', 'get').mockReturnValue(true);
+	});
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	it('opens where the page is available', () => {
 		available[id] = true;
 		expect(enter(id)).toBeUndefined();
@@ -134,6 +141,13 @@ describe.each([
 	['feedPremium', 'premium'],
 	['feedShop', 'shop'],
 ] as const)('the %s route', (id, gate) => {
+	beforeEach(() => {
+		vi.spyOn(Authentication, 'isAuthenticated', 'get').mockReturnValue(true);
+	});
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	it('opens where the page is available and falls back to the feed where it is not', () => {
 		available[gate] = true;
 		expect(enter(id)).toBeUndefined();

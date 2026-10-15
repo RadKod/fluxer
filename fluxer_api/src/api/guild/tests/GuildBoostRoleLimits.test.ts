@@ -2,6 +2,8 @@
 
 import {createTestAccount, type TestAccount} from '@app/api/auth/tests/AuthTestUtils';
 import {createGuildID, createRoleID, createUserID, guildIdToRoleId} from '@app/api/BrandedTypes';
+import {getPngDataUrl} from '@app/api/emoji/tests/EmojiTestUtils';
+import {GuildResourceWriteGuardRepository} from '@app/api/guild/capacity/GuildResourceWriteGuardRepository';
 import {GuildRoleService} from '@app/api/guild/services/GuildRoleService';
 import {acceptInvite, createChannelInvite, createGuild, createRole} from '@app/api/guild/tests/GuildTestUtils';
 import {getGatewayService, getSnowflakeService} from '@app/api/middleware/ServiceRegistry';
@@ -19,7 +21,7 @@ import {Permissions} from '@fluxer/constants/src/ChannelConstants';
 import {GuildFeatures} from '@fluxer/constants/src/GuildConstants';
 import {MaxGuildRolesError} from '@fluxer/errors/src/domains/guild/MaxGuildRolesError';
 import type {GuildResponse} from '@fluxer/schema/src/domains/guild/GuildResponseSchemas';
-import {afterEach, beforeEach, describe, expect, test} from 'vitest';
+import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
 
 describe('Guild role capacity scope', () => {
 	let harness: ApiTestHarness;
@@ -56,7 +58,48 @@ describe('Guild role capacity scope', () => {
 	});
 
 	afterEach(async () => {
+		vi.restoreAllMocks();
 		await harness?.shutdown();
+	});
+
+	test('role reorder allows emoji creation while it holds the position lock without taking admission', async () => {
+		const role = await createRole(harness, owner.token, guild.id, {name: 'Reordered'});
+		const cache = getCacheService();
+		const acquireLock = cache.acquireLock.bind(cache);
+		let entered!: () => void;
+		let release!: () => void;
+		const started = new Promise<void>((resolve) => {
+			entered = resolve;
+		});
+		const blocked = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		vi.spyOn(cache, 'acquireLock').mockImplementation(async (...args) => {
+			const result = await acquireLock(...args);
+			if (args[0] === `guild:${guild.id}:role-positions`) {
+				entered();
+				await blocked;
+			}
+			return result;
+		});
+		const acquire = vi.spyOn(GuildResourceWriteGuardRepository.prototype, 'acquire');
+		const reordering = service.updateRolePositions({
+			userId: createUserID(BigInt(owner.userId)),
+			guildId: createGuildID(BigInt(guild.id)),
+			updates: [{roleId: createRoleID(BigInt(role.id)), position: 1}],
+		});
+		await started;
+		try {
+			await createBuilder(harness, owner.token)
+				.post(`/guilds/${guild.id}/emojis`)
+				.body({name: 'available', image: getPngDataUrl()})
+				.expect(200)
+				.execute();
+			expect(acquire.mock.calls.every(([token]) => token.resourceKind !== 'role')).toBe(true);
+		} finally {
+			release();
+			await reordering;
+		}
 	});
 
 	async function seedRoles(target: GuildResponse, count: number, override: boolean): Promise<void> {
@@ -141,5 +184,32 @@ describe('Guild role capacity scope', () => {
 		await seedRoles(guild, 250, false);
 		await expect(createSystemRole()).rejects.toBeInstanceOf(MaxGuildRolesError);
 		expect(await getGuildRepository().countRoles(createGuildID(BigInt(guild.id)))).toBe(250);
+	});
+
+	test.each([false, true])('two service instances share the last slot (system=%s)', async (system) => {
+		await seedRoles(guild, 299, true);
+		const second = new GuildRoleService(
+			getGuildRepository(),
+			getSnowflakeService(),
+			getCacheService(),
+			getGatewayService(),
+			getGuildAuditLogService(),
+			getLimitConfigService(),
+			getUserRepository(),
+		);
+		const guildId = createGuildID(BigInt(guild.id));
+		const userId = createUserID(BigInt(owner.userId));
+		const results = await Promise.allSettled(
+			[service, second].map((instance) =>
+				system
+					? instance.systemCreateRole({initiatorId: userId, guildId, data: {name: 'Concurrent managed', color: 0}})
+					: instance.createRole({userId, guildId, data: {name: 'Concurrent', color: 0}, clientFeatures: new Set()}),
+			),
+		);
+		expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+		const rejected = results.filter((result) => result.status === 'rejected');
+		expect(rejected).toHaveLength(1);
+		expect(rejected[0]?.reason).toBeInstanceOf(MaxGuildRolesError);
+		expect(await getGuildRepository().countRoles(guildId)).toBe(300);
 	});
 });

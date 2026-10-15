@@ -228,3 +228,30 @@ textarea.input {
 	line-height: 1rem;
 	font-variant-numeric: tabular-nums;
 }
+
+/* Micup: coal and dark fields. Edge border, edge-strong on hover, signal border and a soft signal ring while focused,
+   the danger border for errors (errors drop .focusable, so they keep it while focused). */
+:global(html:is(.theme-coal, .theme-dark)) :is(.input, .textareaWrapper) {
+	transition-property: color, background-color, border-color, box-shadow;
+	transition-duration: var(--duration-hover, 120ms);
+	transition-timing-function: var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	:is(.input, .textareaWrapper).focusable:hover:not(:focus-within) {
+	border-color: var(--background-modifier-accent-focus);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) :is(.input, .textareaWrapper).focusable:focus-within {
+	border-color: var(--accent-signal);
+	box-shadow: 0 0 0 0.1875rem var(--accent-signal-soft);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) :is(.input, .textarea):disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}

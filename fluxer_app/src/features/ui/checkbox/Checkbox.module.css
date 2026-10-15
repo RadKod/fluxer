@@ -96,3 +96,37 @@
 	height: 100%;
 	cursor: inherit;
 }
+
+/* Micup: coal and dark checkbox. The empty box has a border of at least 3:1 against the surfaces it sits on, lighter
+   on hover; checked boxes fill with the signal color and an ink mark. The keyboard ring comes from FocusRing. */
+:global(html:is(.theme-coal, .theme-dark)) .checkbox {
+	--checkbox-default-border-color: var(--text-tertiary-muted);
+	transition:
+		background-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		border-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.checkboxWrapper:not(.disabled, .menuDisabled):hover
+	.checkbox:not(.checked, .inverted) {
+	--checkbox-default-border-color: var(--text-tertiary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .checked:not(.checkedInverted),
+:global(html:is(.theme-coal, .theme-dark)) .menuChecked,
+:global(html:is(.theme-coal, .theme-dark)) .menuChecked:hover {
+	background-color: var(--accent-signal);
+	border-color: var(--accent-signal);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .checkIcon:not(.invertedIcon) {
+	fill: var(--accent-signal-text);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .disabled {
+	opacity: 0.5;
+}

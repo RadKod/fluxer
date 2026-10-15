@@ -13,6 +13,8 @@
     note_disconnect/1,
     note_identified/0,
     admit_identify/0,
+    admit_session/0,
+    warn_session_limit_off_in_cluster/0,
     node_connection_count/0,
     node_connection_limit/0,
     node_hard_limit/0
@@ -53,8 +55,9 @@ note_identified() ->
     forget_unidentified(self()).
 
 %% The soft limit stops new sessions (Identify). Resume never comes here, so it gets in up to the
-%% hard limit. Off while FLUXER_DISABLE_RATE_LIMITS is on, like acquire/1. Sessions count as well
-%% as sockets: a closed socket's session stays for Resume and still holds its memory.
+%% hard limit. Off while FLUXER_DISABLE_RATE_LIMITS is on, like acquire/1. Without a session limit
+%% sessions count as well as sockets: a closed socket's session stays for Resume and still holds
+%% its memory (node_load/0).
 -spec admit_identify() -> ok | {error, identify_at_capacity}.
 admit_identify() ->
     case gateway_handler_rate_limit:rate_limits_disabled() of
@@ -90,14 +93,69 @@ node_hard_limit() ->
         _ -> 0
     end.
 
-%% TEMPORARY: with one gateway node handling every role, the sessions counted here are the ones
-%% this node's session shards own. With FLUXER_GATEWAY_CLUSTER_ENABLED and more than one gateway
-%% node, a session's owner can be another node. Trigger: a second gateway node. Then move the
-%% check to the owner shard where it starts the session (handle_start_call answering
-%% {error, at_capacity}, which the socket already holds and retries).
+%% TEMPORARY: without FLUXER_GATEWAY_MAX_SESSIONS the sessions this node's shards hold count here
+%% too, which is right only while one node handles every role. In a cluster those sessions come
+%% from Identifies on every websocket node, so a sessions or all node near its connection limit
+%% refuses Identifies on its own sockets for load it did not take in. Trigger: clustering on with
+%% FLUXER_GATEWAY_MAX_CONNECTIONS set (warn_session_limit_off_in_cluster/0 logs it at startup).
+%% Path: set FLUXER_GATEWAY_MAX_SESSIONS on the sessions and all nodes; the owner shard then caps
+%% sessions (admit_session/0) and this node weighs its sockets only.
 -spec node_load() -> non_neg_integer().
 node_load() ->
-    max(node_connection_count(), gateway_connection_metrics:session_count()).
+    case node_session_limit() > 0 of
+        true -> node_connection_count();
+        false -> max(node_connection_count(), gateway_connection_metrics:session_count())
+    end.
+
+-spec warn_session_limit_off_in_cluster() -> ok.
+warn_session_limit_off_in_cluster() ->
+    Config = fluxer_gateway_env:get_map(),
+    case session_limit_off_in_cluster(Config) of
+        true ->
+            logger:warning(
+                "Gateway connection limit also counts every session this node owns; "
+                "set FLUXER_GATEWAY_MAX_SESSIONS on the sessions and all nodes",
+                #{
+                    max_connections => maps:get(max_connections, Config),
+                    gateway_role => maps:get(gateway_role, Config)
+                }
+            );
+        false ->
+            ok
+    end.
+
+-spec session_limit_off_in_cluster(map()) -> boolean().
+session_limit_off_in_cluster(Config) ->
+    maps:get(cluster_enabled, Config, false) =:= true andalso
+        fluxer_gateway_sup:role_enabled(sessions, maps:get(gateway_role, Config, all)) andalso
+        maps:get(max_connections, Config, 0) > 0 andalso
+        maps:get(max_sessions, Config, 0) =:= 0.
+
+%% Checked by the session manager shard that would own a new session, before it fetches the
+%% Identify data and again when the fetch completes, since Identifies in flight all passed the
+%% first check. Resume, rehydration and handoff never come here, so sessions already running
+%% keep their place. Off at 0 (the default) and while FLUXER_DISABLE_RATE_LIMITS is on.
+-spec admit_session() -> ok | {error, session_at_capacity}.
+admit_session() ->
+    Limit = node_session_limit(),
+    case Limit > 0 andalso not gateway_handler_rate_limit:rate_limits_disabled() of
+        true -> admit_session(Limit);
+        false -> ok
+    end.
+
+-spec admit_session(pos_integer()) -> ok | {error, session_at_capacity}.
+admit_session(Limit) ->
+    case gateway_connection_metrics:session_count() >= Limit of
+        true -> reject(session_at_capacity, session_at_capacity);
+        false -> ok
+    end.
+
+-spec node_session_limit() -> integer().
+node_session_limit() ->
+    case fluxer_gateway_env:get(max_sessions) of
+        Limit when is_integer(Limit) -> Limit;
+        _ -> 0
+    end.
 
 %% WebSockets holding a slot on this node: one owner row per connection.
 -spec node_connection_count() -> non_neg_integer().
@@ -206,7 +264,11 @@ forget_unidentified(Pid) ->
 
 -spec reject(gateway_connection_metrics:reason(), Error) -> {error, Error} when
     Error ::
-        too_many_connections | at_capacity | unidentified_at_capacity | identify_at_capacity.
+        too_many_connections
+        | at_capacity
+        | unidentified_at_capacity
+        | identify_at_capacity
+        | session_at_capacity.
 reject(Reason, Error) ->
     ok = gateway_connection_metrics:record_rejection(Reason),
     {error, Error}.
@@ -1015,6 +1077,89 @@ assert_admit_identify_counts_sessions() ->
     ok = gateway_connection_metrics:note_shard_sessions(0, 0),
     ?assertEqual(ok, admit_identify()),
     stop_connection_holder(A).
+
+with_session_limit(Limit, Fun) -> with_env_key(max_sessions, Limit, Fun).
+
+with_node_sessions(Count, Fun) ->
+    gateway_connection_metrics:reset_for_tests(),
+    ok = gateway_connection_metrics:init_sessions(1),
+    ok = gateway_connection_metrics:note_shard_sessions(0, Count),
+    try
+        Fun()
+    after
+        gateway_connection_metrics:reset_for_tests()
+    end.
+
+admit_session_off_by_default_test() ->
+    with_rate_limits_enabled(fun() ->
+        with_session_limit(0, fun() ->
+            with_node_sessions(5, fun() -> ?assertEqual(ok, admit_session()) end)
+        end)
+    end).
+
+admit_session_caps_the_sessions_this_node_holds_test() ->
+    with_rate_limits_enabled(fun() ->
+        with_session_limit(3, fun() ->
+            with_node_sessions(2, fun assert_admit_session_caps_node_sessions/0)
+        end)
+    end).
+
+assert_admit_session_caps_node_sessions() ->
+    ?assertEqual(ok, admit_session()),
+    ok = gateway_connection_metrics:note_shard_sessions(0, 3),
+    ?assertEqual({error, session_at_capacity}, admit_session()),
+    ?assertEqual(1, maps:get(session_at_capacity, gateway_connection_metrics:snapshot())),
+    ok = gateway_connection_metrics:note_shard_sessions(0, 2),
+    ?assertEqual(ok, admit_session()).
+
+admit_session_off_when_rate_limits_disabled_test() ->
+    Old = os:getenv("FLUXER_DISABLE_RATE_LIMITS"),
+    os:putenv("FLUXER_DISABLE_RATE_LIMITS", "true"),
+    try
+        with_session_limit(1, fun() ->
+            with_node_sessions(5, fun() -> ?assertEqual(ok, admit_session()) end)
+        end)
+    after
+        restore_env("FLUXER_DISABLE_RATE_LIMITS", Old)
+    end.
+
+%% Unset (the default), the session limit costs no rate-limit env lookup per Identify.
+admit_session_off_skips_the_rate_limit_switch_test() ->
+    meck:new(gateway_handler_rate_limit, [passthrough]),
+    try
+        with_session_limit(0, fun() -> ?assertEqual(ok, admit_session()) end),
+        ?assertEqual(0, meck:num_calls(gateway_handler_rate_limit, rate_limits_disabled, []))
+    after
+        meck:unload(gateway_handler_rate_limit)
+    end.
+
+session_limit_off_in_cluster_test() ->
+    Base = #{
+        cluster_enabled => true, gateway_role => all, max_connections => 1000, max_sessions => 0
+    },
+    ?assert(session_limit_off_in_cluster(Base)),
+    ?assert(session_limit_off_in_cluster(Base#{gateway_role := sessions})),
+    ?assertNot(session_limit_off_in_cluster(Base#{gateway_role := websocket})),
+    ?assertNot(session_limit_off_in_cluster(Base#{cluster_enabled := false})),
+    ?assertNot(session_limit_off_in_cluster(Base#{max_connections := 0})),
+    ?assertNot(session_limit_off_in_cluster(Base#{max_sessions := 50000})).
+
+%% With a session limit the owner shard weighs sessions, so Identify here weighs sockets only.
+admit_identify_counts_sockets_only_with_session_limit_test() ->
+    with_rate_limits_enabled(fun() ->
+        with_heir_owner(fun() ->
+            %% soft 2
+            with_node_limit(2, fun() ->
+                with_session_limit(10, fun() ->
+                    with_node_sessions(3, fun() ->
+                        A = start_connection_holder(<<"198.51.100.170">>),
+                        ?assertEqual(ok, admit_identify()),
+                        stop_connection_holder(A)
+                    end)
+                end)
+            end)
+        end)
+    end).
 
 zero_count_row_is_kept_when_raised_again_test() ->
     with_heir_owner(fun() ->

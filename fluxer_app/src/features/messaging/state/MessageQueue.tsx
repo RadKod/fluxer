@@ -1172,7 +1172,12 @@ export class MessageQueue extends Queue<MessageQueuePayload, RestResponse<Messag
 			);
 		} else if (error instanceof HttpError && isFileTooLargeError(error)) {
 			ModalCommands.push(
-				modal(() => <FileSizeTooLargeModal data-flx="messaging.message-queue.file-size-too-large-modal" />),
+				modal(() => (
+					<FileSizeTooLargeModal
+						channelId={channelId ?? null}
+						data-flx="messaging.message-queue.file-size-too-large-modal"
+					/>
+				)),
 			);
 		} else if (!isAbortError(error)) {
 			ModalCommands.push(

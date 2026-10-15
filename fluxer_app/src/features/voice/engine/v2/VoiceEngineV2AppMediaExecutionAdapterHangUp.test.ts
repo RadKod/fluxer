@@ -27,6 +27,13 @@ const h = vi.hoisted(() => ({
 	pushToTalk: false,
 	browserNoiseSuppression: undefined as boolean | undefined,
 	muteCalls: 0,
+	videoQuality: {maxHeight: 720, maxFrameRate: 30},
+	cameraCaptureOptions: [] as Array<{resolution: {width: number; height: number; frameRate: number}}>,
+	cameraPublishOptions: [] as Array<{videoEncoding?: {maxFramerate?: number; maxBitrate?: number}}>,
+	cameraConstraints: [] as Array<MediaTrackConstraints>,
+	cameraSenderParameters: [] as Array<{encodings: Array<{maxFramerate?: number}>}>,
+	codecFallback: false,
+	codecCorrected: false,
 	permissionGranted: vi.fn(),
 	syncVoiceState: vi.fn(),
 	updateSelfMute: vi.fn(),
@@ -142,12 +149,16 @@ vi.mock('@app/features/voice/engine/VoiceMediaEngineBridge', () => ({
 }));
 vi.mock('@app/features/voice/engine/v2/VoiceEngineV2AppCameraTransition', () => ({
 	runCameraTransition: async ({publish}: {publish: () => Promise<void>}) => {
-		await publish();
-		return 'applied';
+		try {
+			await publish();
+			return 'applied';
+		} catch {
+			return 'failed';
+		}
 	},
 }));
-vi.mock('@app/features/voice/engine/v2/VoiceEngineV2AppCameraResolutionPresets', () => ({
-	getCameraCaptureDimensions: () => ({}),
+vi.mock('@app/features/voice/utils/VideoQualityEntitlement', () => ({
+	getEffectiveVideoQualityProfile: () => h.videoQuality,
 }));
 vi.mock('@app/features/voice/engine/v2/VoiceEngineV2AppSelectors', () => ({
 	selectVoiceEngineV2AppEffectiveSelfMuteFromAudioControls: () => h.selfMute,
@@ -175,7 +186,9 @@ vi.mock('@app/features/voice/state/VoiceSettings', () => ({
 	default: {
 		getInputDeviceId: () => 'default',
 		getMuteStreamAudio: () => false,
-		getCameraResolution: () => '720p',
+		cameraResolution: 'high',
+		getCameraResolution: () => 'medium',
+		getVideoDeviceId: () => 'default',
 		inputVolume: 100,
 		outputVolume: 100,
 	},
@@ -185,8 +198,12 @@ vi.mock('@app/features/voice/utils/AudioPublishOptions', () => ({
 	sendsStereoMicrophone: () => false,
 }));
 vi.mock('@app/features/voice/utils/CodecCapabilityDetector', () => ({
-	buildCameraPublishOptions: () => ({}),
-	findVideoPublishCodecPolicyViolation: () => null,
+	buildCameraPublishOptions: (codec?: string) => ({videoCodec: codec ?? 'vp9'}),
+	findVideoPublishCodecPolicyViolation: () => {
+		if (!h.codecFallback || h.codecCorrected) return null;
+		h.codecCorrected = true;
+		return {requested: 'vp9', negotiated: 'vp8', alternative: 'h264'};
+	},
 }));
 vi.mock('@app/features/voice/utils/noise_suppression/DeepFilter', () => ({
 	awaitMicrophoneSessionWarmup: () => step('warmup'),
@@ -245,7 +262,8 @@ vi.mock('@app/features/voice/utils/VoiceProcessingProfile', () => ({
 	}),
 }));
 vi.mock('@fluxer/constants/src/GuildConstants', () => ({resolveVoiceChannelBitrate: () => 64_000}));
-vi.mock('livekit-client', () => ({
+vi.mock('livekit-client', async (importOriginal) => ({
+	...(await importOriginal<typeof import('livekit-client')>()),
 	ConnectionState: {Disconnected: 'disconnected', Connecting: 'connecting', Connected: 'connected'},
 	Track: {
 		Source: {
@@ -337,14 +355,41 @@ class FakeRoom {
 		videoTrackPublications: new Map<string, object>(),
 		trackPublications: new Map<string, object>(),
 		isCameraEnabled: false,
-		setCameraEnabled: async (enabled: boolean) => {
+		setCameraEnabled: async (
+			enabled: boolean,
+			captureOptions?: (typeof h.cameraCaptureOptions)[number],
+			publishOptions?: (typeof h.cameraPublishOptions)[number],
+		) => {
 			this.localParticipant.isCameraEnabled = enabled;
 			if (!enabled) return;
+			if (captureOptions) h.cameraCaptureOptions.push(captureOptions);
+			if (publishOptions) h.cameraPublishOptions.push(publishOptions);
+			await step('cameraPermission');
 			const mediaStreamTrack = createMediaTrack('Fake Camera Input', h.camera);
-			const track = {mediaStreamTrack, stop: () => mediaStreamTrack.stop()};
+			let currentConstraints: MediaTrackConstraints = {...captureOptions?.resolution};
+			const track = {
+				source: 'camera',
+				kind: 'video',
+				mediaStreamTrack: Object.assign(mediaStreamTrack, {
+					getConstraints: () => currentConstraints,
+					applyConstraints: async (constraints: MediaTrackConstraints) => {
+						currentConstraints = constraints;
+						h.cameraConstraints.push(constraints);
+					},
+				}),
+				sender: {
+					getParameters: () => ({encodings: [{rid: 'q'}, {rid: 'h'}, {rid: 'f'}]}),
+					setParameters: async (parameters: (typeof h.cameraSenderParameters)[number]) => {
+						h.cameraSenderParameters.push(parameters);
+					},
+				},
+				mediaStream: {getVideoTracks: () => [mediaStreamTrack]},
+				stop: () => mediaStreamTrack.stop(),
+			};
 			const publication = {source: 'camera', kind: 'video', trackSid: 'TR_camera', track, videoTrack: track};
 			this.localParticipant.videoTrackPublications.set(publication.trackSid, publication);
 			this.localParticipant.trackPublications.set(publication.trackSid, publication);
+			return publication;
 		},
 		createTracks: async (options: {
 			audio: {processor?: NonNullable<FakeLocalAudioTrack['processor']> & {init(): Promise<void>}};
@@ -358,7 +403,14 @@ class FakeRoom {
 			}
 			return [track];
 		},
-		publishTrack: async (track: FakeLocalAudioTrack) => {
+		publishTrack: async (track: FakeLocalAudioTrack, options?: (typeof h.cameraPublishOptions)[number]) => {
+			if (track.source === ('camera' as string)) {
+				if (options) h.cameraPublishOptions.push(options);
+				const publication = {source: 'camera', kind: 'video', trackSid: 'TR_camera', track, videoTrack: track};
+				this.localParticipant.videoTrackPublications.set(publication.trackSid, publication);
+				this.localParticipant.trackPublications.set(publication.trackSid, publication);
+				return publication;
+			}
 			await step('publish');
 			if (this.engineClosed) {
 				this.publishCallsAfterHangUp++;
@@ -502,6 +554,13 @@ beforeEach(() => {
 	h.pushToTalk = false;
 	h.browserNoiseSuppression = undefined;
 	h.muteCalls = 0;
+	h.videoQuality = {maxHeight: 720, maxFrameRate: 30};
+	h.cameraCaptureOptions.length = 0;
+	h.cameraPublishOptions.length = 0;
+	h.cameraConstraints.length = 0;
+	h.cameraSenderParameters.length = 0;
+	h.codecFallback = false;
+	h.codecCorrected = false;
 	h.permissionGranted.mockClear();
 	h.syncVoiceState.mockClear();
 	h.updateSelfMute.mockClear();
@@ -512,6 +571,70 @@ afterEach(() => {
 });
 
 const LIVE_MICROPHONE = ['Fake Default Audio Input', 'MediaStreamAudioDestinationNode'];
+
+describe('camera capture and publish quality', () => {
+	it.each([
+		[720, 1280],
+		[1080, 1920],
+	])('captures and publishes entitled %ip at the default 30fps', async (maxHeight, width) => {
+		const adapter = await createAdapter();
+		const room = new FakeRoom();
+		connect(room);
+		h.videoQuality = {maxHeight, maxFrameRate: 60};
+		await adapter.setCameraEnabled(true);
+		expect(h.cameraCaptureOptions.at(-1)?.resolution).toEqual({width, height: maxHeight, frameRate: 30});
+		expect(h.cameraPublishOptions.at(-1)?.videoEncoding?.maxFramerate).toBe(30);
+		expect(h.cameraPublishOptions.at(-1)?.videoEncoding?.maxBitrate).toBeGreaterThan(0);
+	});
+
+	it('retains the default 30fps encoding limit during codec fallback', async () => {
+		const adapter = await createAdapter();
+		const room = new FakeRoom();
+		connect(room);
+		h.videoQuality = {maxHeight: 1080, maxFrameRate: 60};
+		h.codecFallback = true;
+		await adapter.setCameraEnabled(true);
+		expect(h.cameraPublishOptions).toHaveLength(2);
+		expect(h.cameraPublishOptions.at(-1)).toMatchObject({videoCodec: 'h264', videoEncoding: {maxFramerate: 30}});
+		expect(h.camera.filter((track) => track.readyState === 'live')).toHaveLength(1);
+	});
+
+	it('updates an active camera after downgrade without opening another capture', async () => {
+		const adapter = await createAdapter();
+		const room = new FakeRoom();
+		connect(room);
+		h.videoQuality = {maxHeight: 1080, maxFrameRate: 60};
+		await adapter.setCameraEnabled(true);
+		const track = h.camera[0];
+		h.videoQuality = {maxHeight: 720, maxFrameRate: 30};
+		await adapter.refreshCameraQuality();
+		expect(h.cameraConstraints.at(-1)).toEqual({
+			width: {ideal: 1280},
+			height: {ideal: 720},
+			frameRate: {ideal: 30},
+		});
+		expect(h.cameraSenderParameters.at(-1)?.encodings.map((encoding) => encoding.maxFramerate)).toEqual([30, 30, 30]);
+		expect(h.camera).toEqual([track]);
+		expect(track.readyState).toBe('live');
+		expect(room.localParticipant.videoTrackPublications.size).toBe(1);
+	});
+
+	it('stops a camera permission result arriving after hang-up', async () => {
+		const adapter = await createAdapter();
+		const room = new FakeRoom();
+		connect(room);
+		const release = gate('cameraPermission');
+		const enabled = adapter.setCameraEnabled(true);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(h.reached.has('cameraPermission')).toBe(true);
+		hangUp(adapter, room);
+		await vi.advanceTimersByTimeAsync(ROOM_CLEANUP_DELAY_MS);
+		release();
+		await enabled;
+		expect(h.camera.filter((track) => track.readyState === 'live')).toEqual([]);
+		expect(room.localParticipant.videoTrackPublications.size).toBe(0);
+	});
+});
 
 function settleState(promise: Promise<unknown>): {settled: boolean} {
 	const state = {settled: false};

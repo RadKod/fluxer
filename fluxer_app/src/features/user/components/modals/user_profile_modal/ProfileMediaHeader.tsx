@@ -20,6 +20,7 @@ import {
 } from '@app/features/user/components/modals/user_profile_modal/UserProfileModalShared';
 import {
 	getProfileAvatarDecorationBounds,
+	getProfileAvatarFrameBounds,
 	getProfileAvatarLeft,
 	PROFILE_MODAL_BANNER_AVATAR_CUTOUT,
 	PROFILE_MODAL_GEOMETRY,
@@ -118,11 +119,12 @@ export const ProfileMediaHeader: React.FC<ProfileMediaHeaderProps> = observer(
 					-PROFILE_MODAL_GEOMETRY.bannerViewBoxHeightPx * avatarScale - avatarBorder - bounds.top,
 				)
 			: PROFILE_MODAL_GEOMETRY.avatarTopPx * avatarScale;
-		const headerStyle = bounds
+		// Micup: on the wide page the ultra draws over the name block, so only the avatar and its frame push it aside.
+		const clearance = wideUltra ? getProfileAvatarFrameBounds(user, avatarSize, avatarBorder) : bounds;
+		const headerStyle = clearance
 			? ({
-					'--profile-avatar-clearance-width': `calc(${wideUltra ? avatarLeft + avatarBorder + bounds.right : Math.max(avatarLeft + avatarBorder + bounds.right, bounds.right - bounds.left)}px - 1rem * var(--profile-modal-scale))`,
-					'--profile-avatar-clearance-height': `max(0px, calc(${avatarTop + avatarBorder + bounds.bottom}px - 1rem * var(--profile-modal-scale)))`,
-					'--profile-identity-min-width': wideUltra ? '340px' : undefined,
+					'--profile-avatar-clearance-width': `calc(${wideUltra ? avatarLeft + avatarBorder + clearance.right : Math.max(avatarLeft + avatarBorder + clearance.right, clearance.right - clearance.left)}px - 1rem * var(--profile-modal-scale))`,
+					'--profile-avatar-clearance-height': `max(0px, calc(${avatarTop + avatarBorder + clearance.bottom}px - 1rem * var(--profile-modal-scale)))`,
 				} as React.CSSProperties)
 			: undefined;
 		const avatarContainerStyle = useMemo<React.CSSProperties>(
@@ -233,7 +235,7 @@ export const ProfileMediaHeader: React.FC<ProfileMediaHeaderProps> = observer(
 					<div
 						className={userProfileModalStyles.bannerImage}
 						style={{
-							backgroundColor: bannerColor,
+							backgroundColor: `var(--profile-gradient-banner, ${bannerColor})`,
 							...(activeBannerUrl ? {backgroundImage: `url(${activeBannerUrl})`} : {}),
 						}}
 						data-flx="user.user-profile-modal.profile-media-header.div"
@@ -305,14 +307,13 @@ export const ProfileMediaHeader: React.FC<ProfileMediaHeaderProps> = observer(
 							{avatarContent}
 						</div>
 					</FocusRing>
-					{identity ?? (
-						<div
-							className={userProfileModalStyles.actionButtonsContainer}
-							data-flx="user.user-profile-modal.profile-media-header.div--5"
-						>
-							{renderActionButtons()}
-						</div>
-					)}
+					{identity}
+					<div
+						className={userProfileModalStyles.actionButtonsContainer}
+						data-flx="user.user-profile-modal.profile-media-header.div--5"
+					>
+						{renderActionButtons()}
+					</div>
 				</div>
 			</header>
 		);

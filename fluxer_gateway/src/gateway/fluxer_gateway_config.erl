@@ -74,6 +74,7 @@ env_gateway_base_config() ->
     #{
         <<"port">> => env_int("FLUXER_GATEWAY_PORT", 8771),
         <<"max_connections">> => env_int("FLUXER_GATEWAY_MAX_CONNECTIONS", 0),
+        <<"max_sessions">> => env_int("FLUXER_GATEWAY_MAX_SESSIONS", 0),
         <<"zstd_window_log">> => env_int("FLUXER_GATEWAY_ZSTD_WINDOW_LOG", 0),
         <<"max_connections_per_ipv6_48">> => env_int(
             "FLUXER_GATEWAY_MAX_CONNECTIONS_PER_IPV6_48", 0
@@ -86,6 +87,9 @@ env_gateway_base_config() ->
         <<"gateway_role">> => env_optional_binary("FLUXER_GATEWAY_ROLE"),
         <<"rpc_auth_token">> => env_binary("FLUXER_GATEWAY_RPC_AUTH_TOKEN", <<>>),
         <<"metrics_allowed_cidrs">> => env_optional_binary("FLUXER_METRICS_ALLOWED_CIDRS"),
+        <<"readiness_allowed_cidrs">> => env_optional_binary(
+            "FLUXER_GATEWAY_READINESS_ALLOWED_CIDRS"
+        ),
         <<"push_enabled">> => env_bool("FLUXER_GATEWAY_PUSH_ENABLED", true),
         <<"push_enrolled_clear_notifications_enabled">> => env_bool(
             "FLUXER_GATEWAY_PUSH_ENROLLED_CLEAR_NOTIFICATIONS_ENABLED", true
@@ -113,6 +117,9 @@ env_gateway_base_config() ->
         ),
         <<"cluster_static_peers">> => env_optional_binary(
             "FLUXER_GATEWAY_CLUSTER_STATIC_PEERS"
+        ),
+        <<"cluster_reconnect_interval_ms">> => env_int(
+            "FLUXER_GATEWAY_CLUSTER_RECONNECT_INTERVAL_MS", 0
         ),
         <<"media_proxy_endpoint">> => env_binary(
             "FLUXER_GATEWAY_MEDIA_PROXY_ENDPOINT", <<"http://localhost:8088/media">>
@@ -181,6 +188,7 @@ build_core_config(Service, Internal, Nats, Proxy) ->
     #{
         port => get_int(Service, <<"port">>, 8080),
         max_connections => get_int(Service, <<"max_connections">>, 0),
+        max_sessions => get_int(Service, <<"max_sessions">>, 0),
         zstd_window_log => validated_zstd_window_log(
             get_int(Service, <<"zstd_window_log">>, 0)
         ),
@@ -198,6 +206,9 @@ build_core_config(Service, Internal, Nats, Proxy) ->
         rpc_auth_token => get_string(Service, <<"rpc_auth_token">>, ""),
         metrics_allowed_networks => gateway_metrics_access:parse_allowed_cidrs(
             get_optional_binary(Service, <<"metrics_allowed_cidrs">>)
+        ),
+        readiness_allowed_networks => parse_readiness_allowed_cidrs(
+            get_optional_binary(Service, <<"readiness_allowed_cidrs">>)
         ),
         gateway_nats_rpc_max_handlers =>
             get_int(Service, <<"gateway_nats_rpc_max_handlers">>, 512)
@@ -274,6 +285,9 @@ build_cluster_config(Service, Public) ->
             get_int(Service, <<"cluster_discovery_poll_interval_ms">>, 5000),
         cluster_static_peers =>
             parse_node_list(get_optional_binary(Service, <<"cluster_static_peers">>)),
+        cluster_reconnect_interval_ms => validated_cluster_reconnect_interval_ms(
+            get_int(Service, <<"cluster_reconnect_interval_ms">>, 0)
+        ),
         media_proxy_endpoint => public_endpoint(
             get_optional_binary(Service, <<"media_proxy_endpoint">>), Public
         )
@@ -401,6 +415,16 @@ characters_to_binary_or_default(Value, Default) ->
         _ -> Default
     end.
 
+%% Same CIDR rules as FLUXER_METRICS_ALLOWED_CIDRS; the error names the setting that is wrong.
+-spec parse_readiness_allowed_cidrs(binary() | undefined) -> [gateway_metrics_access:network()].
+parse_readiness_allowed_cidrs(Value) ->
+    try
+        gateway_metrics_access:parse_allowed_cidrs(Value)
+    catch
+        error:{invalid_metrics_allowed_cidr, Entry} ->
+            erlang:error({invalid_readiness_allowed_cidr, Entry})
+    end.
+
 -spec validated_cluster_min_peers_for_rpc(integer()) -> pos_integer().
 validated_cluster_min_peers_for_rpc(Value) when Value >= 1, Value =< 512 -> Value;
 validated_cluster_min_peers_for_rpc(Value) ->
@@ -410,6 +434,14 @@ validated_cluster_min_peers_for_rpc(Value) ->
 validated_cluster_rpc_stability_ms(Value) when Value >= 0, Value =< 60000 -> Value;
 validated_cluster_rpc_stability_ms(Value) ->
     erlang:error({invalid_cluster_rpc_stability_ms, Value}).
+
+%% 0 turns the redial off; a positive value under a second would pile up dials to a dead peer.
+-spec validated_cluster_reconnect_interval_ms(integer()) -> non_neg_integer().
+validated_cluster_reconnect_interval_ms(0) ->
+    0;
+validated_cluster_reconnect_interval_ms(Value) when Value >= 1000, Value =< 300000 -> Value;
+validated_cluster_reconnect_interval_ms(Value) ->
+    erlang:error({invalid_cluster_reconnect_interval_ms, Value}).
 
 -spec validated_zstd_window_log(integer()) -> integer().
 validated_zstd_window_log(0) -> 0;

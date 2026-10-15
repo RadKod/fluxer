@@ -1435,3 +1435,12 @@
 	width: 0.875rem;
 	align-self: center;
 }
+
+/* Micup: in the coal and dark themes a message that mentions you takes the signal color for its existing 2px bar and a
+   faint tint (6%, 9% on hover), in place of the yellow. Same specificity as the theme palette, so a custom theme still overrides it. */
+:global(.theme-coal),
+:global(.theme-dark) {
+	--message-mention-color: var(--accent-signal);
+	--message-mention-bg: color-mix(in srgb, var(--accent-signal) 6%, transparent);
+	--message-mention-bg-hover: color-mix(in srgb, var(--accent-signal) 9%, transparent);
+}

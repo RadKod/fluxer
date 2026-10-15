@@ -338,3 +338,13 @@
 .containerResizing {
 	user-select: none;
 }
+
+/* Micup: in the coal and dark themes the audio stage uses the canvas tone instead of pure black; the speaking ring
+   cut-out follows it */
+:global(html:is(.theme-coal, .theme-dark)) :is(.contentArea, .audioAvatarLayout) {
+	background-color: var(--background-secondary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .audioAvatarList {
+	--avatar-voice-indicator-cutout-surface: var(--background-secondary);
+}

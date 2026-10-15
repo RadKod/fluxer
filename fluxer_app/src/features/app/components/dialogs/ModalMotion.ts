@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {ModalTransitionPreset} from '@app/features/ui/utils/ModalUtils';
+import {EASE_OUT_QUART} from '@app/features/ui/utils/ReducedMotionAnimation';
 
 export interface ModalMotionInput {
 	transitionPreset: ModalTransitionPreset;
@@ -23,6 +24,10 @@ const BACKDROP_DISMISS_SPRING = {type: 'spring', stiffness: 1000, damping: 48, m
 const QUICK_TRANSITION = {duration: 0.12, ease: 'easeOut'} as const;
 
 const QUICK_SURFACE_OFFSET = 0.98;
+
+const SURFACE_OPEN = {duration: 0.16, ease: [...EASE_OUT_QUART]} as const;
+
+const SURFACE_CLOSE = {duration: 0.12, ease: [...EASE_OUT_QUART]} as const;
 
 export function resolveModalMotionSpec({
 	transitionPreset,
@@ -70,10 +75,10 @@ export function resolveModalMotionSpec({
 		};
 	}
 	return {
-		initial: {opacity: 0, scale: 0.95},
+		initial: {opacity: 0, scale: QUICK_SURFACE_OFFSET},
 		animate: {opacity: 1, scale: 1},
-		exit: {opacity: 0, scale: 0.95},
-		transition: {type: 'spring', stiffness: 400, damping: 30, mass: 0.8},
+		exit: {opacity: 0, scale: QUICK_SURFACE_OFFSET, transition: SURFACE_CLOSE},
+		transition: SURFACE_OPEN,
 	};
 }
 

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import {ATTACHMENT_MAX_SIZE_BOT, ATTACHMENT_MAX_SIZE_NON_PREMIUM} from '@fluxer/constants/src/LimitConstants';
 
 import type {AttachmentDecayPayload} from '@app/api/attachment/AttachmentDecayService';
 import type {AttachmentID, ChannelID, MessageID} from '@app/api/BrandedTypes';
@@ -497,4 +498,23 @@ export async function decrementThreadMessageCount(
 export function ensureTextChannel(channel: Channel): void {
 	if (!TEXT_BASED_CHANNEL_TYPES.has(channel.type) && !THREAD_CHANNEL_TYPES.has(channel.type))
 		throw new CannotSendMessageToNonTextChannelError();
+}
+
+// Micup: the attachment size limit per account and community (boost perks raise it).
+export function resolveAttachmentMaxFileSize(
+	user: User | null,
+	limitConfigService: LimitConfigService,
+	guildFeatures: Iterable<string> | null,
+): number {
+	const ctx = createLimitMatchContext({user: user?.isBot ? null : user, guildFeatures});
+	const resolved = Math.floor(
+		resolveLimitSafe(
+			limitConfigService.getConfigSnapshot(),
+			ctx,
+			'max_attachment_file_size',
+			ATTACHMENT_MAX_SIZE_NON_PREMIUM,
+			guildFeatures ? 'guild' : 'user',
+		),
+	);
+	return user?.isBot ? Math.max(ATTACHMENT_MAX_SIZE_BOT, resolved) : resolved;
 }

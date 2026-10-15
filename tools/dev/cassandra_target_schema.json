@@ -6414,9 +6414,40 @@
 				{
 					"name": "vanity_release_at",
 					"type": "timestamp"
+				},
+				{
+					"name": "pending_feature_changes",
+					"type": "text"
 				}
 			],
 			"primary_key": "((guild_id))",
+			"options": ""
+		},
+		{
+			"name": "guild_resource_write_guards",
+			"columns": [
+				{
+					"name": "guild_id",
+					"type": "bigint"
+				},
+				{
+					"name": "owner",
+					"type": "uuid"
+				},
+				{
+					"name": "operation_id",
+					"type": "uuid"
+				},
+				{
+					"name": "resource_kind",
+					"type": "text"
+				},
+				{
+					"name": "acquired_at",
+					"type": "timestamp"
+				}
+			],
+			"primary_key": "((guild_id, resource_kind))",
 			"options": ""
 		},
 		{
@@ -6822,6 +6853,14 @@
 				{
 					"name": "color",
 					"type": "int"
+				},
+				{
+					"name": "color_secondary",
+					"type": "int"
+				},
+				{
+					"name": "icon_emoji_id",
+					"type": "bigint"
 				},
 				{
 					"name": "icon_hash",
@@ -10297,6 +10336,57 @@
 			"options": ""
 		},
 		{
+			"name": "guild_sounds",
+			"columns": [
+				{
+					"name": "guild_id",
+					"type": "bigint"
+				},
+				{
+					"name": "sound_id",
+					"type": "bigint"
+				},
+				{
+					"name": "creator_id",
+					"type": "bigint"
+				},
+				{
+					"name": "name",
+					"type": "text"
+				},
+				{
+					"name": "asset_hash",
+					"type": "text"
+				},
+				{
+					"name": "extension",
+					"type": "text"
+				},
+				{
+					"name": "size_bytes",
+					"type": "int"
+				},
+				{
+					"name": "duration_ms",
+					"type": "int"
+				},
+				{
+					"name": "volume",
+					"type": "double"
+				},
+				{
+					"name": "created_at",
+					"type": "timestamp"
+				},
+				{
+					"name": "version",
+					"type": "int"
+				}
+			],
+			"primary_key": "((guild_id), sound_id)",
+			"options": "CLUSTERING ORDER BY (sound_id DESC)"
+		},
+		{
 			"name": "user_entrance_sound",
 			"columns": [
 				{
@@ -10675,6 +10765,10 @@
 					"type": "bigint"
 				},
 				{
+					"name": "game_activity_visibility_source",
+					"type": "text"
+				},
+				{
 					"name": "default_share_voice_activity",
 					"type": "boolean"
 				},
@@ -10990,8 +11084,29 @@
 					"type": "timestamp"
 				},
 				{
+<<<<<<< HEAD
 					"name": "enforcement_decision_id",
 					"type": "bigint"
+=======
+					"name": "name_font",
+					"type": "int"
+				},
+				{
+					"name": "name_color",
+					"type": "int"
+				},
+				{
+					"name": "name_color_2",
+					"type": "int"
+				},
+				{
+					"name": "theme_primary_color",
+					"type": "int"
+				},
+				{
+					"name": "theme_accent_color",
+					"type": "int"
+>>>>>>> micup-20261015
 				}
 			],
 			"primary_key": "((user_id))",

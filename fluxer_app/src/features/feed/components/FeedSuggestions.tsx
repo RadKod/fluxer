@@ -67,8 +67,13 @@ const JOINED_DESCRIPTOR = msg({
 	comment:
 		'Shown in place of the Join button on a community in the popular communities list beside the feed once you are a member. Keep it concise.',
 });
+const ONLINE_DESCRIPTOR = msg({
+	message: '{onlineCount} online',
+	comment:
+		'Members of a community online now, after its member count in the popular communities list beside the feed. Keep it concise. Preserve {onlineCount}; it is inserted by code.',
+});
 
-const ICON_SIZE_PX = 32;
+const ICON_SIZE_PX = 36;
 
 const SuggestedPerson = observer(({user}: {user: User}) => {
 	const {i18n} = useLingui();
@@ -107,8 +112,8 @@ const SuggestedPerson = observer(({user}: {user: User}) => {
 			</FocusRing>
 			<Button
 				small
-				variant="secondary"
-				className={clsx(styles.action, following && followStyles.followingButton)}
+				variant={following ? 'secondary' : 'primary'}
+				className={clsx(styles.action, following ? followStyles.followingButton : styles.actionSoft)}
 				leftIcon={
 					following ? (
 						<CheckIcon weight="bold" data-flx="feed.feed-suggestions.suggested-person.check-icon" />
@@ -172,6 +177,7 @@ const SuggestedCommunity = observer(({guild}: {guild: DiscoveryGuild}) => {
 					data-flx="feed.feed-suggestions.suggested-community.identity.open-preview"
 				>
 					<GuildIcon
+						className={styles.communityIcon}
 						id={guild.id}
 						name={guild.name}
 						icon={guild.icon}
@@ -192,6 +198,16 @@ const SuggestedCommunity = observer(({guild}: {guild: DiscoveryGuild}) => {
 									data-flx="feed.feed-suggestions.suggested-community.plural"
 								/>
 							</Trans>
+							{guild.online_count > 0 && (
+								<span className={styles.online} data-flx="feed.feed-suggestions.suggested-community.online">
+									<span
+										className={styles.onlineDot}
+										aria-hidden
+										data-flx="feed.feed-suggestions.suggested-community.online-dot"
+									/>
+									{i18n._(ONLINE_DESCRIPTOR, {onlineCount: i18n.number(guild.online_count)})}
+								</span>
+							)}
 						</span>
 					</span>
 				</button>
@@ -204,8 +220,8 @@ const SuggestedCommunity = observer(({guild}: {guild: DiscoveryGuild}) => {
 			) : (
 				<Button
 					small
-					variant="secondary"
-					className={styles.action}
+					variant="primary"
+					className={clsx(styles.action, styles.actionSoft)}
 					submitting={busy}
 					aria-describedby={nameId}
 					onClick={join}

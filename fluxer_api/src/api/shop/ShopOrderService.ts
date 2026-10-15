@@ -2,6 +2,7 @@
 
 import {randomUUID} from 'node:crypto';
 import type {UserID} from '@app/api/BrandedTypes';
+import type {EarlyPlusBadgeService} from '@app/api/badge/EarlyPlusBadgeService';
 import type {CosmeticService} from '@app/api/cosmetics/CosmeticService';
 import {
 	SHOP_ORDER_CHECK_SHARDS,
@@ -24,16 +25,17 @@ import type {PremiumLedgerService} from '@app/api/premium/ledger/PremiumLedgerSe
 import type {VisionaryService} from '@app/api/premium/visionary/VisionaryService';
 import type {ShopCatalogService} from '@app/api/shop/ShopCatalogService';
 import {type ShopOrderRepository, shopOrderCheckShard, shopOrderCheckSlot} from '@app/api/shop/ShopOrderRepository';
-import {describeShopOrder, parseShopSku, SHOP_CURRENCY} from '@app/api/shop/ShopPricing';
+import {describeShopOrder, formatRateMicro, parseShopSku} from '@app/api/shop/ShopPricing';
 import type {UserRepository} from '@app/api/user/repositories/UserRepository';
 import type {WorkerTaskName} from '@app/api/worker/WorkerLaneConfig';
 import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
-import {NotFoundError} from '@fluxer/errors/src/domains/core/NotFoundError';
+import {NotFoundError as ItemNotFoundError} from '@fluxer/errors/src/domains/core/NotFoundError';
 import {ResourceLockedError} from '@fluxer/errors/src/domains/core/ResourceLockedError';
 import {ShopBusyError} from '@fluxer/errors/src/domains/payment/ShopBusyError';
 import {ShopTooManyOpenOrdersError} from '@fluxer/errors/src/domains/payment/ShopTooManyOpenOrdersError';
 import {UnknownUserError} from '@fluxer/errors/src/domains/user/UnknownUserError';
 import {FluxerError} from '@fluxer/errors/src/FluxerError';
+import {NotFoundError} from '@fluxer/errors/src/HttpErrors';
 import type {EquipCosmeticsRequest} from '@fluxer/schema/src/domains/cosmetics/CosmeticRequestSchemas';
 import type {ShopAdminOrderResponse} from '@fluxer/schema/src/domains/shop/ShopAdminSchemas';
 import type {ShopOrderResponse} from '@fluxer/schema/src/domains/shop/ShopResponseSchemas';
@@ -48,7 +50,8 @@ export interface ShopOrderServiceDeps {
 	cosmeticService: CosmeticService;
 	premiumLedgerService: PremiumLedgerService;
 	visionaryService: VisionaryService;
-	userRepository: Pick<UserRepository, 'findUnique'>;
+	earlyPlusBadgeService: Pick<EarlyPlusBadgeService, 'grantIfOpen'>;
+	userRepository: Pick<IUserRepository, 'findUnique'>;
 	kvClient: IKVProvider;
 	workerService: IWorkerService<WorkerTaskName>;
 	snowflakeService: ISnowflakeService;
@@ -87,11 +90,17 @@ export function mapShopOrder(row: ShopOrderRow): ShopOrderResponse {
 		sku: row.sku,
 		status: row.status,
 		failure_reason: row.failure_reason ?? null,
-		base_try_minor: row.base_try_minor,
+		base_usd_cents: row.base_usd_cents,
 		campaign_percent: row.campaign_percent,
 		premium_percent: row.premium_percent,
-		final_try_minor: row.amount_minor,
-		currency: SHOP_CURRENCY,
+		final_usd_cents: row.final_usd_cents,
+		amount_azn_minor: row.amount_minor,
+		display_currency: row.display_currency ?? null,
+		display_amount_minor: row.display_amount_minor == null ? null : Number(row.display_amount_minor),
+		display_rate_micro: row.display_rate_micro ?? null,
+		usd_to_azn_rate: formatRateMicro(row.rate_micro),
+		usd_to_azn_rate_micro: row.rate_micro,
+		currency: 'AZN',
 		payment_url: row.status === 'pending' ? (row.payment_url ?? null) : null,
 		created_at: row.created_at.toISOString(),
 		...(row.item_ids ? {item_ids: row.item_ids.map(String)} : {}),
@@ -146,6 +155,7 @@ export class ShopOrderService {
 		try {
 			// One binding quote from the tables, under the user lock, before deciding whether to reuse.
 			const prepared = await deps.catalogService.prepareCheckout(user, sku, 'direct');
+			const display = prepared.display!;
 			const now = Date.now();
 			const recent = await deps.orderRepository.listForUser(user.id, RECENT_ORDERS);
 			const open = (await Promise.all(recent.map((entry) => deps.orderRepository.find(entry.order_id)))).filter(
@@ -155,8 +165,11 @@ export class ShopOrderService {
 				(row) =>
 					row.sku === sku &&
 					row.payment_url &&
-					row.amount_minor === prepared.price.finalTryMinor &&
-					row.base_try_minor === prepared.price.baseTryMinor &&
+					row.amount_minor === prepared.price.amountAznMinor &&
+					row.final_usd_cents === prepared.price.finalUsdCents &&
+					row.display_currency === display.currency &&
+					row.display_amount_minor === BigInt(display.amountMinor) &&
+					row.display_rate_micro === display.rateMicro &&
 					sameItems(row.item_ids, prepared.bundle?.itemIds),
 			);
 			if (reusable) return reusable;
@@ -179,12 +192,16 @@ export class ShopOrderService {
 				// Frozen from the bundle row read just above: delivery gives this list whatever the bundle becomes.
 				item_ids: prepared.bundle?.itemIds ?? null,
 				premium_months: prepared.months,
-				base_try_minor: price.baseTryMinor,
+				base_usd_cents: price.baseUsdCents,
 				campaign_percent: price.campaignPercent,
 				premium_percent: price.premiumPercent,
-				// sanalyer: the shop sells in Turkish lira; this is the amount the provider charges.
-				amount_minor: price.finalTryMinor,
-				currency: SHOP_CURRENCY,
+				final_usd_cents: price.finalUsdCents,
+				rate_micro: price.rateMicro,
+				amount_minor: price.amountAznMinor,
+				display_currency: display.currency,
+				display_amount_minor: BigInt(display.amountMinor),
+				display_rate_micro: display.rateMicro,
+				currency: 'AZN',
 				status: 'pending',
 				failure_reason: null,
 				provider: 'payriff',
@@ -209,7 +226,6 @@ export class ShopOrderService {
 			}
 			const opened = await deps.payriffClient.createOrder({
 				amountMinor: row.amount_minor,
-				currency: row.currency,
 				description: describeShopOrder(
 					row.order_id,
 					{
@@ -244,13 +260,13 @@ export class ShopOrderService {
 	// Another account's order answers like an unknown one.
 	async getOrderForUser(userId: UserID, orderId: bigint): Promise<ShopOrderRow> {
 		const row = await this.deps.orderRepository.find(orderId);
-		if (!row || row.user_id !== userId) throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
+		if (!row || row.user_id !== userId) throw new NotFoundError();
 		return row;
 	}
 
 	async getOrderForAdmin(orderId: bigint): Promise<ShopOrderRow> {
 		const row = await this.deps.orderRepository.find(orderId);
-		if (!row) throw new NotFoundError({code: APIErrorCodes.NOT_FOUND});
+		if (!row) throw new NotFoundError();
 		return row;
 	}
 
@@ -310,7 +326,7 @@ export class ShopOrderService {
 			const providerStatus = answer.paymentStatus;
 			const unpaid = (current: ShopOrderRow) => current.status === 'pending' || current.status === 'expired';
 			if (PAYRIFF_PAID_STATUSES.has(providerStatus) && answer.operationType === 'PURCHASE') {
-				if (answer.amountMinor === order.amount_minor && answer.currency === order.currency) {
+				if (answer.amountMinor === order.amount_minor && answer.currency === 'AZN') {
 					// A late payment on an expired order has no check row left: it gets one, so a delivery the callback
 					// job gives up on is still made by reconcile. Like countCheck: the row first, then the order; a lost
 					// race leaves a row the job that finds it drops. The next round delivers it (or sees who did).
@@ -562,13 +578,19 @@ export class ShopOrderService {
 				const user = await this.deps.userRepository.findUnique(order.user_id);
 				if (user && this.deps.visionaryService.isVisionary(user)) {
 					Logger.warn({orderId}, 'Premium order paid by a Visionary account; refund by hand');
+					return;
 				}
+				await this.deps.earlyPlusBadgeService.grantIfOpen(order.user_id);
 				return;
 			}
 			case 'visionary': {
 				const delivery = await this.deps.visionaryService.deliverForOrder(order.user_id, order.order_id);
 				if (delivery.outcome === 'already_visionary') {
 					Logger.warn({orderId}, 'Visionary order paid by an account that already is a Visionary; refund by hand');
+				}
+				// Only a number this order gave: a refund-by-hand delivery or a taken-back number earns no badge.
+				if (delivery.outcome === 'granted' || delivery.outcome === 'already_granted') {
+					await this.deps.earlyPlusBadgeService.grantIfOpen(order.user_id);
 				}
 				return;
 			}
@@ -599,7 +621,7 @@ export class ShopOrderService {
 				.deliverOwned(order.user_id, itemId, `payriff:${orderId}:${itemId}`, 'payriff', {wear: false})
 				.catch((error: unknown) => {
 					// Only the missing item; a deleted account (UnknownUserError is a NotFoundError too) fails the order.
-					if (!(error instanceof NotFoundError) || error.code !== APIErrorCodes.NOT_FOUND) throw error;
+					if (!(error instanceof ItemNotFoundError) || error.code !== APIErrorCodes.NOT_FOUND) throw error;
 					Logger.warn({orderId, itemId: `${itemId}`}, 'Bundle item is gone; skipped, refund it by hand');
 					return 'skipped' as const;
 				});

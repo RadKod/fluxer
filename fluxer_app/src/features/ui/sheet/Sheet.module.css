@@ -245,3 +245,21 @@
 :global(html.reduced-motion) .overlayRoot {
 	--sheet-transition-duration: 1ms;
 }
+
+/* Micup: in the coal and dark themes a default sheet is the elevated surface with the modal corner and shadow. Raised
+   boxes inside (--background-secondary-alt) move one step above it, so grouped rows stay lighter than the sheet. */
+:global(html:is(.theme-coal, .theme-dark)) .container {
+	border-top-left-radius: var(--radius-2xl);
+	border-top-right-radius: var(--radius-2xl);
+	box-shadow: var(--shadow-xl);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .surfaceSecondary {
+	--sheet-surface: var(--background-tertiary);
+	--background-secondary-alt: var(--control-button-active-bg);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .handleBar {
+	background-color: var(--text-tertiary-muted);
+	opacity: 1;
+}

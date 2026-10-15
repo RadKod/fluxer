@@ -96,6 +96,12 @@ export interface UserRow {
 	avatar_ultra_asset?: string | null;
 	profile_effect_asset?: string | null;
 	nameplate_asset?: string | null;
+	// Micup: Plus name style (font + one or two colours) and profile theme colours.
+	name_font?: number | null;
+	name_color?: number | null;
+	name_color_2?: number | null;
+	theme_primary_color?: number | null;
+	theme_accent_color?: number | null;
 	version: number;
 }
 
@@ -174,6 +180,11 @@ export const USER_COLUMNS = [
 	'avatar_ultra_asset',
 	'profile_effect_asset',
 	'nameplate_asset',
+	'name_font',
+	'name_color',
+	'name_color_2',
+	'theme_primary_color',
+	'theme_accent_color',
 	'version',
 ] as const satisfies ReadonlyArray<keyof UserRow>;
 export const EMPTY_USER_ROW: UserRow = {
@@ -251,6 +262,11 @@ export const EMPTY_USER_ROW: UserRow = {
 	avatar_ultra_asset: null,
 	profile_effect_asset: null,
 	nameplate_asset: null,
+	name_font: null,
+	name_color: null,
+	name_color_2: null,
+	theme_primary_color: null,
+	theme_accent_color: null,
 	version: 1,
 };
 
@@ -311,7 +327,9 @@ export interface UserSettingsRow {
 	staff_dm_access_user_ids: Set<UserID> | null;
 	synced_preferences: string | null;
 	profile_privacy: number | null;
-	game_activity_visibility?: 'off' | 'friends' | null;
+	game_activity_visibility?: 'off' | 'friends' | 'everyone' | null;
+	// Micup: who set the visibility (the default nagbar or the user).
+	game_activity_visibility_source?: string | null;
 	game_activity_policy_revision?: bigint | null;
 	default_share_voice_activity: boolean | null;
 	privacy_setup_version: number | null;
@@ -555,6 +573,7 @@ export const USER_SETTINGS_COLUMNS = [
 	'synced_preferences',
 	'profile_privacy',
 	'game_activity_visibility',
+	'game_activity_visibility_source',
 	'game_activity_policy_revision',
 	'default_share_voice_activity',
 	'privacy_setup_version',

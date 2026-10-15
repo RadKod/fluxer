@@ -336,3 +336,33 @@
 		font-size: 1rem;
 	}
 }
+
+/* Micup: in the coal and dark themes the voice stage sits on the canvas tone instead of pure black and the call header
+   meets it on a hairline; video tiles and the header scrim over video keep their own black */
+:global(html:is(.theme-coal, .theme-dark))
+:is(
+	.voiceChannelContainer,
+	.voiceChannelFullscreenShell,
+	.channelGridVoiceCallActive,
+	.voiceActiveHeaderWrapper,
+	.compactCallWrapper,
+	.compactVoiceCallView,
+	.voiceJoinEmptyState
+) {
+	background-color: var(--background-secondary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .channelGridVoiceCallActive .contentGrid {
+	background: var(--background-secondary);
+}
+
+:global(html:is(.theme-coal, .theme-dark))
+	.voiceActiveHeaderWrapper:not(.voiceActiveHeaderWrapperOverlay)
+	> [data-voice-call-channel-header='true'] {
+	border-bottom: 1px solid var(--border-color);
+}
+
+/* Micup: the join mark drops its blue-to-violet wash for the neutral selected overlay */
+:global(html:is(.theme-coal, .theme-dark)) .voiceJoinEmptyMark {
+	background: var(--background-modifier-selected);
+}

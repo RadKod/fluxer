@@ -4,7 +4,11 @@
 import {EventEmitter} from 'node:events';
 import type {ScreenShareEncoderVerificationAction} from '@app/features/voice/utils/CodecCapabilityDetector';
 import {BackupCodecPolicy, ParticipantEvent, type Room, Track, type VideoCodec} from 'livekit-client';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
+
+beforeAll(() => {
+	(globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean}).IS_REACT_ACT_ENVIRONMENT = true;
+});
 
 const pushWithKey = vi.fn();
 const publishLocalCapabilities = vi.fn(async () => null);
@@ -20,6 +24,8 @@ let unknownParticipants = 0;
 let preferenceOrder: Array<VideoCodec> = ['h264'];
 let selectedCodec: VideoCodec | null = 'vp9';
 let stallAction: ScreenShareEncoderVerificationAction = {kind: 'recover-stalled', codec: 'h264'};
+let menuEntitled = true;
+let menuProfile: {maxHeight: number; maxFrameRate: number} | null = null;
 const gpuReport: {gpuLabel: string} | null = null;
 const gpuReportLoad: Promise<unknown> = Promise.resolve(null);
 let h264HardwareProfiles: {profiles: Set<string>} | null = null;
@@ -28,6 +34,16 @@ let displayShareEnvironment: 'web' | 'desktop-custom' | 'desktop-wayland' = 'web
 const voiceConnectionContext: {guildId: string | null; channelId: string | null; connectionId: string | null} | null =
 	null;
 const voiceStates: Record<string, Record<string, Record<string, unknown>>> = {};
+
+vi.mock('@app/features/premium/utils/PremiumUtils', async (importOriginal) => ({
+	...(await importOriginal<typeof import('@app/features/premium/utils/PremiumUtils')>()),
+	getPremiumProductName: () => 'Micup Gold',
+}));
+
+vi.mock('@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime', () => ({
+	bindVoicePipelineV2Prefetch: () => () => undefined,
+	readVoiceInputDiagnostics: () => ({}),
+}));
 
 vi.mock('@app/features/voice/utils/GpuEncoderCapabilities', () => ({
 	getGpuEncoderReportSync: () => gpuReport,
@@ -112,6 +128,7 @@ vi.mock('@app/features/voice/utils/NativeAudioCaptureBridge', () => ({
 	getLastNativeAudioArmFailure: () => null,
 	getNativeAudioAvailabilityCached: async () => null,
 	getNativeAudioAvailabilitySnapshot: () => null,
+	getNativeAudioCaptureDiagnosticState: () => null,
 	reconfigureLinuxNativeAudioRouting: async () => 'unsupported',
 }));
 
@@ -159,6 +176,96 @@ vi.mock('@app/features/premium/commands/PremiumModalCommands', () => ({open: () 
 vi.mock('@app/features/voice/utils/VideoQualityEntitlement', () => ({
 	hasHigherVideoQuality: () => true,
 	getScreenShareBitrateCeilingBps: () => 9_000_000,
+}));
+
+vi.mock('@app/features/premium/commands/PremiumModalCommands', () => ({open: () => openPremiumModal()}));
+
+vi.mock('@app/features/ui/action_menu/ContextMenu', async () => {
+	const React = await import('react');
+	const box = ({children}: {children?: React.ReactNode}) => React.createElement('div', null, children);
+	return {
+		CheckboxItem: box,
+		MenuGroup: box,
+		MenuGroupLabel: box,
+		MenuItem: box,
+		MenuSeparator: () => null,
+		SubMenu: ({label, render}: {label: string; render: () => React.ReactNode}) =>
+			React.createElement('div', {'data-submenu': label}, render()),
+		SelectableMenuItem: ({
+			children,
+			selected,
+			textValue,
+			onAction,
+		}: {
+			children?: React.ReactNode;
+			selected: boolean;
+			textValue: string;
+			onAction: () => void;
+		}) =>
+			React.createElement(
+				'button',
+				{type: 'button', 'data-selected': String(selected), 'data-label': textValue, onClick: onAction},
+				children,
+			),
+		useContextMenuClose: () => () => undefined,
+	};
+});
+
+vi.mock('@app/features/voice/components/modals/CameraPreviewModal', () => ({
+	CameraPreviewModalStandalone: () => null,
+}));
+
+vi.mock('@app/features/user/components/modals/tabs/hooks/useMediaPermission', () => ({
+	useMediaPermission: () => ({
+		devices: [{deviceId: 'camera-1', kind: 'videoinput', label: 'Camera one'}],
+		deviceState: {
+			inputDevices: [],
+			outputDevices: [],
+			videoDevices: [{deviceId: 'camera-1', kind: 'videoinput', label: 'Camera one'}],
+			permissionStatus: {audio: 'granted', video: 'granted'},
+		},
+		status: 'granted',
+		requestPermission: async () => true,
+	}),
+}));
+
+vi.mock('@app/features/user/components/modals/tabs/components/CompactComboboxRow', async () => {
+	const React = await import('react');
+	return {
+		CompactComboboxRow: ({
+			dataFlx,
+			onChange,
+			options,
+			value,
+		}: {
+			dataFlx: string;
+			onChange: (value: unknown) => void;
+			options: ReadonlyArray<{label: string; value: unknown}>;
+			value: unknown;
+		}) =>
+			React.createElement(
+				'div',
+				{
+					'data-combobox': dataFlx,
+					'data-value': String(value),
+					'data-options': options.map((option) => option.label).join(','),
+				},
+				options.map((option) =>
+					React.createElement('button', {
+						key: String(option.value),
+						type: 'button',
+						'data-option': String(option.value),
+						onClick: () => onChange(option.value),
+					}),
+				),
+			),
+	};
+});
+
+vi.mock('@app/features/voice/utils/VideoQualityEntitlement', () => ({
+	hasHigherVideoQuality: () => menuEntitled,
+	getEffectiveVideoQualityProfile: () =>
+		menuProfile ?? (menuEntitled ? {maxHeight: 2160, maxFrameRate: 60} : {maxHeight: 720, maxFrameRate: 30}),
 }));
 
 vi.mock('@app/features/voice/engine/ScreenShareCodecNegotiation', () => ({
@@ -379,6 +486,7 @@ describe('the screen share wiring', () => {
 		selectScreenShareCodec.mockImplementation(() => 'vp8');
 		markRuntimeFailure.mockReset();
 		vi.spyOn(VoiceSettings, 'getStreamingMode').mockReturnValue('custom');
+		VoiceSettings.updateSettings({screenshareResolution: 'high', videoFrameRate: 30});
 		vi.spyOn(VoiceSettings, 'getScreenshareResolution').mockReturnValue('high');
 		vi.spyOn(VoiceSettings, 'getVideoFrameRate').mockReturnValue(30);
 		vi.spyOn(VoiceSettings, 'getScreenShareContentHint').mockReturnValue('text');
@@ -697,9 +805,506 @@ describe('the video settings tab', () => {
 			saved: {resolution: 'source', frameRate: 30},
 		});
 	});
+
+	it('shows a premium Screen share account what the preset sends and writes nothing for those values', () => {
+		const quality = {
+			mode: 'screenshare',
+			storedResolution: 'medium',
+			storedFrameRate: 30,
+			entitled: true,
+			context: 'display',
+		} as const;
+		expect(stateOf(quality)).toEqual({
+			resolution: 'high',
+			frameRate: 30,
+			resolutionOptions: PREMIUM_RESOLUTION_OPTIONS,
+			frameRateOptions: [15, 30, 60],
+			preset: 'screenshare',
+			presetOverriddenByContext: false,
+			saved: null,
+		});
+		expect(resolveScreenShareQualityPick(quality, {axis: 'resolution', resolution: 'high'})).toBeNull();
+		expect(resolveScreenShareQualityPick(quality, {axis: 'frameRate', frameRate: 30})).toBeNull();
+	});
+
+	it('names the preset that owns a free Gaming account and keeps the saved values out of the note', () => {
+		expect(
+			stateOf({
+				mode: 'gaming',
+				storedResolution: 'high',
+				storedFrameRate: 60,
+				entitled: false,
+				context: 'display',
+			}),
+		).toEqual({
+			resolution: 'medium',
+			frameRate: 30,
+			resolutionOptions: FREE_RESOLUTION_OPTIONS,
+			frameRateOptions: [15, 30],
+			preset: 'gaming',
+			presetOverriddenByContext: false,
+			saved: null,
+		});
+	});
+
+	it('offers a self-hosted free account nothing it cannot send', () => {
+		expect(
+			stateOf(
+				{mode: 'custom', storedResolution: 'medium', storedFrameRate: 30, entitled: false, context: 'display'},
+				true,
+			),
+		).toMatchObject({
+			resolutionOptions: [
+				{value: 'low_480p', isDisabled: false},
+				{value: 'medium', isDisabled: false},
+			],
+			frameRateOptions: [15, 30],
+		});
+	});
+
+	it('always offers the value it says the share uses', () => {
+		const resolutions = ['low_240p', 'low_480p', 'medium', 'high', 'ultra', 'source'] as const;
+		for (const mode of ['custom', 'gaming', 'screenshare'] as const) {
+			for (const storedResolution of resolutions) {
+				for (const storedFrameRate of SUPPORTED_SCREEN_SHARE_FRAME_RATES) {
+					for (const entitled of [false, true]) {
+						for (const selfHosted of [false, true]) {
+							const state = stateOf(
+								{mode, storedResolution, storedFrameRate, entitled, context: 'display'},
+								selfHosted,
+							);
+							const scenario = `${mode}|${storedResolution}|${storedFrameRate}|${entitled}|${selfHosted}`;
+							expect(`${scenario}|${state.frameRateOptions.includes(state.frameRate)}`).toBe(`${scenario}|true`);
+							const option = state.resolutionOptions.find((entry) => entry.value === state.resolution);
+							expect(`${scenario}|${option?.isDisabled}`).toBe(`${scenario}|false`);
+						}
+					}
+				}
+			}
+		}
+	});
+
+	it('never writes a premium resolution for a free frame rate pick', () => {
+		const quality = {
+			mode: 'screenshare',
+			storedResolution: 'source',
+			storedFrameRate: 60,
+			entitled: false,
+			context: 'display',
+		} as const;
+		expect(resolveScreenShareQualityPick(quality, {axis: 'frameRate', frameRate: 60})).toBeNull();
+		expect(resolveScreenShareQualityPick(quality, {axis: 'frameRate', frameRate: 15})).toEqual({
+			streamingMode: 'custom',
+			videoFrameRate: 15,
+		});
+	});
+
+	it('labels each preset with its own name', () => {
+		expect(SCREEN_SHARE_PRESET_DESCRIPTORS.gaming.message).toBe('Gaming');
+		expect(SCREEN_SHARE_PRESET_DESCRIPTORS.screenshare.message).toBe('Screen share');
+	});
+
+	it('explains the encoder path only when this device has no hardware encoder', () => {
+		expect(selectScreenShareEncoderPathDescription(true).message).toBe(
+			'No hardware encoder was found on this device, so Prefer hardware works like Automatic.',
+		);
+		expect(selectScreenShareEncoderPathDescription(false).message).toBe('Encoder preference for new screen shares.');
+	});
+});
+
+const {
+	selectStreamSettingsPresetOverriddenByContext,
+	selectStreamSettingsQualityMenuState,
+	selectStreamSettingsQualityWrite,
+} = await import('@app/features/voice/components/StreamSettingsMenuContentStateMachine');
+const {StreamSettingsMenuContent} = await import('@app/features/voice/components/StreamSettingsMenuContent');
+const {act, createElement} = await import('react');
+const {createRoot} = await import('react-dom/client');
+
+describe('the in-call stream menu', () => {
+	const freeScreenShare = {
+		mode: 'screenshare',
+		storedResolution: 'medium',
+		storedFrameRate: 30,
+		entitled: false,
+		context: 'display',
+	} as const;
+	const writeFor = (
+		quality: Parameters<typeof resolveScreenShareQualityPick>[0],
+		pick: Parameters<typeof resolveScreenShareQualityPick>[1],
+		premiumOption = false,
+	) => selectStreamSettingsQualityWrite({quality, pick, premiumOption, showPremiumFeatures: true});
+	const menuStateOf = (quality: Parameters<typeof resolveScreenShareQualityPick>[0], showPremiumFeatures = true) =>
+		selectStreamSettingsQualityMenuState({
+			quality,
+			target: resolveScreenShareTarget({...quality, sourceDimensions: null, hintSetting: 'auto'}),
+			showPremiumFeatures,
+		});
+	const selectedValues = <T>(options: ReadonlyArray<{value: T; selected: boolean}>) =>
+		options.filter((option) => option.selected).map((option) => option.value);
+
+	it('keeps the frame rate of a free account that picks a resolution', () => {
+		expect(writeFor(freeScreenShare, {axis: 'resolution', resolution: 'low_480p'})).toEqual({
+			kind: 'write',
+			patch: {streamingMode: 'custom', screenshareResolution: 'low_480p'},
+		});
+	});
+
+	it('writes no premium resolution when a free account picks a frame rate', () => {
+		expect(writeFor(freeScreenShare, {axis: 'frameRate', frameRate: 15})).toEqual({
+			kind: 'write',
+			patch: {streamingMode: 'custom', videoFrameRate: 15},
+		});
+	});
+
+	it('offers premium instead of writing a premium pick for a free account', () => {
+		expect(writeFor(freeScreenShare, {axis: 'resolution', resolution: 'ultra'}, true)).toEqual({kind: 'premium'});
+		expect(writeFor(freeScreenShare, {axis: 'resolution', resolution: 'source'}, true)).toEqual({kind: 'premium'});
+		expect(writeFor(freeScreenShare, {axis: 'frameRate', frameRate: 60}, true)).toEqual({kind: 'premium'});
+		expect(
+			selectStreamSettingsQualityWrite({
+				quality: freeScreenShare,
+				pick: {axis: 'frameRate', frameRate: 60},
+				premiumOption: true,
+				showPremiumFeatures: false,
+			}),
+		).toEqual({kind: 'none'});
+	});
+
+	it('writes nothing for the value a preset already sends', () => {
+		expect(writeFor(freeScreenShare, {axis: 'resolution', resolution: 'medium'})).toEqual({kind: 'none'});
+		expect(writeFor(freeScreenShare, {axis: 'frameRate', frameRate: 30})).toEqual({kind: 'none'});
+	});
+
+	it('offers the resolution the share actually uses and marks it selected', () => {
+		const state = menuStateOf({
+			mode: 'custom',
+			storedResolution: 'high',
+			storedFrameRate: 30,
+			entitled: true,
+			context: 'display',
+		});
+		expect(state.resolutions.map((option) => option.value)).toEqual(['low_480p', 'medium', 'high', 'ultra', 'source']);
+		expect(selectedValues(state.resolutions)).toEqual(['high']);
+	});
+
+	it('offers no retired 240p rung and lands a persisted 240p store on the lowest real one', () => {
+		const restore = {
+			mode: VoiceSettings.getStreamingMode(),
+			resolution: VoiceSettings.getScreenshareResolution(),
+			frameRate: VoiceSettings.getVideoFrameRate(),
+		};
+		VoiceSettings.updateSettings({streamingMode: 'custom', screenshareResolution: 'low_240p', videoFrameRate: 30});
+		expect(VoiceSettings.getScreenshareResolution()).toBe('low_480p');
+		const quality = {
+			mode: VoiceSettings.getStreamingMode(),
+			storedResolution: VoiceSettings.getScreenshareResolution(),
+			storedFrameRate: VoiceSettings.getVideoFrameRate(),
+			entitled: true,
+			context: 'display',
+		} as const;
+		const menuState = menuStateOf(quality);
+		expect(menuState.resolutions.map((option) => option.value)).toEqual([
+			'low_480p',
+			'medium',
+			'high',
+			'ultra',
+			'source',
+		]);
+		expect(selectedValues(menuState.resolutions)).toEqual(['low_480p']);
+		const tabState = resolveUserVideoTabScreenShareState({quality, hintSetting: 'auto', selfHosted: false});
+		expect(tabState.resolution).toBe('low_480p');
+		expect(tabState.resolutionOptions.map((option) => option.value)).toEqual([
+			'low_480p',
+			'medium',
+			'high',
+			'ultra',
+			'source',
+		]);
+		VoiceSettings.updateSettings({
+			streamingMode: restore.mode,
+			screenshareResolution: restore.resolution,
+			videoFrameRate: restore.frameRate,
+		});
+	});
+
+	it('offers no 240p rung for any value the store can hold', () => {
+		const restore = {
+			mode: VoiceSettings.getStreamingMode(),
+			resolution: VoiceSettings.getScreenshareResolution(),
+			frameRate: VoiceSettings.getVideoFrameRate(),
+		};
+		for (const stored of ['low_240p', 'low_480p', 'medium', 'high', 'ultra', 'source'] as const) {
+			VoiceSettings.updateSettings({streamingMode: 'custom', screenshareResolution: stored, videoFrameRate: 30});
+			const quality = {
+				mode: 'custom',
+				storedResolution: VoiceSettings.getScreenshareResolution(),
+				storedFrameRate: 30,
+				entitled: true,
+				context: 'display',
+			} as const;
+			expect(
+				`${stored}|${menuStateOf(quality)
+					.resolutions.map((option) => option.value)
+					.join()}`,
+			).toBe(`${stored}|low_480p,medium,high,ultra,source`);
+			const tabState = resolveUserVideoTabScreenShareState({quality, hintSetting: 'auto', selfHosted: false});
+			expect(`${stored}|${tabState.resolutionOptions.map((option) => option.value).join()}`).toBe(
+				`${stored}|low_480p,medium,high,ultra,source`,
+			);
+		}
+		VoiceSettings.updateSettings({
+			streamingMode: restore.mode,
+			screenshareResolution: restore.resolution,
+			videoFrameRate: restore.frameRate,
+		});
+	});
+
+	it('selects what a capture device sends rather than the saved value', () => {
+		const state = menuStateOf({
+			mode: 'custom',
+			storedResolution: 'source',
+			storedFrameRate: 60,
+			entitled: true,
+			context: 'device',
+		});
+		expect(state.resolutions.map((option) => option.value)).toEqual(['low_480p', 'medium', 'high', 'ultra']);
+		expect(selectedValues(state.resolutions)).toEqual(['ultra']);
+		expect(state.resolutions.find((option) => option.value === 'ultra')?.write).toEqual({kind: 'none'});
+		expect(state.frameRates.map((option) => option.value)).toEqual([15, 30, 60]);
+		expect(selectedValues(state.frameRates)).toEqual([60]);
+	});
+
+	it('routes every menu pick through the picker', () => {
+		const state = menuStateOf(freeScreenShare);
+		expect(state.resolutions.map((option) => [option.value, option.write])).toEqual([
+			['low_480p', {kind: 'write', patch: {streamingMode: 'custom', screenshareResolution: 'low_480p'}}],
+			['medium', {kind: 'none'}],
+			['high', {kind: 'premium'}],
+			['ultra', {kind: 'premium'}],
+			['source', {kind: 'premium'}],
+		]);
+		expect(state.frameRates.map((option) => [option.value, option.write])).toEqual([
+			[15, {kind: 'write', patch: {streamingMode: 'custom', videoFrameRate: 15}}],
+			[30, {kind: 'none'}],
+			[60, {kind: 'premium'}],
+		]);
+	});
+
+	it('keeps the premium rungs for an entitled account that sees no premium upsell', () => {
+		const state = menuStateOf(
+			{mode: 'custom', storedResolution: 'ultra', storedFrameRate: 30, entitled: true, context: 'display'},
+			false,
+		);
+		expect(state.resolutions.map((option) => option.value)).toEqual(['low_480p', 'medium', 'high', 'ultra', 'source']);
+		expect(state.frameRates.map((option) => option.value)).toEqual([15, 30, 60]);
+	});
+
+	it('always offers the value it says the share uses', () => {
+		const resolutions = ['low_240p', 'low_480p', 'medium', 'high', 'ultra', 'source'] as const;
+		for (const mode of ['custom', 'gaming', 'screenshare'] as const) {
+			for (const storedResolution of resolutions) {
+				for (const storedFrameRate of SUPPORTED_SCREEN_SHARE_FRAME_RATES) {
+					for (const entitled of [false, true]) {
+						for (const context of ['display', 'app', 'device'] as const) {
+							for (const showPremiumFeatures of [false, true]) {
+								const quality = {mode, storedResolution, storedFrameRate, entitled, context};
+								const target = resolveScreenShareTarget({...quality, sourceDimensions: null, hintSetting: 'auto'});
+								const state = menuStateOf(quality, showPremiumFeatures);
+								const scenario = `${mode}|${storedResolution}|${storedFrameRate}|${entitled}|${context}|${showPremiumFeatures}`;
+								expect(`${scenario}|${selectedValues(state.resolutions).join()}`).toBe(
+									`${scenario}|${target.resolution === 'low_240p' ? 'low_480p' : target.resolution}`,
+								);
+								expect(`${scenario}|${selectedValues(state.frameRates).join()}`).toBe(
+									`${scenario}|${target.frameRate}`,
+								);
+							}
+						}
+					}
+				}
+			}
+		}
+	});
+
+	const mounted: Array<{root: ReturnType<typeof createRoot>; container: HTMLElement}> = [];
+	const renderStreamMenu = async (input: {
+		variant: 'full' | 'compactLive';
+		shareContext: 'display' | 'app' | 'device';
+		mode: 'custom' | 'gaming' | 'screenshare';
+		storedResolution: 'low_480p' | 'medium' | 'high' | 'ultra' | 'source';
+		storedFrameRate: number;
+		entitled: boolean;
+		profile?: {maxHeight: number; maxFrameRate: number};
+	}) => {
+		menuEntitled = input.entitled;
+		menuProfile = input.profile ?? null;
+		VoiceSettings.updateSettings({
+			screenshareResolution: input.storedResolution,
+			videoFrameRate: input.storedFrameRate,
+		});
+		vi.spyOn(VoiceSettings, 'getStreamingMode').mockReturnValue(input.mode);
+		vi.spyOn(VoiceSettings, 'getScreenshareResolution').mockReturnValue(input.storedResolution);
+		vi.spyOn(VoiceSettings, 'getVideoFrameRate').mockReturnValue(input.storedFrameRate);
+		vi.spyOn(VoiceSettings, 'getScreenShareContentHint').mockReturnValue('auto');
+		const container = document.createElement('div');
+		document.body.append(container);
+		const root = createRoot(container);
+		mounted.push({root, container});
+		await act(async () => {
+			root.render(
+				createElement(StreamSettingsMenuContent, {
+					applyToLiveStream: false,
+					shareContext: input.shareContext,
+					displayShareEnvironment: 'web',
+					variant: input.variant,
+				}),
+			);
+		});
+		return container;
+	};
+	const radios = (container: HTMLElement, submenu: string) =>
+		Array.from(container.querySelectorAll(`[data-submenu="${submenu}"] button`)).map((node) => ({
+			label: node.getAttribute('data-label') ?? '',
+			selected: node.getAttribute('data-selected') === 'true',
+		}));
+	const pick = async (container: HTMLElement, submenu: string, label: string) => {
+		const node = Array.from(container.querySelectorAll(`[data-submenu="${submenu}"] button`)).find(
+			(candidate) => candidate.getAttribute('data-label') === label,
+		);
+		if (node == null) throw new Error(`no ${label} option in ${submenu}`);
+		await act(async () => {
+			(node as HTMLButtonElement).click();
+		});
+	};
+
+	afterEach(async () => {
+		for (const entry of mounted) {
+			await act(async () => {
+				entry.root.unmount();
+			});
+			entry.container.remove();
+		}
+		mounted.length = 0;
+		menuEntitled = true;
+		menuProfile = null;
+		settingsUpdate.mockClear();
+		openPremiumModal.mockClear();
+		vi.restoreAllMocks();
+	});
+
+	it('shows a capture device what it sends rather than the saved value', async () => {
+		const container = await renderStreamMenu({
+			variant: 'full',
+			shareContext: 'device',
+			mode: 'custom',
+			storedResolution: 'source',
+			storedFrameRate: 60,
+			entitled: true,
+		});
+		expect(radios(container, 'Resolution')).toEqual([
+			{label: '480p', selected: false},
+			{label: '720p', selected: false},
+			{label: '1080p', selected: false},
+			{label: '1440p', selected: true},
+		]);
+		expect(radios(container, 'Frame rate')).toEqual([
+			{label: '15 FPS', selected: false},
+			{label: '30 FPS', selected: false},
+			{label: '60 FPS', selected: true},
+		]);
+	});
+
+	it('selects S1 60 FPS and keeps 1080p locked in the rendered menu', async () => {
+		const container = await renderStreamMenu({
+			variant: 'full',
+			shareContext: 'display',
+			mode: 'custom',
+			storedResolution: 'medium',
+			storedFrameRate: 30,
+			entitled: false,
+			profile: {maxHeight: 720, maxFrameRate: 60},
+		});
+		expect(container.textContent).toContain('Smooth video at 720p, up to 60 FPS');
+		expect(container.textContent).toContain('Server boosts or Micup Gold unlock higher quality.');
+		await pick(container, 'Frame rate', '60 FPS');
+		expect(settingsUpdate).toHaveBeenCalledWith({streamingMode: 'custom', videoFrameRate: 60});
+		expect(openPremiumModal).not.toHaveBeenCalled();
+		settingsUpdate.mockClear();
+		await pick(container, 'Resolution', '1080p');
+		expect(openPremiumModal).toHaveBeenCalledTimes(1);
+		expect(settingsUpdate).not.toHaveBeenCalled();
+	});
+
+	it('lands a stored 90 FPS preference on the fastest rate it can send', async () => {
+		const container = await renderStreamMenu({
+			variant: 'full',
+			shareContext: 'display',
+			mode: 'custom',
+			storedResolution: 'medium',
+			storedFrameRate: 90,
+			entitled: true,
+		});
+		expect(radios(container, 'Frame rate')).toEqual([
+			{label: '15 FPS', selected: false},
+			{label: '30 FPS', selected: false},
+			{label: '60 FPS', selected: true},
+		]);
+	});
+
+	it('sends a menu pick through the picker instead of storing the raw value', async () => {
+		const container = await renderStreamMenu({
+			variant: 'full',
+			shareContext: 'display',
+			mode: 'custom',
+			storedResolution: 'medium',
+			storedFrameRate: 30,
+			entitled: false,
+		});
+		await pick(container, 'Resolution', '1080p');
+		expect(openPremiumModal).toHaveBeenCalledTimes(1);
+		expect(settingsUpdate).not.toHaveBeenCalled();
+		await pick(container, 'Frame rate', '60 FPS');
+		expect(openPremiumModal).toHaveBeenCalledTimes(2);
+		expect(settingsUpdate).not.toHaveBeenCalled();
+		await pick(container, 'Resolution', '480p');
+		expect(settingsUpdate).toHaveBeenCalledWith({streamingMode: 'custom', screenshareResolution: 'low_480p'});
+	});
+
+	it('sends a compact menu pick through the picker as well', async () => {
+		const container = await renderStreamMenu({
+			variant: 'compactLive',
+			shareContext: 'display',
+			mode: 'screenshare',
+			storedResolution: 'medium',
+			storedFrameRate: 30,
+			entitled: false,
+		});
+		expect(radios(container, 'Stream quality')).toEqual([
+			{label: '15 FPS', selected: false},
+			{label: '30 FPS', selected: true},
+			{label: '60 FPS', selected: false},
+			{label: '480p', selected: false},
+			{label: '720p', selected: true},
+			{label: '1080p', selected: false},
+			{label: '1440p', selected: false},
+			{label: 'Source', selected: false},
+		]);
+		await pick(container, 'Stream quality', '60 FPS');
+		expect(openPremiumModal).toHaveBeenCalledTimes(1);
+		expect(settingsUpdate).not.toHaveBeenCalled();
+		await pick(container, 'Stream quality', '480p');
+		expect(settingsUpdate).toHaveBeenCalledWith({streamingMode: 'custom', screenshareResolution: 'low_480p'});
+	});
+
+	it('serves a capture device the Gaming preset and says so', () => {
+		expect(selectStreamSettingsPresetOverriddenByContext('screenshare', 'device')).toBe(true);
+		expect(selectStreamSettingsPresetOverriddenByContext('gaming', 'device')).toBe(false);
+		expect(selectStreamSettingsPresetOverriddenByContext('screenshare', 'display')).toBe(false);
+	});
 });
 
 const {default: MediaEngine} = await import('@app/features/voice/engine/MediaEngineFacade');
+const {collectStatsForNerdsSnapshot} = await import('@app/features/voice/utils/StatsForNerdsCopy');
 const {
 	buildConfiguredScreenShareOptions,
 	startConfiguredDeviceScreenShare,
@@ -719,6 +1324,7 @@ describe('the configured screen share start flow', () => {
 	beforeEach(() => {
 		selfStream = true;
 		storedResolution = 'high';
+		VoiceSettings.updateSettings({screenshareResolution: 'high', videoFrameRate: 30});
 		started = [];
 		ActiveScreenShareSource.clear();
 		vi.spyOn(VoiceSettings, 'getStreamingMode').mockReturnValue('custom');
@@ -741,6 +1347,80 @@ describe('the configured screen share start flow', () => {
 		vi.restoreAllMocks();
 		ActiveScreenShareSource.clear();
 		selfStream = true;
+		menuEntitled = true;
+		menuProfile = null;
+	});
+
+	it.each([
+		[{maxHeight: 720, maxFrameRate: 60}, 1280, 720],
+		[{maxHeight: 1080, maxFrameRate: 60}, 1920, 1080],
+	])('publishes numeric guild capture and encoding limits for %j', async (profile, width, height) => {
+		menuEntitled = false;
+		menuProfile = profile;
+		storedResolution = 'source';
+		VoiceSettings.updateSettings({screenshareResolution: 'source'});
+		VoiceSettings.updateSettings({videoFrameRate: 60});
+		vi.spyOn(VoiceSettings, 'getVideoFrameRate').mockReturnValue(60);
+		expect(await startConfiguredDeviceScreenShare('camera-1')).toBe(true);
+		expect(started[0].resolution).toEqual({width, height, frameRate: 60});
+		expect(started[0].publishOptions).toMatchObject({screenShareEncoding: {maxFramerate: 60}});
+	});
+
+	it('reports the same effective guild quality as capture and publish', async () => {
+		menuEntitled = false;
+		menuProfile = {maxHeight: 1080, maxFrameRate: 60};
+		storedResolution = 'source';
+		VoiceSettings.updateSettings({screenshareResolution: 'source'});
+		VoiceSettings.updateSettings({videoFrameRate: 60});
+		vi.spyOn(VoiceSettings, 'getVideoFrameRate').mockReturnValue(60);
+		await startConfiguredDeviceScreenShare('camera-1');
+		Object.assign(MediaEngine, {
+			perTrackStats: [],
+			statsTimeSeries: [],
+			voiceStats: {duration: 0, participantCount: 0},
+		});
+		expect(collectStatsForNerdsSnapshot().screenShareSettings).toMatchObject({resolution: 'high', frameRate: 60});
+		menuProfile = {maxHeight: 720, maxFrameRate: 30};
+		expect(collectStatsForNerdsSnapshot().screenShareSettings).toMatchObject({resolution: 'medium', frameRate: 30});
+	});
+
+	it('clamps the initial encoding override to the current video profile', async () => {
+		menuEntitled = false;
+		menuProfile = {maxHeight: 720, maxFrameRate: 30};
+		VoiceSettings.updateSettings({screenshareResolution: 'source', videoFrameRate: 60});
+		const target = resolveConfiguredScreenShareTarget('display', null);
+		const published = await getEffectivePublishOptions(true, {
+			screenShareEncoding: {maxBitrate: 9_000_000, maxFramerate: 60},
+		});
+		expect(published?.screenShareEncoding?.maxFramerate).toBe(30);
+		expect(published?.screenShareEncoding?.maxBitrate).toBeLessThanOrEqual(target.maxBitrate);
+	});
+
+	it('uses the current downgraded profile on reconnect without erasing the stored choice', async () => {
+		menuEntitled = false;
+		menuProfile = {maxHeight: 1080, maxFrameRate: 60};
+		storedResolution = 'source';
+		VoiceSettings.updateSettings({screenshareResolution: 'source'});
+		VoiceSettings.updateSettings({videoFrameRate: 60});
+		vi.spyOn(VoiceSettings, 'getVideoFrameRate').mockReturnValue(60);
+		await startConfiguredDeviceScreenShare('camera-1');
+		menuProfile = {maxHeight: 720, maxFrameRate: 30};
+		const primary = createSender({
+			encodedFps: 30,
+			sourceFps: 30,
+			targetBitrate: 3_000_000,
+			active: true,
+			sentWidth: 1280,
+			sentHeight: 720,
+		});
+		const {room} = createShare(primary.sender);
+		const {adapter} = createAdapter();
+		const snapshot = adapter.prepareScreenShareReconnect(room);
+		expect(shouldRestoreScreenShareAfterReconnect(false, snapshot)).toBe(true);
+		await startConfiguredDeviceScreenShare('camera-1');
+		expect(started[1].resolution).toEqual({width: 1280, height: 720, frameRate: 30});
+		expect(started[1].publishOptions).toMatchObject({screenShareEncoding: {maxFramerate: 30}});
+		expect(VoiceSettings.getScreenshareResolution()).toBe('source');
 	});
 
 	it('publishes the target the settings push builds', async () => {
@@ -768,10 +1448,36 @@ describe('the configured screen share start flow', () => {
 		expect(ActiveScreenShareSource.getSourceDimensions()).toBeNull();
 	});
 
+	it('commits the target of the share the start flow asked for', async () => {
+		storedResolution = 'source';
+		VoiceSettings.updateSettings({screenshareResolution: 'source'});
+		expect(await startConfiguredDeviceScreenShare('camera-1')).toBe(true);
+		const device = resolveConfiguredScreenShareTarget('device', null);
+		expect(device).not.toEqual(resolveConfiguredScreenShareTarget('display', null));
+		expect(ActiveScreenShareSource.getTarget()).toEqual(device);
+		expect(started).toEqual([
+			{
+				resolution: buildConfiguredScreenShareOptions({
+					target: device,
+					sourceDimensions: null,
+					includeAudio: false,
+					videoCodec: 'h264',
+				}).captureOptions.resolution,
+				publishOptions: buildConfiguredScreenShareOptions({
+					target: device,
+					sourceDimensions: null,
+					includeAudio: false,
+					videoCodec: 'h264',
+				}).publishOptions,
+			},
+		]);
+	});
+
 	it('retargets the committed target on a source switch', async () => {
 		await startConfiguredDeviceScreenShare('camera-1');
 		const startedTarget = ActiveScreenShareSource.getTarget();
 		storedResolution = 'medium';
+		VoiceSettings.updateSettings({screenshareResolution: 'medium'});
 		expect(await switchConfiguredDeviceScreenShare('camera-2')).toBe(true);
 		const switched = resolveConfiguredScreenShareTarget('device', null);
 		expect(switched).not.toEqual(startedTarget);
@@ -783,6 +1489,7 @@ describe('the configured screen share start flow', () => {
 		const before = ActiveScreenShareSource.getTarget();
 		engine.replaceActiveDeviceScreenShare = vi.fn(async () => false);
 		storedResolution = 'medium';
+		VoiceSettings.updateSettings({screenshareResolution: 'medium'});
 		expect(await switchConfiguredDeviceScreenShare('camera-2')).toBe(false);
 		expect(ActiveScreenShareSource.getTarget()).toEqual(before);
 	});
@@ -801,6 +1508,7 @@ describe('the configured display screen share start flow', () => {
 		electronHost.electron = {platform: 'win32'};
 		ActiveScreenShareSource.clear();
 		vi.spyOn(VoiceSettings, 'getStreamingMode').mockReturnValue('custom');
+		VoiceSettings.updateSettings({screenshareResolution: 'source', videoFrameRate: 30});
 		vi.spyOn(VoiceSettings, 'getScreenshareResolution').mockReturnValue('source');
 		vi.spyOn(VoiceSettings, 'getVideoFrameRate').mockReturnValue(30);
 		vi.spyOn(VoiceSettings, 'getScreenShareContentHint').mockReturnValue('text');
@@ -871,6 +1579,7 @@ describe('a live settings push', () => {
 		selfStream = true;
 		ActiveScreenShareSource.clear();
 		vi.spyOn(VoiceSettings, 'getStreamingMode').mockReturnValue('custom');
+		VoiceSettings.updateSettings({screenshareResolution: 'high', videoFrameRate: 30});
 		vi.spyOn(VoiceSettings, 'getScreenshareResolution').mockReturnValue('high');
 		vi.spyOn(VoiceSettings, 'getVideoFrameRate').mockReturnValue(30);
 		vi.spyOn(VoiceSettings, 'getScreenShareContentHint').mockReturnValue('text');
@@ -892,17 +1601,20 @@ describe('a live settings push', () => {
 		engine.updateActiveScreenShareSettings = vi.fn(async () => false);
 		await startConfiguredDeviceScreenShare('camera-1');
 		const before = ActiveScreenShareSource.getTarget();
+		VoiceSettings.updateSettings({screenshareResolution: 'low_480p'});
 		vi.spyOn(VoiceSettings, 'getScreenshareResolution').mockReturnValue('low_480p');
 		expect(resolveConfiguredScreenShareTarget('device', null)).not.toEqual(before);
 		await pushActiveStreamSettings('device', 'desktop-custom');
 		expect(engine.updateActiveScreenShareSettings).toHaveBeenCalledTimes(1);
 		expect(ActiveScreenShareSource.getTarget()).toEqual(before);
+		expect(ensureCommittedScreenShareTarget()).toEqual(before);
 	});
 
 	it('keeps the retargeted target when the live share takes the push', async () => {
 		engine.startDeviceScreenShare = vi.fn(async () => undefined);
 		engine.updateActiveScreenShareSettings = vi.fn(async () => true);
 		await startConfiguredDeviceScreenShare('camera-1');
+		VoiceSettings.updateSettings({screenshareResolution: 'low_480p'});
 		vi.spyOn(VoiceSettings, 'getScreenshareResolution').mockReturnValue('low_480p');
 		const retargeted = resolveConfiguredScreenShareTarget('device', null);
 		await pushActiveStreamSettings('device', 'desktop-custom');
@@ -965,6 +1677,7 @@ describe('the device share audio input', () => {
 			value: {enumerateDevices: async () => devices},
 		});
 		vi.spyOn(VoiceSettings, 'getStreamingMode').mockReturnValue('custom');
+		VoiceSettings.updateSettings({screenshareResolution: 'high', videoFrameRate: 30});
 		vi.spyOn(VoiceSettings, 'getScreenshareResolution').mockReturnValue('high');
 		vi.spyOn(VoiceSettings, 'getVideoFrameRate').mockReturnValue(30);
 		vi.spyOn(VoiceSettings, 'getScreenShareContentHint').mockReturnValue('text');

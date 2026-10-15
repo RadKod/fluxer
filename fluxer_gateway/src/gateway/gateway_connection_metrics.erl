@@ -21,7 +21,7 @@
 
 -define(COUNTERS_KEY, gateway_connection_metrics_counters).
 -define(SESSIONS_KEY, gateway_connection_metrics_sessions).
--define(COUNTER_COUNT, 9).
+-define(COUNTER_COUNT, 10).
 
 -type family() :: ipv4 | ipv6.
 -type reason() ::
@@ -31,7 +31,8 @@
     | unidentified_at_capacity
     | identify_at_capacity
     | identify_timeout
-    | identify_dropped.
+    | identify_dropped
+    | session_at_capacity.
 -type counter() :: accepted | reason().
 
 -export_type([family/0, reason/0]).
@@ -68,7 +69,8 @@ reasons() ->
         unidentified_at_capacity,
         identify_at_capacity,
         identify_timeout,
-        identify_dropped
+        identify_dropped,
+        session_at_capacity
     ].
 
 -spec snapshot() -> #{counter() => non_neg_integer()}.
@@ -124,7 +126,8 @@ index(at_capacity) -> 5;
 index(identify_at_capacity) -> 6;
 index(identify_timeout) -> 7;
 index(unidentified_at_capacity) -> 8;
-index(identify_dropped) -> 9.
+index(identify_dropped) -> 9;
+index(session_at_capacity) -> 10.
 
 -spec counters_ref() -> counters:counters_ref().
 counters_ref() ->
@@ -179,7 +182,8 @@ snapshot_defaults_to_zero_test() ->
             unidentified_at_capacity => 0,
             identify_at_capacity => 0,
             identify_timeout => 0,
-            identify_dropped => 0
+            identify_dropped => 0,
+            session_at_capacity => 0
         },
         snapshot()
     ).
@@ -197,7 +201,8 @@ records_each_counter_test() ->
         identify_at_capacity,
         identify_timeout,
         identify_dropped,
-        identify_dropped
+        identify_dropped,
+        session_at_capacity
     ],
     lists:foreach(fun(R) -> ok = record_rejection(R) end, Reasons),
     ok = record_accepted(),
@@ -211,7 +216,8 @@ records_each_counter_test() ->
             unidentified_at_capacity => 1,
             identify_at_capacity => 1,
             identify_timeout => 1,
-            identify_dropped => 2
+            identify_dropped => 2,
+            session_at_capacity => 1
         },
         snapshot()
     ).

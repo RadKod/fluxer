@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.badgeWrapper {
+	display: inline-flex;
+	align-items: center;
+}
+
+/* Micup: a blue seal with a white tick, the same in every theme. */
+.badge {
+	flex-shrink: 0;
+	--guild-badge-seal: var(--verified-badge-fill);
+	--guild-badge-icon: var(--verified-badge-check);
+}

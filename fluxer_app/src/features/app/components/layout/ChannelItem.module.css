@@ -428,6 +428,27 @@
 	}
 }
 
+/* Micup: coal and dark channel rows. Read rows and category names (with their icons) take the tertiary text step so
+   they stay legible on the panel, while hover, pressed and drag-over keep their own colors; unread rows read in ink,
+   one weight step up, and keep that ink under the pointer. */
+:global(html:is(.theme-coal, .theme-dark)) :is(.channelItemMuted, .channelItemCoreUnselected, .channelItemCategory) {
+	--text-tertiary-muted: var(--text-tertiary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .channelItemRegular.channelItemHighlight,
+:global(html:is(.theme-coal, .theme-dark)) .channelItemIcon:is(.channelItemHighlight, .channelItemIconHighlight) {
+	color: var(--text-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .channelItemHighlight :is(.channelName, .channelItemLabel) {
+	font-weight: 600;
+}
+
+/* Micup: the unread dot of a channel takes the light tint of the accent in the coal and dark themes. */
+:global(html:is(.theme-coal, .theme-dark)) .unreadIndicator {
+	background-color: var(--brand-primary-light);
+}
+
 /* Micup: Discord-like channel rows */
 .channelItemCore,
 .channelItemRegular {

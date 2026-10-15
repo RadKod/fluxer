@@ -41,7 +41,9 @@ const PARTIAL_USER_COLUMNS: &str = "\
     mention_flags, \
     avatar_decoration_id, avatar_decoration_asset, \
     avatar_ultra_id, avatar_ultra_asset, \
-    nameplate_id, nameplate_asset, temp_banned_until, pending_deletion_at, deletion_reason_code, \
+    nameplate_id, nameplate_asset, \
+    name_font, name_color, name_color_2, \
+    temp_banned_until, pending_deletion_at, deletion_reason_code, \
     content_hidden_since";
 const USER_BATCH_SIZE: usize = 128;
 const USER_BATCH_CONCURRENCY: usize = 8;
@@ -108,6 +110,9 @@ struct PartialUserDbRow {
     avatar_ultra_asset: Option<String>,
     nameplate_id: Option<i64>,
     nameplate_asset: Option<String>,
+    name_font: Option<i32>,
+    name_color: Option<i32>,
+    name_color_2: Option<i32>,
     #[serde(default)]
     temp_banned_until: Option<i64>,
     #[serde(default)]
@@ -143,6 +148,9 @@ struct PartialUserScyllaRow {
     avatar_ultra_asset: Option<String>,
     nameplate_id: Option<i64>,
     nameplate_asset: Option<String>,
+    name_font: Option<i32>,
+    name_color: Option<i32>,
+    name_color_2: Option<i32>,
     temp_banned_until: OptionalTimestamp,
     pending_deletion_at: OptionalTimestamp,
     deletion_reason_code: Option<i32>,
@@ -175,6 +183,9 @@ impl From<PartialUserScyllaRow> for PartialUserDbRow {
             avatar_ultra_asset: row.avatar_ultra_asset,
             nameplate_id: row.nameplate_id,
             nameplate_asset: row.nameplate_asset,
+            name_font: row.name_font,
+            name_color: row.name_color,
+            name_color_2: row.name_color_2,
             temp_banned_until: optional_timestamp_millis(row.temp_banned_until),
             pending_deletion_at: optional_timestamp_millis(row.pending_deletion_at),
             deletion_reason_code: row.deletion_reason_code,
@@ -507,6 +518,9 @@ fn system_user_partial() -> UserPartial {
         avatar_ultra_asset: None,
         nameplate_id: None,
         nameplate_asset: None,
+        name_font: None,
+        name_color: None,
+        name_color_2: None,
         content_hidden_since: None,
     }
 }
@@ -601,6 +615,9 @@ impl From<PartialUserDbRow> for UserPartial {
             avatar_ultra_asset: row.avatar_ultra_asset,
             nameplate_id: row.nameplate_id,
             nameplate_asset: row.nameplate_asset,
+            name_font: row.name_font,
+            name_color: row.name_color,
+            name_color_2: row.name_color_2,
             content_hidden_since: row.content_hidden_since,
         }
         .visible_to_others(&standing, unix_millis())
@@ -610,6 +627,7 @@ impl From<PartialUserDbRow> for UserPartial {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::types::ApiNameStyle;
     use serde_json::json;
 
     fn test_user(user_id: i64) -> PartialUserDbRow {
@@ -806,6 +824,53 @@ mod tests {
         }
     }
 
+    // Micup: the read rule the API's partial user mapper shares; the profile theme never rides on the partial.
+    #[test]
+    fn api_partial_name_style_follows_the_shared_vectors() {
+        let vectors: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+            "../../fluxer_common/src/testdata/plus_appearance_vectors.json"
+        ))
+        .unwrap();
+        assert!(!vectors.is_empty());
+        for vector in vectors {
+            let mut row = json!({"user_id": 42, "username": "ada", "discriminator": 7});
+            row.as_object_mut()
+                .unwrap()
+                .extend(vector["row"].as_object().unwrap().clone());
+            let row: PartialUserDbRow = serde_json::from_value(row).unwrap();
+            let api_partial =
+                serde_json::to_value(UserPartial::from(row).to_api_partial()).unwrap();
+            assert_eq!(
+                api_partial.get("name_style"),
+                Some(&vector["name_style"]),
+                "{}",
+                vector["name"]
+            );
+            assert!(
+                api_partial.get("theme_colors").is_none(),
+                "{}",
+                vector["name"]
+            );
+        }
+    }
+
+    #[test]
+    fn the_full_user_carries_its_name_style_to_the_partial() {
+        let mut user = test_user(42);
+        user.premium_type = Some(1);
+        user.name_font = Some(6);
+        user.name_color = Some(0xffffff);
+        user.name_color_2 = Some(0x7b5cff);
+        let api = user.to_partial().to_api_partial();
+        assert_eq!(
+            api.name_style,
+            Some(ApiNameStyle {
+                font_id: 6,
+                colors: vec![0xffffff, 0x7b5cff],
+            })
+        );
+    }
+
     #[test]
     fn system_user_partial_sends_null_ultra() {
         let api_partial = serde_json::to_value(system_user_partial().to_api_partial()).unwrap();
@@ -905,6 +970,7 @@ mod tests {
         assert_eq!(api.avatar_decoration_data, None);
         assert_eq!(api.avatar_ultra_data, None);
         assert_eq!(api.nameplate_data, None);
+        assert_eq!(api.name_style, None);
         assert_eq!(api.flags & (1 << 30), 0);
         assert_eq!(user.premium_type, Some(1));
         assert_eq!(user.avatar_ultra_asset.as_deref(), Some("ultra"));

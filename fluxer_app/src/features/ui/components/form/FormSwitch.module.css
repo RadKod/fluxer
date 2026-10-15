@@ -127,3 +127,50 @@
 .iconUnchecked {
 	color: rgb(107 114 128);
 }
+
+/* Micup: coal and dark switch. Off: a muted track of at least 3:1 against the surfaces; on: signal track. The knob
+   stays white, its mark takes the track color (ink check, muted cross). */
+:global(html:is(.theme-coal, .theme-dark)) .switchRoot {
+	background-color: var(--text-tertiary-muted);
+	transition-duration: var(--duration-hover, 120ms);
+	transition-timing-function: var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.switchRoot:not(.disabled):not([data-state='checked']):hover {
+	background-color: var(--text-tertiary-secondary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .switchRoot[data-state='checked'] {
+	background-color: var(--accent-signal);
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.switchRoot:not(.disabled)[data-state='checked']:hover {
+	background-color: var(--accent-signal-strong);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .switchThumb {
+	transition-duration: var(--duration-hover, 120ms);
+	transition-timing-function: var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .switchThumb[data-state='checked'] {
+	background-color: var(--brand-secondary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .iconChecked {
+	color: var(--accent-signal-text);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .iconUnchecked {
+	color: var(--text-tertiary-muted);
+}

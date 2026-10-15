@@ -43,6 +43,14 @@
 	--tooltip-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.12);
 }
 
+/* Micup: in the coal and dark themes a tooltip sits one step above menus, on the edge surface with a stronger edge. */
+:global(html:is(.theme-coal, .theme-dark)) .tooltip {
+	--tooltip-surface: var(--background-modifier-accent);
+	--tooltip-border-color: var(--background-modifier-accent-focus);
+	--tooltip-shadow: var(--shadow-md);
+	border-radius: var(--radius-lg);
+}
+
 .tooltipPointer {
 	display: none;
 	pointer-events: none;

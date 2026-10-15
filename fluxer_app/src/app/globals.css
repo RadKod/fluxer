@@ -341,6 +341,11 @@ var {
 	--scrollbar-track-bg: color-mix(in srgb, var(--background-secondary) 80%, transparent);
 
 	--focus-primary: #00b0f4;
+
+	--ease-out-quart: cubic-bezier(0.23, 1, 0.32, 1);
+	--duration-press: 100ms;
+	--duration-hover: 120ms;
+	--duration-popout: 160ms;
 }
 
 html.platform-native.platform-macos {
@@ -359,6 +364,13 @@ html.platform-native.platform-macos {
 	--scrollbar-thumb-bg: color-mix(in srgb, var(--background-header-secondary) 40%, var(--text-secondary) 60%);
 	--scrollbar-thumb-bg-hover: color-mix(in srgb, var(--background-header-secondary) 30%, var(--text-primary) 70%);
 	--scrollbar-track-bg: color-mix(in srgb, var(--background-secondary) 50%, transparent);
+}
+
+/* Micup: the coal and dark footer boxes (message composer, user area, their skeletons and the boot shell) round to the
+   card radius */
+.theme-coal,
+.theme-dark {
+	--footer-box-radius: var(--radius-xl);
 }
 
 html {

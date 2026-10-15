@@ -5,6 +5,7 @@ import type {MessageRequest, MessageUpdateRequest} from '@app/api/channel/Messag
 import {
 	assertAttachmentFileSizesWithinLimit,
 	MESSAGE_NONCE_TTL,
+	resolveAttachmentMaxFileSize,
 } from '@app/api/channel/services/message/MessageHelpers';
 import {contentModerationService} from '@app/api/infrastructure/ContentModerationService';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
@@ -20,7 +21,6 @@ import {
 	SENDABLE_MESSAGE_FLAGS,
 } from '@fluxer/constants/src/ChannelConstants';
 import {
-	ATTACHMENT_MAX_SIZE_NON_PREMIUM,
 	MAX_ATTACHMENTS_PER_MESSAGE,
 	MAX_EMBEDS_PER_MESSAGE,
 	MAX_MESSAGE_LENGTH_NON_PREMIUM,
@@ -162,27 +162,13 @@ export class MessageValidationService {
 	}
 
 	validateTotalAttachmentSize(
-		attachments: Array<{
-			size: number | bigint;
-		}>,
+		attachments: Array<{size: number | bigint}>,
 		user: User,
 		guildFeatures?: Iterable<string> | null,
 	): void {
-		const ctx = createLimitMatchContext({user, guildFeatures});
-		const evaluationContext = guildFeatures ? 'guild' : 'user';
-		const fallbackMaxSize = ATTACHMENT_MAX_SIZE_NON_PREMIUM;
-		const maxFileSize = Math.floor(
-			resolveLimitSafe(
-				this.limitConfigService.getConfigSnapshot(),
-				ctx,
-				'max_attachment_file_size',
-				fallbackMaxSize,
-				evaluationContext,
-			),
-		);
 		assertAttachmentFileSizesWithinLimit(
 			attachments.map(({size}) => size),
-			maxFileSize,
+			resolveAttachmentMaxFileSize(user, this.limitConfigService, guildFeatures ?? null),
 		);
 	}
 

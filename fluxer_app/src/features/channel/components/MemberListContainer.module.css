@@ -33,3 +33,10 @@
 :global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style))) .memberListContainer {
 	--background-secondary-lighter: var(--side-panel-background);
 }
+
+/* Micup: in the coal and dark themes the member list meets the chat body on the same hairline as the channel list */
+@media (min-width: 768px) {
+	:global(html:is(.theme-coal, .theme-dark)) .memberListContainer {
+		border-left: 1px solid var(--border-color);
+	}
+}

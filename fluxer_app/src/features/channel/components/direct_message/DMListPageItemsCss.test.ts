@@ -4,9 +4,9 @@ import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {describe, expect, it} from 'vitest';
 
-// The accent sits on rows the sidebar keeps on screen: it is drawn once and never moves. Only the wash's opacity
-// changes on hover, with a short transition; the ring and the wash are layers behind the content, so the row keeps the
-// DM list row's box.
+// The accent sits on rows the sidebar keeps on screen: the ring and the wash are drawn once and never move. Only the
+// wash's opacity changes on hover, with a short transition; the ring and the wash are layers behind the content, so the
+// row keeps the DM list row's box. The icons do not animate.
 describe('DMListPageItems accent stylesheet', () => {
 	const css = readFileSync(fileURLToPath(new URL('./DMListPageItems.module.css', import.meta.url)), 'utf8');
 	const rule = (selector: string) =>
@@ -29,7 +29,6 @@ describe('DMListPageItems accent stylesheet', () => {
 	// the wash stay.
 	it('dresses the chip and the label only while the row is not the current page', () => {
 		expect(rule(".accent:not([aria-current='page']) .accentIcon")).toContain('background-image: linear-gradient(');
-		expect(rule(".accent:not([aria-current='page']) .accentIcon > svg")).toContain('color: white;');
 		expect(rule(".accent:not([aria-current='page']) .accentLabel")).toContain('color: var(--text-primary);');
 		expect(css).not.toMatch(/\n\.accent(Icon|Label)\b/);
 	});
@@ -45,8 +44,26 @@ describe('DMListPageItems accent stylesheet', () => {
 		expect(rule('.accent')).not.toMatch(/\b(height|padding|margin|width)\s*:/);
 	});
 
-	it('has no animation and only a short hover transition', () => {
-		expect(css).not.toMatch(/@keyframes|animation/);
+	it('keeps icons static and only a short hover transition', () => {
+		expect(css).not.toMatch(/@keyframes|animation\s*:/);
 		expect(rule('.accent::after')).toContain('transition: opacity var(--transition-fast);');
+	});
+
+	it('tints the rows violet in the coal and dark themes, not the current page', () => {
+		const coal = ':global(html:is(.theme-coal, .theme-dark))';
+		expect(rule(`${coal} .accent:not([aria-current='page'])`)).toContain(
+			'background-color: color-mix(in srgb, var(--brand-primary) 7%, transparent);',
+		);
+		expect(css).toMatch(
+			/\.accent:hover:not\(\[aria-current='page'\]\) \{\s*background-color: color-mix\(in srgb, var\(--brand-primary\) 12%, transparent\);/,
+		);
+		expect(rule(`${coal} .accent:not([aria-current='page']) .accentIcon`)).toMatch(
+			/background-image: none;[^}]*background-color: color-mix\(in srgb, var\(--brand-primary\) 20%, transparent\);/,
+		);
+		expect(rule(`${coal} .accent:not([aria-current='page']) .accentIcon svg`)).toContain(
+			'color: var(--brand-primary-light);',
+		);
+		expect(rule(`${coal} .accent .accentIcon`)).toBeUndefined();
+		expect(css).toContain(`${coal} .accent::before,\n${coal} .accent::after {\n\tcontent: none;`);
 	});
 });

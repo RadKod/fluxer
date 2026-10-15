@@ -180,14 +180,14 @@
 	height: 5rem;
 }
 
-/* Ultra wings: at their natural size (no scale), centred in their slot. The composed stage does not clip them; the
-   card's own edge is the limit, and the card keeps room for them. */
+/* Ultra wings: at their natural size (no scale), centred in their slot on a box the size of their avatar. The composed
+   stage does not clip them; the card's own edge is the limit, and the card keeps room for them. */
 .compositionUltra {
 	position: absolute;
 	top: 50%;
 	left: 50%;
-	width: 2.5rem;
-	height: 2.5rem;
+	width: var(--ultra-avatar-size);
+	height: var(--ultra-avatar-size);
 	transform: translate(-50%, -50%);
 }
 
@@ -200,6 +200,48 @@
 
 .stage[data-composed][data-ultra] .natural {
 	--fit-scale: 1;
+}
+
+/* A set's showcase with ultra wings (its tile, its page's bundle card): the composition takes the stage's own box, the
+   stage being a size container, so each part centres in its real share of the stage. The wings come from a larger
+   avatar (ShopItemStage); the nameplate grows by half as far as its share of the stage holds it. */
+.stage[data-showcase][data-ultra] .natural {
+	--natural-w: 100cqw;
+	--natural-h: 100cqh;
+}
+
+.stage[data-showcase][data-ultra] .composition[data-parts='2'] {
+	--plate-scale: 0.62;
+}
+
+@container (min-width: 24rem) {
+	.stage[data-showcase][data-ultra] .composition[data-parts='2'] {
+		--plate-scale: 0.7;
+	}
+}
+
+@container (min-width: 28rem) {
+	.stage[data-showcase][data-ultra] .composition[data-parts='2'] {
+		--plate-scale: 0.85;
+	}
+}
+
+@container (min-width: 32rem) {
+	.stage[data-showcase][data-ultra] .composition[data-parts='2'] {
+		--plate-scale: 0.98;
+	}
+}
+
+@container (min-width: 36rem) {
+	.stage[data-showcase][data-ultra] .composition[data-parts='2'] {
+		--plate-scale: 1.1;
+	}
+}
+
+@container (min-width: 40.5rem) {
+	.stage[data-showcase][data-ultra] .composition[data-parts='2'] {
+		--plate-scale: 1.275;
+	}
 }
 
 .compositionPlate {

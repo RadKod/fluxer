@@ -1009,3 +1009,29 @@ The counts are cached for 60 seconds, so a follow or unfollow can take up to a m
 ### Rate limit
 
 10 requests per 10 seconds for each authenticated user and channel ID, on the `channel:follower_stats::channel_id` bucket.
+
+## Play guild soundboard sound
+
+<RouteHeader method="POST" path="/v1/channels/{channel_id}/soundboard-sounds/{sound_id}/play" bot />
+
+Plays a [sound owned by the channel's guild](/http-api/guilds/#guild-soundboard-sound-object). Requires `VIEW_CHANNEL`, `CONNECT` and `SPEAK`, an account that is not limited, and a matching active voice session in that channel. Muted, deafened or suppressed callers cannot play sounds.
+
+Returns 204 with no body. Eligible voice sessions in the channel receive [Guild Soundboard Sound Play](/gateway/events/#guild-soundboard-sound-play). Other devices of the same account are not playback recipients unless connected to that channel.
+
+### Path parameters
+
+| Field | Type | Description |
+| --- | --- | --- |
+| channel_id | snowflake | Current guild voice channel |
+| sound_id | snowflake | Sound belonging to that guild |
+
+### JSON body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| session_id | string | Current Gateway session ID, 1-128 characters |
+| connection_id | string | Current voice connection ID, 1-128 characters |
+
+### Rate limit
+
+10 requests per 5 seconds for each authenticated user, on the `user:soundboard:play` bucket. Playback also has a shared user budget of 2 plays per 5 seconds and a channel budget of 8 plays per 5 seconds with a burst of 4. A rejected budget returns 429.

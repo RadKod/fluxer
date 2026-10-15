@@ -1,0 +1,105 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+.table {
+	overflow: hidden;
+	border-radius: 0.5rem;
+	border: 0.0625rem solid var(--background-header-secondary);
+	background-color: var(--background-secondary);
+}
+
+.header {
+	display: flex;
+	min-height: 0;
+	align-items: center;
+	gap: 1rem;
+	border-bottom: 0.125rem solid var(--background-header-secondary);
+	background-color: var(--background-tertiary);
+	padding: 0.75rem 1rem;
+}
+
+.headerFeature {
+	min-width: 0;
+	flex: 1 1 0%;
+}
+
+.headerFeatureText {
+	font-weight: 600;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--text-primary);
+}
+
+@media (min-width: 768px) {
+	.headerFeatureText {
+		font-size: 1rem;
+		line-height: 1.5rem;
+	}
+}
+
+.headerValues {
+	display: flex;
+	min-width: 0;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 1rem;
+}
+
+.headerRestricted {
+	width: 5rem;
+	text-align: center;
+	font-weight: 600;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--text-primary);
+}
+
+@media (min-width: 768px) {
+	.headerRestricted {
+		width: 6rem;
+		font-size: 1rem;
+		line-height: 1.5rem;
+	}
+}
+
+.headerStock {
+	width: 5rem;
+	text-align: center;
+	font-weight: 600;
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+	color: var(--status-online);
+}
+
+@media (min-width: 768px) {
+	.headerStock {
+		width: 6rem;
+		font-size: 1rem;
+		line-height: 1.5rem;
+	}
+}
+
+.rows {
+	display: flex;
+	flex-direction: column;
+}
+
+/* Micup: in the coal and dark themes the table is a raised card with hairline rules. */
+:global(html:is(.theme-coal, .theme-dark)) .table {
+	border-color: var(--background-modifier-accent);
+	border-radius: var(--radius-xl);
+	background-color: var(--background-secondary-alt);
+	box-shadow: inset 0 0.0625rem 0 var(--surface-highlight);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .header {
+	border-bottom: 0.0625rem solid var(--background-modifier-accent);
+}
+
+/* A thin brand band under the head, over the hairline; the head's names stay solid. */
+:global(html:is(.theme-coal, .theme-dark)) .header {
+	background:
+		linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand-primary) 70%, transparent) 75%, transparent)
+		bottom / 100% 0.125rem no-repeat,
+		linear-gradient(0deg, color-mix(in srgb, var(--brand-primary) 9%, transparent), transparent 70%),
+		var(--background-tertiary);
+}

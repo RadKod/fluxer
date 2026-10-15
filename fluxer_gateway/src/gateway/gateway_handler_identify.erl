@@ -345,6 +345,8 @@ session_start_error_action(too_many_sessions) ->
     {close, rate_limited, <<"Too many sessions">>};
 session_start_error_action(at_capacity) ->
     {reconnect, <<"Gateway at capacity">>};
+session_start_error_action(session_at_capacity) ->
+    {close, rate_limited, <<"Gateway at capacity">>};
 session_start_error_action(timeout) ->
     {reconnect, <<"Session start timed out">>};
 session_start_error_action({retries_exhausted, _Reason}) ->
@@ -470,6 +472,21 @@ handle_session_start_capacity_holds_without_reconnect_test() ->
 
 handle_session_start_rate_limit_holds_without_close_test() ->
     {ok, _State} = handle_session_start_result({error, rate_limited}, identify_test_state()).
+
+%% The owner node's session limit: 4008, so the client backs off instead of being held.
+handle_session_start_session_capacity_closes_with_4008_test() ->
+    ?assertMatch(
+        {[{close, 4008, <<"Gateway at capacity">>}], _State},
+        handle_session_start_result({error, session_at_capacity}, identify_test_state())
+    ).
+
+start_session_with_drain_guard_holds_pending_identify_test() ->
+    {ok, State} = start_session_with_drain_guard(
+        true, #{token => <<"t">>}, self(), identify_test_state()
+    ),
+    {PendingRequest, PendingPid} = maps:get(pending_identify, State),
+    ?assertEqual(#{token => <<"t">>}, PendingRequest),
+    ?assert(is_pid(PendingPid)).
 
 identify_test_state() ->
     #{

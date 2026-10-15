@@ -24,7 +24,7 @@ export async function handleFileUpload(
 	if (currentAttachmentCount + fileArray.length > maxAttachments) {
 		return {success: false, error: 'too_many_attachments'};
 	}
-	const maxFileSize = getMaxAttachmentFileSize();
+	const maxFileSize = getMaxAttachmentFileSize(channelId);
 	const oversizedFileCount = fileArray.filter((file) => file.size > maxFileSize).length;
 	if (oversizedFileCount > 0) {
 		return {success: false, error: 'file_size_too_large', oversizedFileCount};

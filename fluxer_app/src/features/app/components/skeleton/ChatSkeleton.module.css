@@ -248,3 +248,8 @@
 :global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style))) .memberList {
 	--background-secondary-lighter: var(--side-panel-background);
 }
+
+/* Micup: the skeleton member list carries the same left hairline as the loaded one */
+:global(html:is(.theme-coal, .theme-dark)) .memberList {
+	border-left: 1px solid var(--border-color);
+}

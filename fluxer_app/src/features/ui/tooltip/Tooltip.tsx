@@ -6,6 +6,7 @@ import {Logger} from '@app/features/platform/utils/AppLogger';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import * as ToastCommands from '@app/features/ui/commands/ToastCommands';
 import {usePortalHost} from '@app/features/ui/overlay/PortalHostContext';
+import {getPopoutTransformOrigin} from '@app/features/ui/popover/PopoutMotion';
 import ContextMenuState from '@app/features/ui/state/ContextMenu';
 import KeyboardMode from '@app/features/ui/state/KeyboardMode';
 import MobileLayout from '@app/features/ui/state/MobileLayout';
@@ -816,6 +817,7 @@ export const Tooltip = observer(
 									left: appZoomLayoutPx(tooltipState.x),
 									top: appZoomLayoutPx(tooltipState.y),
 									zIndex: 'var(--z-index-tooltip)',
+									transformOrigin: getPopoutTransformOrigin(tooltipState.actualPlacement),
 									visibility: tooltipState.isReady ? 'visible' : 'hidden',
 								}}
 								data-flx="ui.tooltip.tooltip.tooltip"

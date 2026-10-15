@@ -129,6 +129,7 @@ const FollowCommands = await import('@app/features/follow/commands/FollowCommand
 const {handleFollowCreate} = await import('@app/features/follow/events/FollowCreate');
 const {handleFollowDelete} = await import('@app/features/follow/events/FollowDelete');
 const {FeedSuggestions} = await import('@app/features/feed/components/FeedSuggestions');
+const {default: styles} = await import('@app/features/feed/components/FeedSuggestions.module.css');
 
 const person = (id: string, name: string) => ({
 	id,
@@ -140,7 +141,7 @@ const person = (id: string, name: string) => ({
 	flags: 0,
 });
 
-const community = (id: string, name: string, memberCount = 1200) => ({
+const community = (id: string, name: string, memberCount = 1200, onlineCount = 30) => ({
 	id,
 	name,
 	icon: null,
@@ -150,14 +151,14 @@ const community = (id: string, name: string, memberCount = 1200) => ({
 	primary_language: 'tr',
 	custom_tags: [],
 	member_count: memberCount,
-	online_count: 30,
+	online_count: onlineCount,
 	features: [],
 	verification_level: 0,
 });
 
 const PICKS: FeedSuggestionsResponse = {
 	users: [person('7', 'Seven'), person('8', 'Eight')],
-	guilds: [community('5', 'Chess club'), community('6', 'Film night', 1)],
+	guilds: [community('5', 'Chess club'), community('6', 'Film night', 1, 0)],
 };
 
 const ok = <T,>(body: T): RestResponse<T> => ({ok: true, status: 200, statusText: '', headers: {}, body});
@@ -251,7 +252,7 @@ describe('FeedSuggestions', () => {
 			'7',
 			'8',
 		]);
-		expect(people[0].querySelector('[data-avatar-user]')?.getAttribute('data-size')).toBe('32');
+		expect(people[0].querySelector('[data-avatar-user]')?.getAttribute('data-size')).toBe('36');
 		expect(people[0].textContent).toContain('Seven');
 		expect(people[0].textContent).toContain('user7#0001');
 		expect(visibleText(actionOf(people[0]))).toBe('Follow');
@@ -260,12 +261,16 @@ describe('FeedSuggestions', () => {
 			'5',
 			'6',
 		]);
-		expect(communities[0].querySelector('[data-guild-icon]')?.getAttribute('data-size')).toBe('32');
+		expect(communities[0].querySelector('[data-guild-icon]')?.getAttribute('data-size')).toBe('36');
 		expect(communities[0].textContent).toContain('Chess club');
 		expect(communities[0].textContent).toContain('1200 members');
 		expect(communities[1].textContent).toContain('1 member');
+		// The online count, after a green dot, only when someone is online.
+		expect(communities[0].textContent).toContain('30 online');
+		expect(communities[0].querySelector(`.${styles.onlineDot}`)).not.toBeNull();
+		expect(communities[1].textContent).not.toContain('online');
 		expect(visibleText(actionOf(communities[0]))).toBe('Join');
-		expect(actionOf(communities[0]).classList).toContain(buttonStyles.secondary);
+		expect(actionOf(communities[0]).classList).toContain(buttonStyles.primary);
 	});
 
 	it('keeps the same suggestions across re-renders, tab changes and a remount on the same feed page; the next feed page asks again', async () => {
@@ -317,8 +322,8 @@ describe('FeedSuggestions', () => {
 		await mount();
 		const follow = actionOf(rowByText('Popular people', 'Seven'));
 		expect(follow.classList).toContain(buttonStyles.small);
-		// The same quiet look as Your posts in the card above.
-		expect(follow.classList).toContain(buttonStyles.secondary);
+		// Follow is the primary action, like the profile header's Follow (ProfileFollowActions).
+		expect(follow.classList).toContain(buttonStyles.primary);
 		expect(follow.querySelector('[data-icon]')?.getAttribute('data-icon')).toBe('plus');
 		await act(async () => follow.click());
 		// The pool path: no post_id body, so the server checks its suggestion pool.

@@ -1584,6 +1584,10 @@ Animated avatars require Premium
 
 Animated community banner requires ANIMATED_BANNER feature
 
+### `ANIMATED_GUILD_ICON_REQUIRES_FEATURE`
+
+Animated community icon requires ANIMATED_ICON feature
+
 ### `ATTACHMENTS_NOT_ALLOWED_FOR_MESSAGE`
 
 Attachments aren't allowed for this message
@@ -2247,9 +2251,25 @@ You must have an email address to change it
 
 You must start a session before sending messages
 
+### `NAME_COLORS_NOT_READABLE`
+
+These name colors are too dark to read on a dark background
+
 ### `NAME_EMPTY_AFTER_NORMALIZATION`
 
 Name can't be empty after normalization
+
+### `NAME_STYLES_REQUIRE_PREMIUM`
+
+Name styles require Plus
+
+### `NAME_STYLE_CHANGED_TOO_MANY_TIMES`
+
+You've changed your name style too often recently
+
+### `NCMEC_ATTACHMENT_MUST_BE_IMAGE_OR_VIDEO`
+
+Only image or video attachments can be reported to NCMEC
 
 ### `NEW_EMAIL_MUST_BE_DIFFERENT`
 
@@ -2326,6 +2346,10 @@ Preceding channel must share the same parent as the moved channel
 ### `PRECEDING_CHANNEL_NOT_IN_GUILD`
 
 Preceding channel isn't present in the community
+
+### `PROFILE_THEMES_REQUIRE_PREMIUM`
+
+Profile themes require Plus
 
 ### `PRONOUNS_CHANGED_TOO_MANY_TIMES`
 
@@ -2410,6 +2434,10 @@ This tag is already taken
 ### `TAG_STYLE_REQUIRES_EMAIL_SIGN_IN`
 
 Tags are only available when people sign in with email
+
+### `THEME_COLORS_CHANGED_TOO_MANY_TIMES`
+
+You've changed your profile theme too often recently
 
 ### `THIS_VANITY_URL_IS_ALREADY_TAKEN`
 

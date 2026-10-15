@@ -325,6 +325,9 @@ struct UserPartialServiceResponse {
     avatar_ultra_asset: Option<String>,
     nameplate_id: Option<i64>,
     nameplate_asset: Option<String>,
+    name_font: Option<i32>,
+    name_color: Option<i32>,
+    name_color_2: Option<i32>,
     #[serde(default)]
     content_hidden_since: Option<i64>,
 }
@@ -1583,6 +1586,7 @@ impl<T: Transport> MessagesShard<T> {
                 avatar_decoration_data: None,
                 avatar_ultra_data: None,
                 nameplate_data: None,
+                name_style: None,
             };
         }
         deleted_user(0)
@@ -3172,6 +3176,9 @@ fn map_user_partial(partial: UserPartialServiceResponse) -> ApiUserPartial {
         avatar_ultra_asset: partial.avatar_ultra_asset,
         nameplate_id: partial.nameplate_id,
         nameplate_asset: partial.nameplate_asset,
+        name_font: partial.name_font,
+        name_color: partial.name_color,
+        name_color_2: partial.name_color_2,
     })
 }
 
@@ -3194,6 +3201,7 @@ fn deleted_user(user_id: i64) -> ApiUserPartial {
         avatar_decoration_data: None,
         avatar_ultra_data: None,
         nameplate_data: None,
+        name_style: None,
     }
 }
 
@@ -3735,6 +3743,31 @@ mod tests {
                 serde_json::from_value(vector["row"].clone()).unwrap();
             let mapped = serde_json::to_value(map_user_partial(partial)).unwrap();
             assert_eq!(mapped, vector["partial"], "{}", vector["name"]);
+        }
+    }
+
+    // Micup: the Plus name style read rule, as the users service sends a message author.
+    #[test]
+    fn message_author_name_style_follows_the_shared_vectors() {
+        let vectors: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+            "../../fluxer_common/src/testdata/plus_appearance_vectors.json"
+        ))
+        .unwrap();
+        assert!(!vectors.is_empty());
+        for vector in vectors {
+            let mut row = json!({"user_id": 42, "username": "ada", "discriminator": 7});
+            row.as_object_mut()
+                .unwrap()
+                .extend(vector["row"].as_object().unwrap().clone());
+            let partial: UserPartialServiceResponse = serde_json::from_value(row).unwrap();
+            let mapped = serde_json::to_value(map_user_partial(partial)).unwrap();
+            assert_eq!(
+                mapped.get("name_style"),
+                Some(&vector["name_style"]),
+                "{}",
+                vector["name"]
+            );
+            assert!(mapped.get("theme_colors").is_none(), "{}", vector["name"]);
         }
     }
 

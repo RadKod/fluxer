@@ -312,3 +312,40 @@
 :global(html:is(.theme-coal, .theme-dark)) .container {
 	background-color: var(--background-secondary-lighter);
 }
+
+/* Micup: no violet behind the auth pages in the coal and dark themes: a neutral charcoal ramp from the frame to the
+   splash colour with a faint light at the top, and grey stars (their drift already stops under reduced motion). */
+:global(html:is(.theme-coal, .theme-dark)) .scrollerWrapper,
+:global(html:is(.theme-coal, .theme-dark)) .characterBackground,
+:global(html:is(.theme-coal, .theme-dark)) .mobileContainer {
+	background:
+		radial-gradient(ellipse 54rem 30rem at 50% -8%, rgb(255 255 255 / 0.035), transparent 68%),
+		linear-gradient(145deg, var(--background-secondary) 0%, var(--background-secondary-lighter) 100%);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .characterBackground::before,
+:global(html:is(.theme-coal, .theme-dark)) .characterBackground::after,
+:global(html:is(.theme-coal, .theme-dark)) .mobileContainer::before,
+:global(html:is(.theme-coal, .theme-dark)) .mobileContainer::after {
+	filter: grayscale(1);
+}
+
+:global(html.auth-page:is(.theme-coal, .theme-dark)),
+:global(html.auth-page:is(.theme-coal, .theme-dark) body) {
+	background-color: var(--background-secondary);
+}
+
+/* Micup: the auth card takes the modal recipe in the coal and dark themes: raised surface, edge, 16px corner, faint
+   top light and the modal shadow. */
+:global(html:is(.theme-coal, .theme-dark)) .card {
+	border-color: var(--background-modifier-accent);
+	border-radius: var(--radius-2xl);
+	background-color: var(--background-secondary-alt);
+	box-shadow:
+		inset 0 0.0625rem 0 var(--surface-highlight),
+		var(--shadow-xl);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .formSide {
+	background: var(--background-secondary-alt);
+}

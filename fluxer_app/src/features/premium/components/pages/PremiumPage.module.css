@@ -14,14 +14,16 @@
 	container: premium-page / inline-size;
 }
 
-/* Hero: the Plus art across the top of the page, fading into it, as on the shop. The headline and its line on the left,
-   the buy buttons or the member's status on the right; the perk cards below stand over the art's lower part. */
+/* Hero: the Plus art across the top of the page, fading into it, as on the shop. One centred column: the headline,
+   then the buy buttons or the member's status; the perk cards below stand over the art's lower part. */
 .hero {
 	position: relative;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: end;
-	gap: 1.5rem 3rem;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: center;
+	align-items: start;
+	gap: 2rem;
+	text-align: center;
 	box-sizing: border-box;
 	width: 100%;
 	max-width: 67.5rem;
@@ -43,7 +45,8 @@
 	pointer-events: none;
 }
 
-.heroArtImage {
+/* Two classes: the app's global video rule sets height: auto and outranks a single class. */
+.heroArt .heroArtImage {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -58,12 +61,13 @@
 
 .heroTitle {
 	composes: headingFill from '@app/features/premium/components/PremiumSurface.module.css';
-	max-width: 13em;
-	margin: 0 0 1rem;
-	font-size: var(--premium-fs-display);
+	max-width: 11em;
+	margin: 0 auto;
+	font-size: clamp(1.75rem, 0.75rem + 2.4cqw, 3rem);
 	font-weight: 800;
-	line-height: var(--premium-lh-head);
-	letter-spacing: var(--premium-track-head);
+	line-height: 1;
+	letter-spacing: -0.01em;
+	text-transform: uppercase;
 	text-wrap: balance;
 	/* sanalyer: the hero sits on violet art in every theme, so the title keeps the night ink instead of the theme's
 	   text colour, which turns near-black in the light theme. */
@@ -74,27 +78,23 @@
 	);
 }
 
-.heroLead {
-	max-width: 34em;
-	margin: 0;
-	font-size: var(--premium-fs-lead);
-	line-height: 1.5;
-	color: color-mix(in srgb, var(--premium-hero-ink) 92%, transparent);
-	text-wrap: pretty;
-}
-
+/* The hero's primary buttons stay white with night ink over the art in the coal and dark themes too. */
 .heroActions {
 	composes: buyLight from '@app/features/premium/components/PremiumSurface.module.css';
+	--button-primary-fill: #fff;
+	--button-primary-text: var(--premium-night);
+	--button-primary-active-fill: color-mix(in srgb, #fff 88%, var(--premium-lavender));
+	--button-primary-pressed-fill: color-mix(in srgb, #fff 80%, var(--premium-lavender));
 	display: flex;
 	flex-direction: column;
-	align-items: flex-end;
+	align-items: center;
 	min-width: 0;
 }
 
 .heroCtas {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: flex-end;
+	justify-content: center;
 	gap: 0.75rem;
 }
 
@@ -130,16 +130,11 @@
 	height: 1.25rem;
 }
 
-/* One entrance: headline, line and buttons rise 12 px, 60 ms apart. Transform only, so the text is never hidden,
+/* One entrance: headline and buttons rise 12 px, 120 ms apart. Transform only, so the text is never hidden,
    even where the animation does not run. */
 .heroTitle,
-.heroLead,
 .heroActions {
 	animation: premiumHeroRise 0.5s var(--premium-ease-out) backwards;
-}
-
-.heroLead {
-	animation-delay: 60ms;
 }
 
 .heroActions {
@@ -162,7 +157,7 @@
 }
 
 .perks {
-	--premium-section-top: 3.5rem;
+	--premium-section-top: 11rem;
 }
 
 .compare,
@@ -207,11 +202,7 @@
 	}
 
 	.heroActions {
-		align-items: stretch;
-	}
-
-	.heroLead {
-		font-size: 1rem;
+		align-items: center;
 	}
 
 	.heroCtas > * {
@@ -228,7 +219,16 @@
 }
 
 :global(html.reduced-motion) .heroTitle,
-:global(html.reduced-motion) .heroLead,
 :global(html.reduced-motion) .heroActions {
 	animation: none;
+}
+
+/* Micup: in the coal and dark themes a night shade rises from the art's foot into the page. Still, painted once with
+   the art. */
+:global(html:is(.theme-coal, .theme-dark)) .heroArt::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(0deg, color-mix(in srgb, var(--premium-night) 45%, transparent), transparent 45%);
+	pointer-events: none;
 }

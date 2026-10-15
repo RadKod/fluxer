@@ -122,4 +122,14 @@ describe('DMListPageItems', () => {
 		expect(row('Bot System')!.querySelector(`.${styles.accentIcon}`)).toBeNull();
 		expect(row('Bot System')!.querySelector(`.${styles.accentLabel}`)).toBeNull();
 	});
+
+	it('draws decorative SVG glyphs in the premium and shop chips', () => {
+		render();
+		for (const label of ['Micup Plus', 'Shop']) {
+			const icon = row(label)!.querySelector(`.${styles.accentIcon} svg`);
+			expect(icon).not.toBeNull();
+			expect(icon?.getAttribute('aria-hidden')).toBe('true');
+			expect(row(label)!.querySelector('[data-flx="channel.direct-message.dm-list-page-row.pixel-icon"]')).toBeNull();
+		}
+	});
 });

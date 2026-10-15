@@ -18,7 +18,18 @@ const catalog = vi.hoisted(() => ({
 }));
 const users = vi.hoisted(() => ({currentUser: null as {premiumType: number | null; isPremium: () => boolean} | null}));
 const trial = vi.hoisted(() => ({offer: null as {days: number; claiming: boolean; start: () => Promise<void>} | null}));
-const motion = vi.hoisted(() => ({allowed: false, calls: [] as Array<Record<string, unknown>>}));
+// What Fluxer allows per animation kind: always, never, or only while the user hovers or focuses.
+const motion = vi.hoisted(() => ({
+	allowedByKind: {} as Record<string, boolean | 'interacting'>,
+	calls: [] as Array<Record<string, unknown>>,
+}));
+const accessibility = vi.hoisted(() => ({useReducedMotion: false, useSmoothScrolling: false}));
+// Where the hero art is in view and what the page last asked of its video.
+const playback = vi.hoisted(() => ({
+	inView: true,
+	observed: [] as Array<Element | null>,
+	last: null as 'play' | 'pause' | null,
+}));
 // The page scroller's handle: reveals record the node and keep the callback until the test lands the scroll.
 const scroller = vi.hoisted(() => ({
 	reveal: vi.fn() as (options: {node: HTMLElement; alignment?: string; callback?: () => void}) => void,
@@ -33,13 +44,18 @@ vi.mock('@lingui/react/macro', () => ({useLingui: () => ({i18n})}));
 vi.mock('@app/features/app/state/RuntimeConfig', () => ({default: runtime}));
 vi.mock('@app/features/shop/state/ShopCatalog', () => ({default: catalog}));
 vi.mock('@app/features/user/state/Users', () => ({default: users}));
-vi.mock('@app/features/accessibility/state/Accessibility', () => ({
-	default: {useReducedMotion: false, useSmoothScrolling: false},
-}));
+vi.mock('@app/features/accessibility/state/Accessibility', () => ({default: accessibility}));
 vi.mock('@app/features/app/hooks/useShouldAnimate', () => ({
 	useShouldAnimate: (options: Record<string, unknown>) => {
 		motion.calls.push(options);
-		return motion.allowed;
+		const allowed = motion.allowedByKind[options.kind as string] ?? false;
+		return allowed === 'interacting' ? Boolean(options.isHovering || options.isFocused) : allowed;
+	},
+}));
+vi.mock('@app/features/app/hooks/useViewportPlayback', () => ({
+	useViewportPlayback: (element: Element | null) => {
+		playback.observed.push(element);
+		return playback.inView;
 	},
 }));
 vi.mock('@app/features/app/config/I18nDisplayConstants', () => ({
@@ -64,9 +80,6 @@ vi.mock('@app/features/ui/state/MobileLayout', () => ({default: {enabled: false}
 vi.mock('@app/features/ui/button/Button', () => ({
 	Button: ({children, onClick}: {children: React.ReactNode; onClick?: () => void}) =>
 		createElement('button', {type: 'button', onClick}, children),
-}));
-vi.mock('@app/features/app/components/dialogs/components/FeatureComparisonTable', () => ({
-	formatPerkValue: () => '500 MB',
 }));
 vi.mock('@app/features/premium/hooks/usePremiumTrial', () => ({usePremiumTrial: () => trial.offer}));
 vi.mock('@app/features/premium/utils/PremiumBadgeAsset', () => ({premiumBadgeUrl: () => 'https://cdn.test/badge.svg'}));
@@ -104,6 +117,8 @@ vi.mock('@app/features/shop/components/ShopRedeemField', () => ({
 }));
 
 const {PremiumPage} = await import('@app/features/premium/components/pages/PremiumPage');
+const {default: heroVideoUrl} = await import('@app/media/videos/premium/plus/plus-ana.mp4');
+const {default: heroPosterUrl} = await import('@app/media/images/premium/plus/plus-ana.webp');
 
 // A stand-in IntersectionObserver the test drives by hand.
 class FakeObserver {
@@ -138,8 +153,18 @@ describe('PremiumPage', () => {
 		catalog.load.mockClear();
 		users.currentUser = {premiumType: 0, isPremium: () => false};
 		trial.offer = null;
-		motion.allowed = false;
+		motion.allowedByKind = {};
 		motion.calls = [];
+		accessibility.useReducedMotion = false;
+		playback.inView = true;
+		playback.observed = [];
+		playback.last = null;
+		vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(async () => {
+			playback.last = 'play';
+		});
+		vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {
+			playback.last = 'pause';
+		});
 		landScroll = undefined;
 		scroller.reveal = vi.fn(({callback}) => {
 			landScroll = callback;
@@ -155,6 +180,7 @@ describe('PremiumPage', () => {
 		act(() => root.unmount());
 		container.remove();
 		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
 	});
 
 	// A new key per render: the page is a memoised observer and the fakes above are not observable.
@@ -223,18 +249,52 @@ describe('PremiumPage', () => {
 		expect(section('faq').querySelectorAll('details')).toHaveLength(3);
 	});
 
-	it('the hero speaks in sentence case, reads live limits and buys through the halo', () => {
+	it('the hero carries only its headline over the buttons and buys through the halo', () => {
 		render();
 		expect(hero().querySelector('h1')?.textContent).toBe('Make your profile shine and your limits lift');
-		expect(hero().textContent).toContain('500 MB');
-		expect(hero().textContent).toContain('4K/60fps');
+		expect(hero().querySelector('[data-flx="premium.premium-page.lead"]')).toBeNull();
 		expect(hero().textContent).toContain('One-time payment. It does not renew.');
 		const buy = button('Buy Plus')!;
 		expect(buy.closest('[data-flx="premium.premium-halo.halo"]')).not.toBeNull();
-		// The Plus art behind the hero is decoration, loaded first.
+	});
+
+	it('loops the Plus art as a muted decoration video behind the hero, its first frame as the poster', () => {
+		render();
 		const art = hero().querySelector('[data-flx="premium.premium-page.hero-art"]');
 		expect(art?.getAttribute('aria-hidden')).toBe('true');
-		expect(art?.querySelector('img')?.getAttribute('fetchpriority')).toBe('high');
+		expect(art?.querySelector('img')).toBeNull();
+		const video = art?.querySelector('video');
+		expect(video?.getAttribute('src')).toBe(heroVideoUrl);
+		expect(video?.getAttribute('poster')).toBe(heroPosterUrl);
+		expect(video?.getAttribute('preload')).toBe('none');
+		expect(video?.loop).toBe(true);
+		expect(video?.muted).toBe(true);
+		expect(video?.hasAttribute('playsinline')).toBe(true);
+		expect(video?.hasAttribute('disablepictureinpicture')).toBe(true);
+	});
+
+	it('plays the art all the time while it is in view, without hover and where GIFs do not autoplay', () => {
+		render();
+		const art = hero().querySelector('[data-flx="premium.premium-page.hero-art"]');
+		expect(playback.observed.at(-1)).toBe(art);
+		expect(motion.calls.some((call) => call.kind === 'gif')).toBe(false);
+		expect(playback.last).toBe('play');
+	});
+
+	it('pauses the art while it is off screen', () => {
+		playback.inView = false;
+		render();
+		expect(playback.last).toBe('pause');
+	});
+
+	it('keeps the art still under reduced motion, even when the hero is hovered', () => {
+		accessibility.useReducedMotion = true;
+		render();
+		expect(playback.last).toBe('pause');
+		act(() => {
+			hero().dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+		});
+		expect(playback.last).toBe('pause');
 	});
 
 	it('offers the free trial with its real length beside Buy', () => {
@@ -386,15 +446,18 @@ describe('PremiumPage', () => {
 	it('moves the hero lights and buy halo only when Fluxer allows it, on hover or focus', () => {
 		render();
 		const halo = () => hero().querySelector('[data-flx="premium.premium-halo.halo"]');
-		expect(motion.calls.at(-1)).toMatchObject({kind: 'avatar', isHovering: false, isFocused: false});
+		expect(motion.calls.findLast((call) => call.kind === 'avatar')).toMatchObject({
+			isHovering: false,
+			isFocused: false,
+		});
 		expect(hero().getAttribute('data-animated')).toBe('false');
 		expect(halo()?.getAttribute('data-animated')).toBe('false');
 
-		motion.allowed = true;
+		motion.allowedByKind = {avatar: true};
 		act(() => {
 			hero().dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
 		});
-		expect(motion.calls.at(-1)).toMatchObject({kind: 'avatar', isHovering: true});
+		expect(motion.calls.findLast((call) => call.kind === 'avatar')).toMatchObject({isHovering: true});
 		expect(hero().getAttribute('data-animated')).toBe('true');
 		expect(halo()?.getAttribute('data-animated')).toBe('true');
 	});

@@ -1961,7 +1961,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Enqueue one background administrative job. The `task` discriminator selects both the body variant and the ACL evaluated for the request: `update_user_flags` needs bulk:update:user_flags, `update_guild_features` needs bulk:update:guild_features, `add_guild_members` needs bulk:add:guild_members, `schedule_user_deletion` needs bulk:delete:users, and `delete_user_messages` needs bulk:delete:user_messages. Returns a job_id immediately; observe progress at /admin/jobs/:job_id.",
+				"description": "Enqueue one background administrative job. The `task` discriminator selects both the body variant and the ACL evaluated for the request: `update_user_flags` needs bulk:update:user_flags, `update_guild_features` and `backfill_guild_boosts` need bulk:update:guild_features, `add_guild_members` needs bulk:add:guild_members, `schedule_user_deletion` needs bulk:delete:users, and `delete_user_messages` needs bulk:delete:user_messages. The boost backfill scans existing boost states in bounded pages and resumes incomplete scans. Returns a job_id immediately; observe progress and results at /admin/jobs/:job_id (jobs:view required).",
 				"security": [{"adminApiKey": []}],
 				"requestBody": {
 					"required": true,
@@ -8108,7 +8108,11 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
+<<<<<<< HEAD
 				"description": "Opens or closes premium and item sales, sets the premium member discount and the Visionary switches; an omitted field stays as it is. Requires SHOP_MANAGE permission.",
+=======
+				"description": "Opens or closes premium and item sales, sets the premium member discount, the US dollar to manat rate, the Visionary switches and the Early Plus badge; an omitted field stays as it is. Every request that opens Early Plus queues a job, one per minute, that gives its badge to every earlier paid premium and Visionary buyer. Requires SHOP_MANAGE permission; choosing the Early Plus badge or opening Early Plus also requires BADGES_MANAGE.",
+>>>>>>> micup-20261015
 				"security": [{"adminApiKey": []}],
 				"requestBody": {
 					"required": false,
@@ -10959,7 +10963,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Ends the paid premium time of the account now, for example after a refund; every kind of premium time the account holds ends. Repeating it changes nothing. Emits USER_UPDATE. Requires USER_UPDATE_FLAGS permission.",
+				"description": "Ends the paid premium time of the account now, for example after a refund; every kind of premium time the account holds ends and the Early Plus badge is taken back. Repeating it changes nothing. Emits USER_UPDATE. Requires USER_UPDATE_FLAGS permission.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -12214,7 +12218,7 @@
 						"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Error"}}}
 					}
 				},
-				"description": "Takes the Visionary number, its lifetime premium and the Visionary reward items back from the account. The number is never sold again. Emits USER_UPDATE. Requires SHOP_MANAGE and USER_UPDATE_FLAGS permissions.",
+				"description": "Takes the Visionary number, its lifetime premium, the Visionary reward items and the Early Plus badge back from the account. The number is never sold again. Emits USER_UPDATE. Requires SHOP_MANAGE and USER_UPDATE_FLAGS permissions.",
 				"security": [{"adminApiKey": []}],
 				"parameters": [
 					{
@@ -14651,6 +14655,15 @@
 						"maxItems": 10,
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/SnowflakeType"}
+					},
+					"early_plus_badge_id": {
+						"description": "A catalog badge without {n}; null clears it. Fixed once Early Plus has opened. Needs BADGES_MANAGE",
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/SnowflakeType"}]
+					},
+					"early_plus_open": {
+						"description": "true needs BADGES_MANAGE and a badge, and queues the backfill for every earlier paid premium and Visionary buyer",
+						"type": "boolean"
 					}
 				}
 			},
@@ -14672,6 +14685,19 @@
 						"type": "array",
 						"items": {"$ref": "#/components/schemas/SnowflakeStringType"},
 						"description": "Non-sale cosmetics delivered with every Visionary grant"
+					},
+					"early_plus_badge_id": {
+						"nullable": true,
+						"description": "The catalog badge paid premium and Visionary orders get while Early Plus is open",
+						"allOf": [{"$ref": "#/components/schemas/SnowflakeStringType"}]
+					},
+					"early_plus_open": {
+						"type": "boolean",
+						"description": "Paid premium and Visionary orders get the Early Plus badge while true"
+					},
+					"early_plus_opened_once": {
+						"type": "boolean",
+						"description": "Early Plus has opened at least once; its badge can no longer change"
 					}
 				},
 				"required": [
@@ -14680,7 +14706,10 @@
 					"premium_discount_percent",
 					"payment_provider_configured",
 					"visionary_on_sale",
-					"visionary_reward_item_ids"
+					"visionary_reward_item_ids",
+					"early_plus_badge_id",
+					"early_plus_open",
+					"early_plus_opened_once"
 				],
 				"additionalProperties": false
 			},
@@ -15780,6 +15809,11 @@
 							"additionalProperties": false
 						},
 						"required": [
+							"max_guild_video_fps",
+							"max_guild_video_height",
+							"max_guild_soundboard_sounds",
+							"feature_role_gradient",
+							"feature_role_icons",
 							"avatar_max_size",
 							"emoji_max_size",
 							"feature_animated_avatar",
@@ -15799,6 +15833,8 @@
 							"feature_guild_roster",
 							"feature_mature_content_settings",
 							"feature_micupbot",
+							"feature_name_style",
+							"feature_profile_theme",
 							"feature_global_expressions",
 							"feature_guild_create",
 							"feature_higher_video_quality",
@@ -18372,6 +18408,17 @@
 					{
 						"type": "object",
 						"properties": {
+							"task": {
+								"type": "string",
+								"enum": ["backfill_guild_boosts"],
+								"description": "Recomputes existing guild boost entitlements, resuming an incomplete maintenance scan"
+							}
+						},
+						"required": ["task"]
+					},
+					{
+						"type": "object",
+						"properties": {
 							"user_ids": {
 								"maxItems": 1000,
 								"type": "array",
@@ -20759,6 +20806,11 @@
 						"description": "The nameplate the user wears; omitted or null when none",
 						"nullable": true,
 						"allOf": [{"$ref": "#/components/schemas/CosmeticAssetDataResponse"}]
+					},
+					"name_style": {
+						"description": "The name font and colour; omitted or null when none is set or the account has no active premium",
+						"nullable": true,
+						"allOf": [{"$ref": "#/components/schemas/NameStyleSchema"}]
 					}
 				},
 				"required": ["id", "username", "discriminator", "global_name", "avatar", "avatar_color", "flags"],
@@ -20849,6 +20901,22 @@
 					"The first message of a thread, pointing at its source"
 				]
 			},
+			"NameStyleSchema": {
+				"type": "object",
+				"properties": {
+					"font_id": {"allOf": [{"$ref": "#/components/schemas/NameStyleFontIdType"}]},
+					"colors": {
+						"minItems": 1,
+						"maxItems": 2,
+						"type": "array",
+						"items": {"$ref": "#/components/schemas/ColorType"},
+						"description": "One colour for a solid name, two for a gradient"
+					}
+				},
+				"required": ["font_id", "colors"],
+				"additionalProperties": false,
+				"description": "The name font and colour"
+			},
 			"CosmeticAssetDataResponse": {
 				"type": "object",
 				"properties": {
@@ -20896,6 +20964,41 @@
 						"value": "1073741824",
 						"description": "User has premium and shows the premium badge next to their name (computed on every read, never stored)"
 					}
+				]
+			},
+			"ColorType": {"type": "integer", "minimum": 0, "maximum": 16777215},
+			"NameStyleFontIdType": {
+				"description": "The name font; ids are stable and never reused",
+				"type": "integer",
+				"enum": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+				"format": "int32",
+				"x-enumNames": [
+					"BALOO",
+					"PLAYPEN",
+					"PACIFICO",
+					"CAVEAT",
+					"PIXELIFY",
+					"PRESSSTART",
+					"VT323",
+					"AUDIOWIDE",
+					"GRENZE",
+					"NEWROCKER",
+					"BUNGEE",
+					"RIGHTEOUS"
+				],
+				"x-enumDescriptions": [
+					"Baloo 2",
+					"Playpen Sans",
+					"Pacifico",
+					"Caveat",
+					"Pixelify Sans",
+					"Press Start 2P",
+					"VT323",
+					"Audiowide",
+					"Grenze Gotisch",
+					"New Rocker",
+					"Bungee",
+					"Righteous"
 				]
 			},
 			"MessageEmbedChildResponse": {
@@ -23587,7 +23690,12 @@
 					{"name": "PERKS_SANITIZED", "value": "32", "description": "User premium perks are sanitized"},
 					{"name": "PURCHASE_DISABLED", "value": "64", "description": "Premium purchase is disabled for this user"},
 					{"name": "ENABLED_OVERRIDE", "value": "128", "description": "Premium status is enabled via override"},
-					{"name": "PERKS_DISABLED", "value": "256", "description": "User has temporarily disabled premium perks"}
+					{"name": "PERKS_DISABLED", "value": "256", "description": "User has temporarily disabled premium perks"},
+					{
+						"name": "EARLY_PLUS_REFUNDED",
+						"value": "1073741824",
+						"description": "Early Plus badge taken back on a refund; the Early Plus backfill skips the account"
+					}
 				]
 			},
 			"NetworkBlockRequest": {

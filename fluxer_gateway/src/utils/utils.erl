@@ -135,6 +135,7 @@ user_field_differs(Field, CurrentUserData, NewUserData) ->
 missing_field_value(<<"avatar_decoration_data">>) -> null;
 missing_field_value(<<"avatar_ultra_data">>) -> null;
 missing_field_value(<<"nameplate_data">>) -> null;
+missing_field_value(<<"name_style">>) -> null;
 missing_field_value(_Field) -> undefined.
 
 -ifdef(TEST).
@@ -169,6 +170,100 @@ check_user_data_differs_cosmetics_test() ->
     ?assertNot(check_user_data_differs(Predates, TakenOff)),
     ?assertNot(check_user_data_differs(Worn, Predates)),
     ?assert(check_user_data_differs(Predates, NewImage)).
+
+check_user_data_differs_name_style_test() ->
+    Solid = #{<<"font_id">> => 3, <<"colors">> => [16#ff5e68]},
+    Gradient = #{<<"font_id">> => 3, <<"colors">> => [16#ff5e68, 16#7b5cff]},
+    Predates = #{<<"id">> => <<"42">>},
+    Unstyled = #{<<"id">> => <<"42">>, <<"name_style">> => null},
+    Styled = #{<<"id">> => <<"42">>, <<"name_style">> => Solid},
+    ?assertNot(check_user_data_differs(Predates, Unstyled)),
+    ?assert(check_user_data_differs(Predates, Styled)),
+    ?assert(check_user_data_differs(Styled, Unstyled)),
+    ?assert(check_user_data_differs(Styled, Styled#{<<"name_style">> => Gradient})),
+    ?assertNot(check_user_data_differs(Styled, Styled)),
+    ?assertNot(check_user_data_differs(Styled, Predates)).
+
+binary_to_integer_safe_integer_test() ->
+    ?assertEqual(42, binary_to_integer_safe(42)),
+    ?assertEqual(0, binary_to_integer_safe(0)),
+    ?assertEqual(-100, binary_to_integer_safe(-100)).
+
+binary_to_integer_safe_binary_test() ->
+    ?assertEqual(123, binary_to_integer_safe(<<"123">>)),
+    ?assertEqual(0, binary_to_integer_safe(<<"0">>)),
+    ?assertEqual(-456, binary_to_integer_safe(<<"-456">>)).
+
+binary_to_integer_safe_invalid_test() ->
+    ?assertEqual(undefined, binary_to_integer_safe(<<"not_a_number">>)),
+    ?assertEqual(undefined, binary_to_integer_safe(<<"12.34">>)),
+    ?assertEqual(undefined, binary_to_integer_safe(<<"">>)),
+    ?assertEqual(undefined, binary_to_integer_safe(atom)),
+    ?assertEqual(undefined, binary_to_integer_safe(#{})).
+
+generate_session_id_test() ->
+    SessionId = generate_session_id(),
+    ?assert(is_binary(SessionId)),
+    ?assertEqual(32, byte_size(SessionId)).
+
+generate_resume_token_test() ->
+    Token = generate_resume_token(),
+    ?assert(is_binary(Token)),
+    ?assert(byte_size(Token) > 0).
+
+hash_token_test() ->
+    Hash = hash_token(<<"test_token">>),
+    ?assert(is_binary(Hash)),
+    ?assertEqual(32, byte_size(Hash)).
+
+parse_status_binary_test() ->
+    ?assertEqual(online, parse_status(<<"online">>)),
+    ?assertEqual(dnd, parse_status(<<"dnd">>)),
+    ?assertEqual(idle, parse_status(<<"idle">>)),
+    ?assertEqual(invisible, parse_status(<<"invisible">>)),
+    ?assertEqual(offline, parse_status(<<"offline">>)).
+
+parse_status_atom_test() ->
+    ?assertEqual(online, parse_status(online)),
+    ?assertEqual(dnd, parse_status(dnd)),
+    ?assertEqual(idle, parse_status(idle)).
+
+parse_status_default_test() ->
+    ?assertEqual(online, parse_status(123)),
+    ?assertEqual(online, parse_status(#{})).
+
+safe_json_decode_valid_test() ->
+    Result = safe_json_decode(<<"{\"key\": \"value\"}">>),
+    ?assertEqual(#{<<"key">> => <<"value">>}, Result).
+
+safe_json_decode_invalid_test() ->
+    ?assertEqual(#{}, safe_json_decode(<<"not json">>)),
+    ?assertEqual(#{}, safe_json_decode(<<"">>)).
+
+parse_iso8601_to_unix_ms_valid_test() ->
+    ?assertEqual(1705321845000, parse_iso8601_to_unix_ms(<<"2024-01-15T12:30:45Z">>)),
+    ?assertEqual(0, parse_iso8601_to_unix_ms(<<"1970-01-01T00:00:00Z">>)).
+
+parse_iso8601_to_unix_ms_with_fraction_test() ->
+    ?assertEqual(1705321845123, parse_iso8601_to_unix_ms(<<"2024-01-15T12:30:45.123Z">>)).
+
+parse_iso8601_to_unix_ms_past_expired_test() ->
+    Past = parse_iso8601_to_unix_ms(<<"2020-01-01T00:00:00Z">>),
+    ?assert(Past < erlang:system_time(millisecond)).
+
+parse_iso8601_to_unix_ms_invalid_test() ->
+    ?assertEqual(undefined, parse_iso8601_to_unix_ms(<<"invalid">>)),
+    ?assertEqual(undefined, parse_iso8601_to_unix_ms(<<"2024-01-15">>)),
+    ?assertEqual(undefined, parse_iso8601_to_unix_ms(123)).
+
+check_user_data_differs_same_test() ->
+    User = #{<<"id">> => <<"123">>, <<"username">> => <<"test">>},
+    ?assertEqual(false, check_user_data_differs(User, User)).
+
+check_user_data_differs_different_test() ->
+    Current = #{<<"id">> => <<"123">>, <<"username">> => <<"test">>},
+    New = #{<<"id">> => <<"123">>, <<"username">> => <<"changed">>},
+    ?assertEqual(true, check_user_data_differs(Current, New)).
 
 check_user_data_differs_missing_field_test() ->
     Current = #{<<"id">> => <<"123">>, <<"username">> => <<"test">>},

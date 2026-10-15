@@ -4,6 +4,24 @@
 -typing([eqwalizer]).
 -include_lib("eunit/include/eunit.hrl").
 
+start_keeps_generational_gc_as_vm_default_test() ->
+    ?assertEqual([10], vm_fullsweep_after_values()).
+
+%% The release takes its process limit from FLUXER_ERLANG_MAX_PROCESSES, the way +S takes
+%% FLUXER_ERLANG_SCHEDULERS; unset, it stays 262144.
+release_process_limit_reads_env_with_default_test() ->
+    Setting = <<"${FLUXER_ERLANG_MAX_PROCESSES:-262144}">>,
+    Lines = release_vm_args_lines(),
+    ?assertEqual([<<"+P ", Setting/binary>>], [L || <<"+P ", _/binary>> = L <- Lines]),
+    ?assertEqual(
+        [<<"-env ERL_PROCESSES ", Setting/binary>>],
+        [L || <<"-env ERL_PROCESSES ", _/binary>> = L <- Lines]
+    ).
+
+release_vm_args_lines() ->
+    {ok, Bin} = file:read_file("config/vm.args.src"),
+    binary:split(Bin, <<"\n">>, [global]).
+
 %% The connection counters exist before the listener takes a WebSocket, on every node role.
 init_subsystems_creates_connection_counters_test() ->
     ?assertEqual(

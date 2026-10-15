@@ -248,8 +248,14 @@ render_voice_server_labels(Servers) ->
 -spec render_cluster_counters() -> iolist().
 render_cluster_counters() ->
     case fluxer_gateway_env:get(cluster_enabled) of
-        true -> [render_cluster_rpc_readiness(), render_cluster_membership_counters()];
-        _ -> render_cluster_membership_counters()
+        true ->
+            [
+                render_cluster_rpc_readiness(),
+                render_cluster_identity(),
+                render_cluster_membership_counters()
+            ];
+        _ ->
+            render_cluster_membership_counters()
     end.
 
 -spec render_cluster_rpc_readiness() -> iolist().
@@ -265,6 +271,69 @@ render_cluster_rpc_readiness() ->
         <<"Local cluster membership permits RPC subscriptions">>,
         ReadyValue
     ).
+
+%% Reads persistent_term snapshots only, so a slow role lookup never blocks a scrape.
+%% TEMPORARY: one peer series per known node, N^2 series cluster-wide; above 100 gateway
+%% nodes drop fluxer_gateway_cluster_peer_member at scrape (metric_relabel_configs) and
+%% keep node_info and member_count.
+-spec render_cluster_identity() -> iolist().
+render_cluster_identity() ->
+    Members = safe_apply_list(fun gateway_cluster_membership:members/0),
+    MemberSet = maps:from_keys(Members, true),
+    Peers =
+        lists:usort(safe_apply_list(fun gateway_cluster_discovery:peers/0) ++ Members) --
+            [node()],
+    Roles = maps:from_list([
+        {Node, Role}
+     || {Role, Nodes} <- maps:to_list(
+            safe_apply_map(fun gateway_cluster_membership:members_by_role/0)
+        ),
+        is_atom(Role),
+        is_list(Nodes),
+        Node <- Nodes
+    ]),
+    [
+        format_labeled_series(
+            <<"fluxer_gateway_cluster_node_info">>,
+            <<"gauge">>,
+            <<"This gateway node and its role">>,
+            [{cluster_node_labels(node(), fluxer_gateway_sup:current_role()), <<"1">>}]
+        ),
+        format_labeled_series(
+            <<"fluxer_gateway_cluster_peer_member">>,
+            <<"gauge">>,
+            <<"Known peer nodes, 1 when an alive member">>,
+            [
+                {
+                    cluster_node_labels(Peer, maps:get(Peer, Roles, unknown)),
+                    case maps:is_key(Peer, MemberSet) of
+                        true -> <<"1">>;
+                        false -> <<"0">>
+                    end
+                }
+             || Peer <- Peers, is_atom(Peer)
+            ]
+        )
+    ].
+
+-spec cluster_node_labels(atom(), atom()) -> binary().
+cluster_node_labels(Node, Role) ->
+    <<"node=\"", (escape_label_value(atom_to_binary(Node)))/binary, "\",role=\"",
+        (escape_label_value(atom_to_binary(Role)))/binary, "\"">>.
+
+-spec escape_label_value(binary()) -> binary().
+escape_label_value(Value) ->
+    <<
+        <<
+            (case C of
+                $\\ -> <<"\\\\">>;
+                $" -> <<"\\\"">>;
+                $\n -> <<"\\n">>;
+                _ -> <<C>>
+            end)/binary
+        >>
+     || <<C>> <= Value
+    >>.
 
 -spec render_cluster_membership_counters() -> iolist().
 render_cluster_membership_counters() ->
@@ -723,6 +792,124 @@ cluster_disabled_metrics_match_upstream_golden_test() ->
         )
     end.
 
+with_cluster_terms(Terms, Fun) ->
+    Saved = [{Key, persistent_term:get(Key, undefined)} || {Key, _} <- Terms],
+    try
+        lists:foreach(fun({Key, Value}) -> persistent_term:put(Key, Value) end, Terms),
+        Fun()
+    after
+        lists:foreach(
+            fun
+                ({Key, undefined}) -> persistent_term:erase(Key);
+                ({Key, Value}) -> persistent_term:put(Key, Value)
+            end,
+            Saved
+        )
+    end.
+
+cluster_identity_body(Peers, Members, ByRole) ->
+    with_cluster_terms(
+        [
+            {{fluxer_gateway, runtime_config}, #{
+                cluster_enabled => true, gateway_role => websocket
+            }},
+            {{gateway_cluster_discovery, peers}, Peers},
+            {{gateway_cluster_membership, members}, Members},
+            {{gateway_cluster_membership, members_by_role}, ByRole}
+        ],
+        fun() -> iolist_to_binary(render_cluster_counters()) end
+    ).
+
+cluster_identity_names_members_and_roles_test() ->
+    Body = cluster_identity_body(
+        ['gw@10.77.0.1', 'gw@10.77.0.5', 'gw@10.77.0.9'],
+        [node(), 'gw@10.77.0.1', 'gw@10.77.0.5'],
+        #{websocket => [node(), 'gw@10.77.0.5'], all => ['gw@10.77.0.1']}
+    ),
+    Has = fun(Part) -> ?assertNotEqual(nomatch, binary:match(Body, Part)) end,
+    Self = atom_to_binary(node()),
+    Has(<<"# TYPE fluxer_gateway_cluster_node_info gauge\n">>),
+    Has(
+        <<"\nfluxer_gateway_cluster_node_info{node=\"", Self/binary,
+            "\",role=\"websocket\"} 1\n">>
+    ),
+    Has(<<"# TYPE fluxer_gateway_cluster_peer_member gauge\n">>),
+    Has(<<"\nfluxer_gateway_cluster_peer_member{node=\"gw@10.77.0.1\",role=\"all\"} 1\n">>),
+    Has(
+        <<"\nfluxer_gateway_cluster_peer_member{node=\"gw@10.77.0.5\",role=\"websocket\"} 1\n">>
+    ),
+    Has(<<"\nfluxer_gateway_cluster_peer_member{node=\"gw@10.77.0.9\",role=\"unknown\"} 0\n">>),
+    ?assertEqual(
+        nomatch,
+        binary:match(Body, <<"fluxer_gateway_cluster_peer_member{node=\"", Self/binary, "\"">>)
+    ).
+
+cluster_member_without_resolved_role_is_unknown_test() ->
+    Body = cluster_identity_body([], [node(), 'gw@10.77.0.7'], #{websocket => [node()]}),
+    ?assertNotEqual(
+        nomatch,
+        binary:match(
+            Body,
+            <<"\nfluxer_gateway_cluster_peer_member{node=\"gw@10.77.0.7\",role=\"unknown\"} 1\n">>
+        )
+    ).
+
+cluster_identity_keeps_member_count_single_unlabeled_test() ->
+    gateway_cluster_metrics:reset_for_tests(),
+    Body = cluster_identity_body(
+        ['gw@10.77.0.1'], [node(), 'gw@10.77.0.1'], #{websocket => [node(), 'gw@10.77.0.1']}
+    ),
+    ?assertEqual(
+        1, length(binary:matches(Body, <<"\nfluxer_gateway_cluster_member_count 2\n">>))
+    ),
+    ?assertEqual(1, length(binary:matches(Body, <<"\nfluxer_gateway_cluster_member_count">>))),
+    ?assertEqual(nomatch, binary:match(Body, <<"fluxer_gateway_cluster_member_count{">>)).
+
+cluster_identity_escapes_label_values_test() ->
+    Odd = list_to_atom("gw\"a\\b\nc@h"),
+    Body = cluster_identity_body([Odd], [node()], #{websocket => [node()]}),
+    Labels = <<"node=\"gw\\\"a\\\\b\\nc@h\",role=\"unknown\"">>,
+    ?assertNotEqual(
+        nomatch,
+        binary:match(Body, <<"\nfluxer_gateway_cluster_peer_member{", Labels/binary, "} 0\n">>)
+    ).
+
+cluster_peer_leaving_membership_keeps_series_at_zero_test() ->
+    Peers = ['gw@10.77.0.1'],
+    ByRole = #{all => ['gw@10.77.0.1']},
+    Series = <<"\nfluxer_gateway_cluster_peer_member{node=\"gw@10.77.0.1\",role=\"all\"} ">>,
+    Before = cluster_identity_body(Peers, [node(), 'gw@10.77.0.1'], ByRole),
+    After = cluster_identity_body(Peers, [node()], ByRole),
+    ?assertNotEqual(nomatch, binary:match(Before, <<Series/binary, "1\n">>)),
+    ?assertNotEqual(nomatch, binary:match(After, <<Series/binary, "0\n">>)).
+
+cluster_identity_series_count_tracks_peer_count_test() ->
+    Nodes = [list_to_atom("gw" ++ integer_to_list(I) ++ "@h") || I <- lists:seq(1, 200)],
+    Body = cluster_identity_body(Nodes, [node() | Nodes], #{all => [node() | Nodes]}),
+    ?assertEqual(
+        200, length(binary:matches(Body, <<"\nfluxer_gateway_cluster_peer_member{">>))
+    ),
+    ?assertEqual(1, length(binary:matches(Body, <<"\nfluxer_gateway_cluster_node_info{">>))).
+
+cluster_identity_tolerates_malformed_role_map_test() ->
+    Members = [node(), 'gw@10.77.0.2', 'gw@10.77.0.4'],
+    Malformed = cluster_identity_body(
+        [], Members, #{websocket => 'gw@10.77.0.4', <<"push">> => ['gw@10.77.0.2']}
+    ),
+    NotAMap = cluster_identity_body([], Members, not_a_map),
+    Expected = [
+        {Body,
+            <<"\nfluxer_gateway_cluster_peer_member{node=\"", Peer/binary,
+                "\",role=\"unknown\"} 1\n">>}
+     || Body <- [Malformed, NotAMap], Peer <- [<<"gw@10.77.0.2">>, <<"gw@10.77.0.4">>]
+    ],
+    [?assertNotEqual(nomatch, binary:match(Body, Line)) || {Body, Line} <- Expected].
+
+cluster_role_only_node_has_no_peer_series_test() ->
+    Body = cluster_identity_body([], [node()], #{websocket => [node(), 'gw@10.77.0.8']}),
+    ?assertEqual(nomatch, binary:match(Body, <<"gw@10.77.0.8">>)),
+    ?assertEqual(nomatch, binary:match(Body, <<"fluxer_gateway_cluster_peer_member">>)).
+
 connection_limit_metric_tracks_rollout_test() ->
     Previous = persistent_term:get(gateway_rollout_config, undefined),
     persistent_term:put(gateway_rollout_config, #{<<"max_connections">> => 18}),
@@ -760,6 +947,7 @@ connection_gauges_list_every_rejection_reason_test() ->
     Has(<<Rejected/binary, "{reason=\"at_capacity\"} 0">>),
     Has(<<Rejected/binary, "{reason=\"unidentified_at_capacity\"} 0">>),
     Has(<<Rejected/binary, "{reason=\"identify_at_capacity\"} 0">>),
+    Has(<<Rejected/binary, "{reason=\"session_at_capacity\"} 0">>),
     Has(<<Rejected/binary, "{reason=\"identify_timeout\"} 1">>),
     Has(<<Rejected/binary, "{reason=\"identify_dropped\"} 1">>),
     Has(<<"# TYPE fluxer_gateway_websocket_connection_limit gauge">>),

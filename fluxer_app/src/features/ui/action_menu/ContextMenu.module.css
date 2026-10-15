@@ -449,7 +449,43 @@
 	object-fit: contain;
 }
 
-/* Micup: menu row hover (--control-button-active-bg) in the coal and dark themes */
+/* Micup: in the coal and dark themes a menu is the elevated surface with an edge hairline and the popout shadow, rows
+   hover with the menu row color (--control-button-active-bg), and it grows out of the point it was summoned from. It
+   closes at once, since the menu unmounts as soon as it is dismissed. */
 :global(html:is(.theme-coal, .theme-dark)) :is(.contextMenu, .submenuPopover) {
 	--surface-interactive-hover-bg: var(--control-button-active-bg);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-lg);
+	transform-origin: var(--transform-origin, top left);
+	animation-name: menuEnter;
+	animation-duration: var(--duration-popout, 160ms);
+	animation-timing-function: var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+@keyframes menuEnter {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+:global(html.reduced-motion) :is(.contextMenu, .submenuPopover) {
+	animation: none;
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .itemHint {
+	color: var(--text-tertiary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .checkboxChecked {
+	background-color: var(--accent-signal);
+	border-color: var(--accent-signal);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .checkboxChecked::after {
+	border-color: var(--accent-signal-text);
 }

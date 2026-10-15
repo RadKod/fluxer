@@ -182,3 +182,15 @@
 	grid-column: 1;
 	padding-top: 0;
 }
+
+/* Micup: in the coal and dark themes the composer box draws a 1px edge that steps up to a 3:1 neutral while it holds
+   focus (no signal ring); its placeholders, the only readers of the lowest text step inside the box, move up to the
+   tertiary step */
+:global(html:is(.theme-coal, .theme-dark)) .textareaOuterRow {
+	--composer-box-ring-color: var(--background-modifier-accent);
+	--text-tertiary-secondary: var(--text-tertiary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .textareaOuterRow:focus-within {
+	--composer-box-ring-color: color-mix(in srgb, var(--text-primary) 38%, transparent);
+}

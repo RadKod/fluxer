@@ -10,6 +10,7 @@ import {Message} from '@app/features/messaging/models/MessagingMessage';
 import {UploadingAttachment} from '@app/features/messaging/models/UploadingAttachment';
 import MessageQueue from '@app/features/messaging/state/MessageQueue';
 import {CloudUpload} from '@app/features/messaging/upload/CloudUpload';
+import {getMaxAttachmentFileSize} from '@app/features/messaging/utils/AttachmentUtils';
 import {isDialogPasteTarget} from '@app/features/messaging/utils/TextInputEditUtils';
 import {formatUploadingAttachmentSummary} from '@app/features/messaging/utils/UploadingAttachmentLabelUtils';
 import {ComponentBus} from '@app/features/platform/utils/ComponentBus';
@@ -84,12 +85,13 @@ export const UploadManager = observer(({channel, canAttachFiles, canSendMessages
 					);
 					return;
 				}
-				const maxFileSize = Users.getCurrentUser()?.maxAttachmentFileSize ?? 25 * 1024 * 1024;
+				const maxFileSize = getMaxAttachmentFileSize(channel.id);
 				const oversizedFileCount = files.filter((file) => file.size > maxFileSize).length;
 				if (oversizedFileCount > 0) {
 					ModalCommands.push(
 						modal(() => (
 							<FileSizeTooLargeModal
+								channelId={channel.id}
 								oversizedFileCount={oversizedFileCount}
 								data-flx="channel.upload-manager.on-drop.file-size-too-large-modal"
 							/>
@@ -140,12 +142,13 @@ export const UploadManager = observer(({channel, canAttachFiles, canSendMessages
 					);
 					return;
 				}
-				const maxFileSize = Users.getCurrentUser()?.maxAttachmentFileSize ?? 25 * 1024 * 1024;
+				const maxFileSize = getMaxAttachmentFileSize(channel.id);
 				const oversizedFileCount = files.filter((file) => file.size > maxFileSize).length;
 				if (oversizedFileCount > 0) {
 					ModalCommands.push(
 						modal(() => (
 							<FileSizeTooLargeModal
+								channelId={channel.id}
 								oversizedFileCount={oversizedFileCount}
 								data-flx="channel.upload-manager.on-drop.file-size-too-large-modal--2"
 							/>

@@ -51,11 +51,12 @@ describe('feed X look in the coal and dark themes', () => {
 	const card = read('./FeedPostCard.module.css');
 	const composer = read('./FeedComposer.module.css');
 
-	// no column lines beside the feed; the rail drops its own line too.
-	it('paints the feed black without column lines; the rail drops its line and titles the card at 20px', () => {
+	// no column lines in the feed; the rail keeps its own start line, which sets it apart from the posts.
+	it('paints the feed black without column lines; the rail keeps its line and titles the card at 20px', () => {
 		expect(x(page, '.main')).toContain('background-color: var(--background-secondary-lighter);');
 		expect(page).not.toMatch(/custom-theme-style\)\)\) \.timeline/);
-		expect(x(aside, '.aside')).toContain('border-inline-start: none;');
+		expect(aside).not.toMatch(/\.aside \{[^}]*border-inline-start: none/);
+		expect(aside).toMatch(/\.aside \{[^}]*border-inline-start: 0\.0625rem solid var\(--border-color\);/);
 		expect(x(aside, '.name')).toContain('font-size: 1.25rem;');
 	});
 

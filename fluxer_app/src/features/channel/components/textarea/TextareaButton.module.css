@@ -48,3 +48,24 @@
 	width: var(--textarea-button-compact-icon-size);
 	height: var(--textarea-button-compact-icon-size);
 }
+
+/* Micup: coal and dark composer buttons. Muted icon, full-contrast icon on hover, the hover tint under the pointer and
+   the selected tint while pressed or while their popout is open. */
+:global(html:is(.theme-coal, .theme-dark)) .button {
+	color: var(--interactive-muted);
+	transition:
+		color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		background-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .button:hover:not(:disabled),
+:global(html:is(.theme-coal, .theme-dark)) .button.contextMenuHover:not(:disabled) {
+	color: var(--interactive-active);
+	background-color: var(--background-modifier-hover);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .button:active:not(:disabled),
+:global(html:is(.theme-coal, .theme-dark)) .button.selected:not(:disabled) {
+	color: var(--interactive-active);
+	background-color: var(--background-modifier-selected);
+}

@@ -58,3 +58,11 @@
 .textDesktop {
 	font-size: 1rem;
 }
+
+/* Micup: in the coal and dark themes a toast is an elevated card with an edge hairline and the popout shadow. */
+:global(html:is(.theme-coal, .theme-dark)) .toast {
+	border-color: var(--background-modifier-accent);
+	border-radius: var(--radius-xl);
+	background-color: var(--background-tertiary);
+	box-shadow: var(--shadow-lg);
+}

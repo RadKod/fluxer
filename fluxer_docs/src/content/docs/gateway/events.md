@@ -75,6 +75,8 @@ A Dispatch is buffered for [Resume](/gateway/commands/#resume) replay unless it 
 | [Guild Role Delete](#guild-role-delete) | A role is deleted from a guild | Guild connection |
 | [Guild Emojis Update](#guild-emojis-update) | A guild's emojis change | Guild connection |
 | [Guild Stickers Update](#guild-stickers-update) | A guild's stickers change | Guild connection |
+| [Guild Soundboard Sounds Update](#guild-soundboard-sounds-update) | Sound metadata changes | Guild connection |
+| [Guild Soundboard Sound Play](#guild-soundboard-sound-play) | A sound is played | Voice channel sessions |
 | [Channel Create](#channel-create) | A channel becomes visible to the session | Channel visibility |
 | [Channel Update](#channel-update) | A visible channel changes | Channel visibility |
 | [Channel Update Bulk](#channel-update-bulk) | One operation changes several channels together | Channel visibility |
@@ -525,6 +527,39 @@ A guild's stickers changed.
 
 A client that stores the guild's stickers replaces them with this array. Fluxer does not send per-sticker create, update, or delete events.
 
+### <span id="guild-soundboard-sounds-update"></span>GUILD_SOUNDBOARD_SOUNDS_UPDATE
+
+A sound was created, updated or deleted. Delivered through the guild's normal metadata dispatch path.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| guild_id | snowflake | Owning guild |
+| operation | string | `create`, `update` or `delete` |
+| sound_id | snowflake | Changed sound |
+| version | integer | New metadata version |
+| sound? | object | [Sound metadata](/http-api/guilds/#guild-soundboard-sound-object), absent for deletion |
+
+Clients update the named sound or remove it on deletion. No audio bytes are included.
+
+### <span id="guild-soundboard-sound-play"></span>GUILD_SOUNDBOARD_SOUND_PLAY
+
+A member played a sound. Only eligible voice sessions in the same channel receive it. Clients must not play replayed events or events for an old voice connection or channel epoch, and deduplicate `event_id`.
+
+| Field | Type | Description |
+| --- | --- | --- |
+| guild_id | snowflake | Owning guild |
+| channel_id | snowflake | Voice channel |
+| actor_id | snowflake | Account that requested playback |
+| session_id | string | Actor's Gateway session |
+| sound_id | snowflake | Sound to play |
+| event_id | string | Unique playback identifier |
+| asset_version | string | Stored audio hash |
+| volume | number | Volume from 0 to 1 |
+| server_time | integer | Server timestamp in milliseconds |
+| recipient_connection_id | string | Recipient's voice connection |
+
+The integer `recipient_soundboard_epoch` identifies the recipient's channel epoch. Resolve audio through the guild's sound metadata. The event carries no audio bytes. `server_time` is not a client clock synchronisation guarantee.
+
 ### <span id="channel-create"></span>CHANNEL_CREATE
 
 A channel became visible to the session, whether newly created or newly permitted. The payload is the complete [channel object](/http-api/channels/#channel-object), with `guild_id` present for a guild channel.
@@ -745,6 +780,13 @@ Later presences can be delayed until their guild, relationship, or group direct 
 | afk | boolean | Whether every one of the user's sessions is away |
 | custom_status | ?[custom status object](#custom-status-object) | The user's custom status |
 | guild_id? | snowflake | Guild context, present when the presence arrived through a guild |
+| game_activity? | ?object | Game activity with `started_at` and either `game_id` or `manual_name` |
+
+`game_activity` is delivered per session only to authorized viewers and is absent from the shared presence cache. A game update can contain only `user`, `game_activity`, and, for a guild scope, `guild_id`; it does not replace the other presence fields.
+
+With `guild_id`, the activity belongs to that guild scope and reflects shared-guild visibility (`everyone`). Without `guild_id`, it belongs to the friend scope. `game_activity: null` clears only the named scope; an omitted field leaves it unchanged. The client displays the friend scope first, or any remaining guild scope when no friend scope exists.
+
+[Ready](#ready), [Guild Create](#guild-create), member list `SYNC` operations, and [Guild Members Chunk](#guild-members-chunk) do not include game activity. When a cached presence is available, adding a member subscription sends a session-specific Presence Update carrying the visible game activity or `null`.
 
 An account's published `status` is the highest-precedence status across its live sessions, resolved in the order `dnd`, `online`, `idle`, `invisible`, and finally `offline` when no session is live. A session that selected `invisible`, and an account with no live session, both publish `status: "offline"`. A session that lost its transport is published as `offline` 5,000 ms later, even though it stays resumable for the rest of its 60,000 ms retention window. A successful [Resume](/gateway/commands/#resume) republishes the status it last selected.
 

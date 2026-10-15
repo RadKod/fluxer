@@ -149,3 +149,24 @@
 .dialog {
 	outline: none;
 }
+
+/* Micup: coal and dark field states, matching FormInput. */
+:global(html:is(.theme-coal, .theme-dark)) .inputWrapper {
+	transition-property: color, background-color, border-color, box-shadow;
+	transition-duration: var(--duration-hover, 120ms);
+	transition-timing-function: var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.inputWrapper:hover:not(:focus-within) {
+	border-color: var(--background-modifier-accent-focus);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .inputWrapper:focus-within {
+	border-color: var(--accent-signal);
+	box-shadow: 0 0 0 0.1875rem var(--accent-signal-soft);
+}

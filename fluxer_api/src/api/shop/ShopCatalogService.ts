@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import type {BadgeRepository} from '@app/api/badge/BadgeRepository';
+import {PIONEER_NUMBER_TOKEN} from '@app/api/badge/PioneerService';
 import {Config} from '@app/api/Config';
 import type {CosmeticRepository} from '@app/api/cosmetics/CosmeticRepository';
 import type {CosmeticService} from '@app/api/cosmetics/CosmeticService';
@@ -10,17 +12,19 @@ import type {InstanceConfigRepository, ShopConfig} from '@app/api/instance/Insta
 import {getCachedInstancePremiumMode} from '@app/api/limits/InstancePremiumModeCache';
 import type {User} from '@app/api/models/User';
 import type {PremiumLedgerRepository} from '@app/api/premium/ledger/PremiumLedgerRepository';
-import {isShopPaymentProviderConfigured} from '@app/api/shop/ShopPaymentProvider';
 import type {ShopPriceRepository} from '@app/api/shop/ShopPriceRepository';
 import {
 	bundleSku,
 	computeShopPrice,
+	formatRateMicro,
 	isPaidPremiumForShop,
 	isSellable,
 	parseShopSku,
+	roundHalfUpDiv,
 	type ShopPriceBreakdown,
 	sellsAsCosmetic,
 } from '@app/api/shop/ShopPricing';
+import {getEffectiveShopTryRate, getShopTryRateExpiresAt} from '@app/api/shop/ShopTryRate';
 import {assertUserCanPurchase} from '@app/api/stripe/services/StripeCheckoutService';
 import {checkIsPremium} from '@app/api/user/UserHelpers';
 import {APIErrorCodes} from '@fluxer/constants/src/ApiErrorCodes';
@@ -52,6 +56,7 @@ import type {
 	ShopCatalogResponse,
 	ShopPackageResponse,
 	ShopPriceResponse,
+	ShopSettingsResponse,
 } from '@fluxer/schema/src/domains/shop/ShopResponseSchemas';
 import type {IKVProvider} from '@pkgs/kv_client/src/IKVProvider';
 
@@ -62,6 +67,7 @@ export interface VisionaryStockReader {
 
 export interface ShopCatalogServiceDeps {
 	priceRepository: ShopPriceRepository;
+	badgeRepository: Pick<BadgeRepository, 'getBadge'>;
 	cosmeticService: CosmeticService;
 	cosmeticRepository: CosmeticRepository;
 	instanceConfigRepository: InstanceConfigRepository;
@@ -77,6 +83,7 @@ export interface PreparedCheckout {
 	item: CosmeticItemRow | null;
 	months: 1 | 3 | 12 | null;
 	price: ShopPriceBreakdown;
+	display: {currency: 'TRY' | 'AZN'; amountMinor: number; rateMicro: number | null} | null;
 	// Bundles only: the items in bundle order, from the bundle row this check read.
 	bundle: {name: string; itemIds: Array<bigint>} | null;
 }
@@ -92,8 +99,13 @@ type CachedCatalog = {
 	value: SharedCatalog;
 	onSale: ReadonlyMap<string, CosmeticItemResponse>;
 	config: ShopConfig;
+	// Quote reads share onSale, but must never inspect display-only TL fields, even on a cold cache.
+	display?: {
+		settings: Pick<ShopSettingsResponse, 'try_to_azn_rate_micro' | 'try_rate_date' | 'try_rate_expires_at'>;
+		expiresAt: number | null;
+	};
 };
-type PriceFields = Pick<ShopPriceRow, 'sku' | 'base_try_minor' | 'campaign_percent' | 'campaign_ends_at'>;
+type PriceFields = Pick<ShopPriceRow, 'sku' | 'base_usd_cents' | 'campaign_percent' | 'campaign_ends_at'>;
 
 const PACKAGE_MONTHS = [1, 3, 12] as const;
 // TEMPORARY: each API process keeps the shared catalog for 60 s and
@@ -120,11 +132,12 @@ export function assertShopAvailable(): void {
 // The premium member discount only ever applies to items and bundles; packages and Visionary take campaigns only.
 function priceOf(row: PriceFields, config: ShopConfig, memberDiscount: boolean, now: Date): ShopPriceBreakdown {
 	return computeShopPrice({
-		baseTryMinor: row.base_try_minor,
+		baseUsdCents: row.base_usd_cents,
 		campaignPercent: row.campaign_percent ?? null,
 		campaignEndsAt: row.campaign_ends_at ?? null,
 		premiumPercent: config.premium_discount_percent,
 		applyPremium: memberDiscount,
+		rateMicro: config.usd_to_azn_rate_micro,
 		now,
 	});
 }
@@ -133,21 +146,36 @@ function priceResponse(row: PriceFields, config: ShopConfig, now: Date): ShopPri
 	const price = priceOf(row, config, sellsAsCosmetic(parseShopSku(row.sku)), now);
 	const campaign = price.campaignPercent > 0;
 	return {
-		base_try_minor: row.base_try_minor,
+		base_usd_cents: row.base_usd_cents,
 		campaign_percent: campaign ? price.campaignPercent : null,
 		campaign_ends_at: campaign ? (row.campaign_ends_at?.toISOString() ?? null) : null,
-		sale_try_minor: price.campaignTryMinor,
-		premium_try_minor: price.premiumPercent > 0 ? price.finalTryMinor : null,
+		sale_usd_cents: price.campaignUsdCents,
+		premium_usd_cents: price.premiumPercent > 0 ? price.finalUsdCents : null,
 	};
 }
 
 // Admin writes check the worst stacking (campaign and, on items, the member discount) so no product ends below
-// ₺1; order creation checks again.
+// 0.10 AZN; order creation checks again.
 function assertSellable(row: PriceFields, config: ShopConfig, path: string, now: Date): void {
 	if (!isSellable(priceOf(row, config, sellsAsCosmetic(parseShopSku(row.sku)), now))) {
 		throw InputValidationError.create(
 			path,
-			`Final price would be below ₺1 for ${row.sku}; raise the price or lower the discount`,
+			`Final price would be below 0.10 AZN for ${row.sku}; raise the price or lower the discount`,
+		);
+	}
+}
+
+// One badge for the whole programme: once it has opened, every take-back and backfill means that one badge.
+function assertEarlyPlusChange(current: ShopConfig, next: Partial<ShopConfig>): void {
+	const open = next.early_plus_open ?? current.early_plus_open;
+	const badgeId = next.early_plus_badge_id === undefined ? current.early_plus_badge_id : next.early_plus_badge_id;
+	if (open && badgeId === null) {
+		throw InputValidationError.create('early_plus_open', 'Choose the Early Plus badge before opening it');
+	}
+	if (current.early_plus_opened_once && badgeId !== current.early_plus_badge_id) {
+		throw InputValidationError.create(
+			'early_plus_badge_id',
+			'The Early Plus badge is fixed once Early Plus has opened',
 		);
 	}
 }
@@ -216,12 +244,29 @@ export class ShopCatalogService {
 		this.bundleCache = null;
 	}
 
+	isPayriffConfigured(): boolean {
+		return Config.payriff.enabled;
+	}
+
 	async getCatalog(user: User): Promise<ShopCatalogResponse> {
 		assertShopAvailable();
 		const [cached, premiumDiscount] = await Promise.all([this.sharedCatalog(), this.premiumDiscountFor(user)]);
+		const now = new Date();
+		if (!cached.display || (cached.display.expiresAt !== null && cached.display.expiresAt <= now.getTime())) {
+			const expiresAt = getShopTryRateExpiresAt(cached.config, now);
+			cached.display = {
+				settings: {
+					try_to_azn_rate_micro: getEffectiveShopTryRate(cached.config, now),
+					try_rate_date: cached.config.try_rate_date ?? null,
+					try_rate_expires_at: expiresAt,
+				},
+				expiresAt: expiresAt === null ? null : Date.parse(expiresAt),
+			};
+		}
 		return {
 			...cached.value,
-			server_time: new Date().toISOString(),
+			settings: {...cached.value.settings, ...cached.display.settings},
+			server_time: now.toISOString(),
 			viewer: {premium_discount: premiumDiscount},
 		};
 	}
@@ -251,7 +296,7 @@ export class ShopCatalogService {
 			settings: this.adminSettings(config),
 			prices: rows.map((row) => ({
 				sku: row.sku,
-				base_try_minor: row.base_try_minor,
+				base_usd_cents: row.base_usd_cents,
 				campaign_percent: row.campaign_percent ?? null,
 				campaign_ends_at: row.campaign_ends_at?.toISOString() ?? null,
 				now: priceResponse(row, config, now),
@@ -263,28 +308,55 @@ export class ShopCatalogService {
 
 	adminSettings(config: ShopConfig): ShopAdminSettingsResponse {
 		return {
+			try_to_azn_rate_micro: config.try_to_azn_rate_micro ?? null,
+			try_rate_date: config.try_rate_date ?? null,
+			try_rate_fetched_at: config.try_rate_fetched_at ?? null,
+			try_to_azn_rate_override_micro: config.try_to_azn_rate_override_micro ?? null,
+			try_rate_override_at: config.try_rate_override_at ?? null,
 			premium_sales_open: config.premium_sales_open,
 			item_sales_open: config.item_sales_open,
 			premium_discount_percent: config.premium_discount_percent,
-			payment_provider_configured: isShopPaymentProviderConfigured(),
+			usd_to_azn_rate_micro: config.usd_to_azn_rate_micro,
+			payriff_configured: this.isPayriffConfigured(),
 			visionary_on_sale: config.visionary_on_sale,
 			visionary_reward_item_ids: config.visionary_reward_item_ids,
+			early_plus_badge_id: config.early_plus_badge_id,
+			early_plus_open: config.early_plus_open,
+			early_plus_opened_once: config.early_plus_opened_once,
 		};
 	}
 
 	async updateSettings(patch: UpdateShopSettingsRequest): Promise<{before: ShopConfig; after: ShopConfig}> {
-		const {visionary_reward_item_ids: rewardIds, ...switches} = patch;
+		const {
+			visionary_reward_item_ids: rewardIds,
+			try_to_azn_rate_override: override,
+			early_plus_badge_id: earlyPlusBadgeId,
+			...switches
+		} = patch;
 		const rows = await this.deps.priceRepository.listPrices();
 		const next = Object.fromEntries(
 			Object.entries(switches).filter(([, value]) => value !== undefined),
 		) as Partial<ShopConfig>;
+		if (override !== undefined) {
+			next.try_to_azn_rate_override_micro = override === null ? null : Math.round(Number(override) * 1_000_000);
+		}
 		if (rewardIds !== undefined) next.visionary_reward_item_ids = await this.checkRewardItems(rewardIds, rows);
+		if (earlyPlusBadgeId !== undefined) {
+			next.early_plus_badge_id = earlyPlusBadgeId === null ? null : await this.checkEarlyPlusBadge(earlyPlusBadgeId);
+		}
 		const now = new Date();
 		let before = null as ShopConfig | null;
 		const after = await this.deps.instanceConfigRepository.updateShopConfig((current) => {
 			before = current;
 			for (const row of rows) assertSellable(row, {...current, ...next}, 'settings', now);
-			return next;
+			assertEarlyPlusChange(current, next);
+			return {
+				...next,
+				...(next.early_plus_open && !current.early_plus_opened_once ? {early_plus_opened_once: true} : {}),
+				...(override !== undefined && next.try_to_azn_rate_override_micro !== current.try_to_azn_rate_override_micro
+					? {try_rate_override_at: override === null ? null : now.toISOString()}
+					: {}),
+			};
 		});
 		return {before: before!, after};
 	}
@@ -333,7 +405,7 @@ export class ShopCatalogService {
 
 	// Returns the audit changes (`sku:old→new`).
 	async setPrices(entries: SetShopPricesRequest['prices']): Promise<Array<string>> {
-		const wanted = new Map(entries.map((entry) => [entry.sku, entry.base_try_minor]));
+		const wanted = new Map(entries.map((entry) => [entry.sku, entry.base_usd_cents]));
 		const [config, rows] = await Promise.all([
 			this.deps.instanceConfigRepository.readStoredShopConfig(),
 			this.deps.priceRepository.listPrices(),
@@ -375,7 +447,7 @@ export class ShopCatalogService {
 			const row: ShopPriceRow = {
 				catalog: SHOP_PRICE_CATALOG,
 				sku,
-				base_try_minor: base,
+				base_usd_cents: base,
 				campaign_percent: current?.campaign_percent ?? null,
 				campaign_ends_at: current?.campaign_ends_at ?? null,
 				updated_at: now,
@@ -385,7 +457,7 @@ export class ShopCatalogService {
 		}
 		await Promise.all([this.deps.priceRepository.putPrices(puts), this.deps.priceRepository.deletePrices(deletes)]);
 		return [...wanted].flatMap(([sku, base]) =>
-			auditChange(sku, String(existing.get(sku)?.base_try_minor ?? 'none'), String(base ?? 'none')),
+			auditChange(sku, String(existing.get(sku)?.base_usd_cents ?? 'none'), String(base ?? 'none')),
 		);
 	}
 
@@ -436,7 +508,7 @@ export class ShopCatalogService {
 				? await this.deps.instanceConfigRepository.readStoredShopConfig()
 				: await this.deps.instanceConfigRepository.getShopConfig();
 		const salesOpen = sellsAsCosmetic(ref) ? config.item_sales_open : config.premium_sales_open;
-		if (!salesOpen || !isShopPaymentProviderConfigured()) throw new ShopSalesClosedError();
+		if (!salesOpen || !this.isPayriffConfigured()) throw new ShopSalesClosedError();
 		if (ref.kind === 'visionary' && !config.visionary_on_sale) throw new ShopItemUnavailableError();
 		const row =
 			reads === 'direct'
@@ -465,7 +537,21 @@ export class ShopCatalogService {
 		const now = new Date();
 		const price = priceOf(row, config, memberDiscount, now);
 		if (!isSellable(price)) throw new ShopItemUnavailableError();
-		return {sku, kind: ref.kind, item, months: ref.kind === 'premium' ? ref.months : null, price, bundle};
+		const displayRate = reads === 'direct' ? getEffectiveShopTryRate(config, now) : null;
+		// Max 30 million qepik × 1 million and rate >= 1000 keep half-up arithmetic exact;
+		// up to 30 billion kuruş fits Cassandra bigint, exceeding int32.
+		const display =
+			reads === 'direct'
+				? {
+						currency: displayRate === null ? ('AZN' as const) : ('TRY' as const),
+						amountMinor:
+							displayRate === null
+								? price.amountAznMinor
+								: roundHalfUpDiv(price.amountAznMinor * 1_000_000, displayRate),
+						rateMicro: displayRate,
+					}
+				: null;
+		return {sku, kind: ref.kind, item, months: ref.kind === 'premium' ? ref.months : null, price, display, bundle};
 	}
 
 	// 'cached' (quotes): the bundle from the 5 s list and its items from the shop tab's on-sale
@@ -547,14 +633,16 @@ export class ShopCatalogService {
 		]);
 		const onSale = new Map(items.map((item) => [item.id, item]));
 		const now = new Date();
-		const payments = isShopPaymentProviderConfigured();
+		const payriff = this.isPayriffConfigured();
 		const visionaryRow = prices.get('visionary');
 		const stock = visionaryRow ? await this.sharedVisionaryStock() : null;
 		const value: SharedCatalog = {
 			settings: {
-				premium_sales_open: config.premium_sales_open && payments,
-				item_sales_open: config.item_sales_open && payments,
+				premium_sales_open: config.premium_sales_open && payriff,
+				item_sales_open: config.item_sales_open && payriff,
 				premium_discount_percent: config.premium_discount_percent,
+				usd_to_azn_rate: formatRateMicro(config.usd_to_azn_rate_micro),
+				usd_to_azn_rate_micro: config.usd_to_azn_rate_micro,
 			},
 			items: items.flatMap((item): Array<ShopCatalogItemResponse> => {
 				if (item.availability === 'premium') return [{item, price: null}];
@@ -572,7 +660,7 @@ export class ShopCatalogService {
 							price: priceResponse(visionaryRow, config, now),
 							total: stock.total,
 							remaining: stock.remaining,
-							visible: config.premium_sales_open && config.visionary_on_sale && payments,
+							visible: config.premium_sales_open && config.visionary_on_sale && payriff,
 						}
 					: null,
 			// Bundle items come embedded: a bundle-only item has no price, so it is not in items. TEMPORARY: up to 200 × 10 embedded items. Trigger: more than 20 priced bundles or a catalog answer over
@@ -650,7 +738,17 @@ export class ShopCatalogService {
 		return unique;
 	}
 
-	// The temporary payment provider budget triggers: the busy counter per hour since the
+	// A numbered badge ({n}) is given only with its own number, so it cannot be the Early Plus badge.
+	private async checkEarlyPlusBadge(badgeId: bigint): Promise<string> {
+		const badge = await this.deps.badgeRepository.getBadge(badgeId);
+		if (!badge) throw InputValidationError.create('early_plus_badge_id', `Badge ${badgeId} does not exist`);
+		if (badge.description.includes(PIONEER_NUMBER_TOKEN)) {
+			throw InputValidationError.create('early_plus_badge_id', 'A numbered badge cannot be the Early Plus badge');
+		}
+		return `${badgeId}`;
+	}
+
+	// The temporary Payriff budget triggers: the busy counter per hour since the
 	// epoch (floor(ms / 3 600 000)), the reconcile lag in seconds and the 429 back-off flag.
 	private async readHealth(): Promise<ShopAdminHealth> {
 		const hour = Math.floor(Date.now() / HOUR_MS);
@@ -663,7 +761,7 @@ export class ShopCatalogService {
 		return {
 			busy_refusals_last_hour: counter(busyNow) + counter(busyBefore),
 			reconcile_lag_seconds: counter(lag),
-			provider_backing_off: backoff !== null,
+			payriff_backing_off: backoff !== null,
 		};
 	}
 }

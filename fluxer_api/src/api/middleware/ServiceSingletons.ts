@@ -8,6 +8,7 @@ import {AdminArchiveService} from '@app/api/admin/services/AdminArchiveService';
 import {createGuildID, type GuildID, type UserID} from '@app/api/BrandedTypes';
 import {BadgeRepository} from '@app/api/badge/BadgeRepository';
 import {BadgeService} from '@app/api/badge/BadgeService';
+import {EarlyPlusBadgeService} from '@app/api/badge/EarlyPlusBadgeService';
 import {PioneerRepository} from '@app/api/badge/PioneerRepository';
 import {PioneerService} from '@app/api/badge/PioneerService';
 import {createKvIpInfoLookupBudget} from '@app/api/ban/IpInfoBudget';
@@ -70,6 +71,9 @@ import {GuildRepository} from '@app/api/guild/repositories/GuildRepository';
 import {GuildRosterRepository} from '@app/api/guild/roster/GuildRosterRepository';
 import {GuildRosterSettingsService} from '@app/api/guild/roster/GuildRosterSettingsService';
 import {GuildDiscoveryService} from '@app/api/guild/services/GuildDiscoveryService';
+import {GuildSoundboardPlayService} from '@app/api/guild/soundboard/GuildSoundboardPlayService';
+import {GuildSoundboardRepository} from '@app/api/guild/soundboard/GuildSoundboardRepository';
+import {GuildSoundboardService} from '@app/api/guild/soundboard/GuildSoundboardService';
 import {AssetDeletionQueue} from '@app/api/infrastructure/AssetDeletionQueue';
 import {AvatarService} from '@app/api/infrastructure/AvatarService';
 import {CachePurgeQueue, type IPurgeQueue, NoopPurgeQueue} from '@app/api/infrastructure/CachePurgeQueue';
@@ -642,6 +646,26 @@ export const getAdminArchiveService = singleton(
 		),
 );
 const getEntranceSoundRepository = singleton(() => new EntranceSoundRepository());
+const getGuildSoundboardRepository = singleton(() => new GuildSoundboardRepository());
+export const getGuildSoundboardService = singleton(
+	() =>
+		new GuildSoundboardService(
+			getGuildSoundboardRepository(),
+			getStorageService(),
+			getMediaService(),
+			getLimitConfigService(),
+			getGatewayService(),
+		),
+);
+export const getGuildSoundboardPlayService = singleton(
+	() =>
+		new GuildSoundboardPlayService(
+			getGuildSoundboardRepository(),
+			getGatewayService(),
+			getChannelRepository(),
+			getRateLimitService(),
+		),
+);
 export const getEntranceSoundService = singleton(
 	() =>
 		new EntranceSoundService(
@@ -696,6 +720,7 @@ export const getShopCatalogService = singleton(
 	() =>
 		new ShopCatalogService({
 			priceRepository: getShopPriceRepository(),
+			badgeRepository: getBadgeRepository(),
 			cosmeticService: getCosmeticService(),
 			cosmeticRepository: getCosmeticRepository(),
 			instanceConfigRepository: getInstanceConfigRepository(),
@@ -730,6 +755,7 @@ export const getShopOrderService = singleton(
 			cosmeticService: getCosmeticService(),
 			premiumLedgerService: getPremiumLedgerService(),
 			visionaryService: getVisionaryService(),
+			earlyPlusBadgeService: getEarlyPlusBadgeService(),
 			userRepository: getUserRepository(),
 			kvClient: getKVClient(),
 			workerService: getWorkerService(),
@@ -816,6 +842,16 @@ export const getPioneerService = singleton(
 			userRepository: getUserRepository(),
 			kvClient: getKVClient(),
 			workerService: getWorkerService(),
+		}),
+);
+export const getEarlyPlusBadgeService = singleton(
+	() =>
+		new EarlyPlusBadgeService({
+			badgeRepository: getBadgeRepository(),
+			instanceConfigRepository: getInstanceConfigRepository(),
+			orderRepository: getShopOrderRepository(),
+			userRepository: getUserRepository(),
+			visionaryService: getVisionaryService(),
 		}),
 );
 export const getMicupBotRepository = singleton(() => new MicupBotRepository());

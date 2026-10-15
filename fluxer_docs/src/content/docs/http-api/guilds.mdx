@@ -1228,3 +1228,115 @@ Returns the caller's [boost slots](#boost-slot-object) and the guild each one bo
 ### Rate limit
 
 20 requests per 10 seconds for each authenticated user, on the `user:boost_slots` bucket.
+
+## Guild soundboard sound object
+
+A short audio clip owned by one guild. All soundboard routes accept a user session or bot token. Uploading, changing and deleting sounds require an account that is not limited.
+
+### Structure
+
+| Field | Type | Description |
+| --- | --- | --- |
+| id | snowflake | Sound ID |
+| guild_id | snowflake | Owning guild |
+| creator_id | snowflake | Uploader |
+| name | string | Display name, 1-32 characters |
+| asset_hash | string | SHA-256 of the stored audio |
+| extension | string | `mp3` or `ogg` |
+| size_bytes | integer | Stored audio size, at most 512000 bytes |
+| duration_ms | integer | Duration, at most 5200 milliseconds |
+| volume | number | Playback volume from 0 to 1 |
+| created_at | ISO8601 timestamp | Creation time |
+| version | integer | Metadata version |
+| url | string | Media Proxy audio URL |
+
+## List guild soundboard sounds
+
+<RouteHeader method="GET" path="/v1/guilds/{guild_id}/soundboard-sounds" bot />
+
+Requires guild membership. Returns 200 with `sounds`, an array of [guild soundboard sound objects](#guild-soundboard-sound-object). The collection is not paginated. Sounds retained after a boost downgrade remain listed and playable.
+
+### Response body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| sounds | array[object] | [Guild soundboard sounds](#guild-soundboard-sound-object) |
+
+### Path parameters
+
+| Field | Type | Description |
+| --- | --- | --- |
+| guild_id | snowflake | Owning guild |
+
+### Rate limit
+
+40 requests per 10 seconds for each authenticated user and guild ID, on the `guild:soundboard:list::guild_id` bucket.
+
+## Create guild soundboard sound
+
+<RouteHeader method="POST" path="/v1/guilds/{guild_id}/soundboard-sounds" bot />
+
+Requires guild membership and `CREATE_EXPRESSIONS`. Returns 201 with a [guild soundboard sound object](#guild-soundboard-sound-object). The current `max_guild_soundboard_sounds` limit bounds new sounds. Emits [Guild Soundboard Sounds Update](/gateway/events/#guild-soundboard-sounds-update).
+
+### Path parameters
+
+| Field | Type | Description |
+| --- | --- | --- |
+| guild_id | snowflake | Owning guild |
+
+### JSON body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| name | string | Display name, 1-32 characters |
+| audio | base64 string | MP3 or Ogg audio, without a data URL prefix |
+| volume? | number | Playback volume from 0 to 1, defaults to 1 |
+
+The server validates actual audio size and duration: at most 512000 bytes and 5200 milliseconds, with at most two channels and a sample rate of 48000 Hz. Invalid or unprobeable audio is rejected. The request body is limited to 684000 bytes.
+
+### Rate limit
+
+10 requests per minute for each authenticated user and guild ID, on the `guild:soundboard:upload::guild_id` bucket.
+
+## Modify guild soundboard sound
+
+<RouteHeader method="PATCH" path="/v1/guilds/{guild_id}/soundboard-sounds/{sound_id}" bot />
+
+Requires guild membership and `CREATE_EXPRESSIONS` for the caller's own sound, or `MANAGE_EXPRESSIONS` for another member's sound. Returns 200 with the updated [guild soundboard sound object](#guild-soundboard-sound-object). Emits [Guild Soundboard Sounds Update](/gateway/events/#guild-soundboard-sounds-update).
+
+### Path parameters
+
+| Field | Type | Description |
+| --- | --- | --- |
+| guild_id | snowflake | Owning guild |
+| sound_id | snowflake | Sound to change |
+
+### JSON body
+
+| Field | Type | Description |
+| --- | --- | --- |
+| name? | string | Display name, 1-32 characters |
+| volume? | number | Playback volume from 0 to 1 |
+
+Provide at least one field. Audio cannot be replaced by this operation.
+
+### Rate limit
+
+20 requests per minute for each authenticated user and guild ID, on the `guild:soundboard:mutate::guild_id` bucket, shared with deletion.
+
+## Delete guild soundboard sound
+
+<RouteHeader method="DELETE" path="/v1/guilds/{guild_id}/soundboard-sounds/{sound_id}" bot />
+
+Requires guild membership and `CREATE_EXPRESSIONS` for the caller's own sound, or `MANAGE_EXPRESSIONS` for another member's sound. Returns 204 with no body. Emits [Guild Soundboard Sounds Update](/gateway/events/#guild-soundboard-sounds-update). New playback requests for the deleted sound are rejected.
+
+### Path parameters
+
+| Field | Type | Description |
+| --- | --- | --- |
+| guild_id | snowflake | Owning guild |
+| sound_id | snowflake | Sound to delete |
+
+### Rate limit
+
+20 requests per minute for each authenticated user and guild ID, on the `guild:soundboard:mutate::guild_id` bucket, shared with modification.
