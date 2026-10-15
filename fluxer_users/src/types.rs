@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 use crate::pseudonym::pseudonym;
-use fluxer_common::user_flags::{AccountStanding, USER_FLAG_STAFF, public_user_flags};
+use fluxer_common::user_flags::{
+    AccountStanding, USER_FLAG_STAFF, premium_perks_visible, public_user_flags,
+};
 #[cfg(test)]
 use fluxer_common::user_flags::{
     PUBLIC_USER_FLAG_PREMIUM_BADGE, USER_FLAG_PARTNER, USER_FLAG_STAFF_HIDDEN, USER_FLAG_VERIFIED,
@@ -110,6 +112,9 @@ pub struct User {
     pub avatar_ultra_asset: Option<String>,
     pub nameplate_id: Option<i64>,
     pub nameplate_asset: Option<String>,
+    pub name_font: Option<i32>,
+    pub name_color: Option<i32>,
+    pub name_color_2: Option<i32>,
     #[serde(default)]
     pub content_hidden_since: Option<i64>,
 }
@@ -139,6 +144,9 @@ pub struct UserPartial {
     pub avatar_ultra_asset: Option<String>,
     pub nameplate_id: Option<i64>,
     pub nameplate_asset: Option<String>,
+    pub name_font: Option<i32>,
+    pub name_color: Option<i32>,
+    pub name_color_2: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content_hidden_since: Option<i64>,
 }
@@ -148,6 +156,13 @@ pub struct UserPartial {
 pub struct ApiCosmeticAssetData {
     pub asset: String,
     pub item_id: String,
+}
+
+/// Micup: the Plus name style, a font id and one solid colour or two gradient stops.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ApiNameStyle {
+    pub font_id: i32,
+    pub colors: Vec<i32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -172,6 +187,8 @@ pub struct ApiUserPartial {
     pub avatar_decoration_data: Option<ApiCosmeticAssetData>,
     pub avatar_ultra_data: Option<ApiCosmeticAssetData>,
     pub nameplate_data: Option<ApiCosmeticAssetData>,
+    // Micup: always serialized like the cosmetics, as null when unset or when Plus perks are not visible.
+    pub name_style: Option<ApiNameStyle>,
 }
 
 const FLUXER_SYSTEM_USER_ID: i64 = 0;
@@ -223,6 +240,9 @@ impl User {
             avatar_ultra_asset: self.avatar_ultra_asset.clone(),
             nameplate_id: self.nameplate_id,
             nameplate_asset: self.nameplate_asset.clone(),
+            name_font: self.name_font,
+            name_color: self.name_color,
+            name_color_2: self.name_color_2,
             content_hidden_since: self.content_hidden_since,
         }
     }
@@ -251,6 +271,9 @@ impl UserPartial {
             avatar_ultra_asset: None,
             nameplate_id: None,
             nameplate_asset: None,
+            name_font: None,
+            name_color: None,
+            name_color_2: None,
             ..self
         }
     }
@@ -285,7 +308,25 @@ impl UserPartial {
                 self.avatar_ultra_asset.as_deref(),
             ),
             nameplate_data: cosmetic_asset_data(self.nameplate_id, self.nameplate_asset.as_deref()),
+            name_style: self.visible_name_style(),
         }
+    }
+
+    fn visible_name_style(&self) -> Option<ApiNameStyle> {
+        if !premium_perks_visible(
+            self.flags.unwrap_or_default(),
+            self.bot.unwrap_or_default(),
+            self.premium_type,
+            self.premium_flags,
+        ) {
+            return None;
+        }
+        Some(ApiNameStyle {
+            font_id: self.name_font?,
+            colors: std::iter::once(self.name_color?)
+                .chain(self.name_color_2)
+                .collect(),
+        })
     }
 }
 
@@ -312,6 +353,7 @@ fn fluxer_system_user() -> ApiUserPartial {
         avatar_decoration_data: None,
         avatar_ultra_data: None,
         nameplate_data: None,
+        name_style: None,
     }
 }
 
@@ -396,6 +438,9 @@ mod tests {
             avatar_ultra_asset: None,
             nameplate_id: None,
             nameplate_asset: None,
+            name_font: None,
+            name_color: None,
+            name_color_2: None,
             content_hidden_since: None,
         }
     }
@@ -465,6 +510,9 @@ mod tests {
             avatar_ultra_asset: None,
             nameplate_id: None,
             nameplate_asset: None,
+            name_font: None,
+            name_color: None,
+            name_color_2: None,
             content_hidden_since: None,
         }
     }
@@ -556,7 +604,8 @@ mod tests {
                     "flags": 1,
                     "avatar_decoration_data": null,
                     "avatar_ultra_data": null,
-                    "nameplate_data": null
+                    "nameplate_data": null,
+                    "name_style": null
                 }]
             })
         );

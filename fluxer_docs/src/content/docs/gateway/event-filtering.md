@@ -102,6 +102,8 @@ A session that no longer shares a viewable channel with the subject is dropped f
 
 A bot session holds no friend or group direct message presence subscriptions, so a bot receives a presence through this guild path alone.
 
+[Game activity](/gateway/events/#presence-object) uses session-specific Presence Updates with an additional viewer authorization check. Bots receive no game activity. When a cached presence is available, adding a member subscription sends the visible game activity or `null` for that guild scope; shared presence snapshots and member lists contain no game activity.
+
 ## Ignored events
 
 Identify accepts `ignored_events`, an array of up to 256 Dispatch event names. Fluxer upper-cases and deduplicates the names at Identify. An absent field and a JSON `null` both mean the empty list. Fluxer closes the connection with `4002` and reason `Invalid identify payload` for any other value that is not an array of strings, and for any array of more than 256 entries. A Dispatch whose `t` appears in the list is dropped and never enters the replay buffer.

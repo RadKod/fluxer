@@ -18,8 +18,6 @@ const CONTENT_I18N_BG_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Публикацията ви в емисията беше премахната, защото видеото ѝ вече не е достъпно.",
 	"feed.video_rejected": "Видеото ви не премина проверките ни за съдържание и не се показва в емисията.",
 	"feed.video_too_large": "Видеото ви не беше публикувано в емисията, защото е по-голямо от 500 MB.",
-	"guild.bulk_create.emoji_limit": "Достигнат е максималният брой емоджита ({limit}).",
-	"guild.bulk_create.sticker_limit": "Достигнат е максималният брой стикери ({limit}).",
 	"guild.bulk_create.unknown_error": "Възникна неизвестна грешка.",
 	"guild.default_category_text": "Текстови канали",
 	"guild.default_category_voice": "Гласови канали",

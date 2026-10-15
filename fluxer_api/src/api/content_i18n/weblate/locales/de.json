@@ -14,8 +14,6 @@
 	"feed.video_gone": "Dein Feed-Beitrag wurde entfernt, weil das zugehörige Video nicht mehr verfügbar ist.",
 	"feed.video_rejected": "Dein Feed-Video hat unsere Inhaltsprüfungen nicht bestanden und wird daher nicht im Feed angezeigt.",
 	"feed.video_too_large": "Dein Feed-Video wurde nicht veröffentlicht, weil es größer als 500 MB ist.",
-	"guild.bulk_create.emoji_limit": "Maximale Anzahl an Emojis erreicht ({limit}).",
-	"guild.bulk_create.sticker_limit": "Maximale Anzahl an Stickern erreicht ({limit}).",
 	"guild.bulk_create.unknown_error": "Unbekannter Fehler.",
 	"guild.default_category_text": "Textkanäle",
 	"guild.default_category_voice": "Sprachkanäle",

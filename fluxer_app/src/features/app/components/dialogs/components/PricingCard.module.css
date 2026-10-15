@@ -252,3 +252,74 @@
 	--text-warning: var(--text-on-brand-primary);
 	color: color-mix(in srgb, var(--text-on-brand-primary) 80%, transparent);
 }
+
+/* Micup: in the coal and dark themes a plan is a raised card and the popular plan is the selected one: the signal edge
+   and its soft tint instead of a white card, so its text keeps the ordinary text colours and its badge takes the
+   signal fill with ink text. */
+:global(html:is(.theme-coal, .theme-dark)) .card {
+	box-shadow: inset 0 0.0625rem 0 var(--surface-highlight);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .cardDefault {
+	border-color: var(--background-modifier-accent);
+	background-color: var(--background-secondary-alt);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .cardPopular {
+	border-width: 0.0625rem;
+	border-color: var(--accent-signal-border);
+	background: linear-gradient(var(--accent-signal-soft), var(--accent-signal-soft)), var(--background-secondary-alt);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) :is(.cardTitlePopular, .cardPricePopular) {
+	color: var(--text-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) :is(.cardPeriodPopular, .footerPopular) {
+	--text-secondary: inherit;
+	--text-warning: inherit;
+	color: var(--text-primary-muted);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .originalPricePopular {
+	color: var(--text-primary-muted);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .badgeOnBrand {
+	border-color: var(--accent-signal-border);
+	color: var(--accent-signal);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .popularBadge {
+	background-color: var(--accent-signal);
+	color: var(--accent-signal-text);
+}
+
+/* Micup: the plans stand in a soft brand light in the coal and dark themes: a glow from the card's top over its surface
+   and a thin light along the top edge; the popular plan's glow is stronger and spills under it. */
+:global(html:is(.theme-coal, .theme-dark)) .card {
+	--pricing-glow: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+	--pricing-light:
+		linear-gradient(
+			90deg,
+			transparent 12%,
+			color-mix(in srgb, var(--brand-primary-light) 50%, transparent),
+			transparent 88%
+		)
+		top / 100% 0.0625rem no-repeat,
+		radial-gradient(90% 60% at 50% 0%, var(--pricing-glow), transparent 70%);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .cardDefault {
+	background: var(--pricing-light), var(--background-secondary-alt);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .cardPopular {
+	--pricing-glow: color-mix(in srgb, var(--brand-primary) 26%, transparent);
+	background:
+		var(--pricing-light), linear-gradient(var(--accent-signal-soft), var(--accent-signal-soft)),
+		var(--background-secondary-alt);
+	box-shadow:
+		inset 0 0.0625rem 0 var(--surface-highlight),
+		0 1.5rem 3rem -1.75rem color-mix(in srgb, var(--brand-primary) 55%, transparent);
+}

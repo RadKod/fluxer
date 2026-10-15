@@ -4,10 +4,10 @@ Bu arşiv, Fluxer'ın (https://github.com/fluxerapp/fluxer) Micup tarafından de
 This archive contains the source code of a version of Fluxer (https://github.com/fluxerapp/fluxer) modified by Micup.
 
 - Ürün / Product: Micup web uygulaması ve sunucu / Micup web app and server
-- Sürüm / Version: 2026.1013.202325
-- Micup commit: 30c978997426ac62da7a7559605b967c53900034 (2026-10-13T20:23:25Z)
+- Sürüm / Version: 2026.1015.140937
+- Micup commit: 1b3feedb881bb9d3ed3ad965e5c050cbfd541708 (2026-10-15T14:09:37Z)
 - Fluxer taban commit'i / Fluxer base commit: 317fedeef9ae7deaea9db09d609ec83246b59c20 (git merge-base)
-- Arşiv üretim tarihi / Archive generated (UTC): 2026-10-13T20:28:27Z
+- Arşiv üretim tarihi / Archive generated (UTC): 2026-10-15T14:54:04Z
 
 ## Lisans / License
 
@@ -31,7 +31,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
 
 ## Değişen dosyalar / Changed files
 
-`git diff --stat 317fedeef9ae7deaea9db09d609ec83246b59c20 30c978997426ac62da7a7559605b967c53900034`:
+`git diff --stat 317fedeef9ae7deaea9db09d609ec83246b59c20 1b3feedb881bb9d3ed3ad965e5c050cbfd541708`:
 
 ```
  .gitattributes                                                                                                               |     1 +
@@ -39,14 +39,17 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  .github/workflows/micup-imaj.yml                                                                                             |   197 +
  .github/workflows/micup-kapi.yml                                                                                             |   552 +
  .github/workflows/micup-nsfw-imaj.yml                                                                                        |   171 +
+ .github/workflows/tests.yaml                                                                                                 |     4 +-
  .gitignore                                                                                                                   |     1 +
+ Cargo.lock                                                                                                                   |    10 +-
  deploy/self-hosting/.env.example                                                                                             |    37 +-
  deploy/self-hosting/docker-compose.yml                                                                                       |    37 +-
  fluxer_admin/build.rs                                                                                                        |    37 +-
- fluxer_admin/openapi-admin.json                                                                                              | 10833 ++++++++++----
+ fluxer_admin/openapi-admin.json                                                                                              |  9559 ++++++++++---
  fluxer_admin/src/acl.rs                                                                                                      |    42 +
- fluxer_admin/src/admin_flags.rs                                                                                              |    59 +-
+ fluxer_admin/src/admin_flags.rs                                                                                              |    64 +-
  fluxer_admin/src/api/badges.rs                                                                                               |    38 +
+ fluxer_admin/src/api/bulk.rs                                                                                                 |     9 +
  fluxer_admin/src/api/codes.rs                                                                                                |    10 +
  fluxer_admin/src/api/cosmetics.rs                                                                                            |    71 +
  fluxer_admin/src/api/feed.rs                                                                                                 |    19 +
@@ -61,7 +64,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_admin/src/api/types/instance_config.rs                                                                                |   307 +
  fluxer_admin/src/api/types/mod.rs                                                                                            |     8 +
  fluxer_admin/src/api/types/referral.rs                                                                                       |    90 +
- fluxer_admin/src/api/types/shop.rs                                                                                           |   156 +
+ fluxer_admin/src/api/types/shop.rs                                                                                           |   164 +
  fluxer_admin/src/api/users.rs                                                                                                |    70 +-
  fluxer_admin/src/middleware/error_handler.rs                                                                                 |     2 +-
  fluxer_admin/src/routes/auth.rs                                                                                              |     4 +-
@@ -71,9 +74,10 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_admin/src/routes/feed_moderation.rs                                                                                   |   108 +
  fluxer_admin/src/routes/guild_tabs.rs                                                                                        |    13 +-
  fluxer_admin/src/routes/guilds.rs                                                                                            |     2 +
+ fluxer_admin/src/routes/message_actions.rs                                                                                   |     5 +
  fluxer_admin/src/routes/mod.rs                                                                                               |    61 +-
  fluxer_admin/src/routes/referral.rs                                                                                          |   444 +
- fluxer_admin/src/routes/shop.rs                                                                                              |   623 +
+ fluxer_admin/src/routes/shop.rs                                                                                              |   668 +
  fluxer_admin/src/routes/system_actions.rs                                                                                    |   871 +-
  fluxer_admin/src/routes/user_actions.rs                                                                                      |   168 +-
  fluxer_admin/src/routes/username_migration.rs                                                                                |   528 +
@@ -83,7 +87,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_admin/src/templates/layout_sidebar.rs                                                                                 |     2 +-
  fluxer_admin/src/templates/layout_sidebar_nav.rs                                                                             |    66 +-
  fluxer_admin/src/templates/pages/badges.rs                                                                                   |   166 +
- fluxer_admin/src/templates/pages/bulk_actions.rs                                                                             |    46 +-
+ fluxer_admin/src/templates/pages/bulk_actions.rs                                                                             |    67 +-
  fluxer_admin/src/templates/pages/cosmetics.rs                                                                                |   581 +
  fluxer_admin/src/templates/pages/feed_moderation.rs                                                                          |    76 +
  fluxer_admin/src/templates/pages/gift_codes.rs                                                                               |   137 +-
@@ -95,7 +99,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_admin/src/templates/pages/referral.rs                                                                                 |   657 +
  fluxer_admin/src/templates/pages/report_detail.rs                                                                            |    13 +-
  fluxer_admin/src/templates/pages/reports_list.rs                                                                             |     6 +-
- fluxer_admin/src/templates/pages/shop.rs                                                                                     |   877 ++
+ fluxer_admin/src/templates/pages/shop.rs                                                                                     |   973 ++
  fluxer_admin/src/templates/pages/user_detail_tabs/account.rs                                                                 |    15 +-
  fluxer_admin/src/templates/pages/user_detail_tabs/moderation.rs                                                              |    29 +
  fluxer_admin/src/templates/pages/user_detail_tabs/overview.rs                                                                |   101 +-
@@ -108,7 +112,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_admin/tests/micup_admin_item_actions.rs                                                                               |   753 +
  fluxer_admin/tests/micup_admin_pages.rs                                                                                      |  1504 ++
  fluxer_admin/tests/micup_admin_referral.rs                                                                                   |   868 ++
- fluxer_admin/tests/micup_admin_visionary.rs                                                                                  |   757 +
+ fluxer_admin/tests/micup_admin_visionary.rs                                                                                  |   901 ++
  fluxer_admin/tests/micup_admin_voice_room.rs                                                                                 |   472 +
  fluxer_admin/tests/username_migration.rs                                                                                     |   672 +
  fluxer_admin/tests/username_moderation.rs                                                                                    |   400 +
@@ -203,15 +207,17 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/pkgs/kv_client/src/KVPipeline.ts                                                                                  |    10 +
  fluxer_api/pkgs/kv_client/src/__tests__/KVClientHash.test.ts                                                                 |    88 +
  fluxer_api/pkgs/kv_client/src/__tests__/KVClientSortedSetRanks.test.ts                                                       |    96 +
+ fluxer_api/src/api/BrandedTypes.ts                                                                                           |     5 +
  fluxer_api/src/api/Config.test.ts                                                                                            |    33 +
  fluxer_api/src/api/Config.ts                                                                                                 |    65 +
  fluxer_api/src/api/RateLimitConfig.test.ts                                                                                   |    34 +
  fluxer_api/src/api/RateLimitConfig.ts                                                                                        |    24 +
- fluxer_api/src/api/Tables.ts                                                                                                 |   114 +-
+ fluxer_api/src/api/Tables.ts                                                                                                 |   129 +-
  fluxer_api/src/api/admin/AdminAuditActions.ts                                                                                |    10 +
  fluxer_api/src/api/admin/AdminRepository.ts                                                                                  |    37 +-
  fluxer_api/src/api/admin/IAdminRepository.ts                                                                                 |     6 +-
  fluxer_api/src/api/admin/controllers/BanAdminController.ts                                                                   |    61 +
+ fluxer_api/src/api/admin/controllers/BulkAdminController.ts                                                                  |    20 +-
  fluxer_api/src/api/admin/controllers/CodesAdminController.ts                                                                 |   120 +-
  fluxer_api/src/api/admin/controllers/InstanceConfigAdminController.ts                                                        |   316 +-
  fluxer_api/src/api/admin/controllers/ReportAdminController.ts                                                                |     2 +
@@ -225,9 +231,10 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/admin/services/AdminUserProfileService.ts                                                                 |   305 +-
  fluxer_api/src/api/admin/services/AdminUserRelationshipService.ts                                                            |   132 +-
  fluxer_api/src/api/admin/services/AdminUserSecurityService.ts                                                                |    27 +
- fluxer_api/src/api/admin/services/guild/AdminGuildUpdateService.ts                                                           |    30 +-
+ fluxer_api/src/api/admin/services/guild/AdminGuildUpdateService.ts                                                           |    35 +-
  fluxer_api/src/api/admin/services/guild/AdminGuildVanityService.ts                                                           |    80 +-
- fluxer_api/src/api/admin/tests/AdminGameActivityPolicy.test.ts                                                               |   630 +
+ fluxer_api/src/api/admin/tests/AdminBoostBackfill.test.ts                                                                    |    80 +
+ fluxer_api/src/api/admin/tests/AdminGameActivityPolicy.test.ts                                                               |   631 +
  fluxer_api/src/api/admin/tests/AdminGiftCodeRevocation.test.ts                                                               |   229 +
  fluxer_api/src/api/admin/tests/AdminMessageDeletePurge.test.ts                                                               |   108 +
  fluxer_api/src/api/admin/tests/AdminOAuth2ApplicationRequirement.test.ts                                                     |    12 +-
@@ -262,7 +269,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/admin/tests/audit_coverage/VisionaryAdminAuditCases.ts                                                    |   101 +
  fluxer_api/src/api/admin/tests/audit_coverage/VisionaryAdminAuditCoverage.test.ts                                            |     6 +
  fluxer_api/src/api/app/APILifecycle.ts                                                                                       |     7 +
- fluxer_api/src/api/app/ControllerRegistry.ts                                                                                 |    58 +-
+ fluxer_api/src/api/app/ControllerRegistry.ts                                                                                 |    60 +-
  fluxer_api/src/api/app/MiddlewarePipeline.ts                                                                                 |     5 +-
  fluxer_api/src/api/app/RequestLogRedaction.ts                                                                                |    11 +
  fluxer_api/src/api/app/tests/RequestLogRedaction.test.ts                                                                     |    45 +
@@ -290,9 +297,11 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/badge/BadgeService.ts                                                                                     |   177 +
  fluxer_api/src/api/badge/BadgeTables.ts                                                                                      |    53 +
  fluxer_api/src/api/badge/BadgeUserLifecycleHooks.ts                                                                          |    22 +
+ fluxer_api/src/api/badge/EarlyPlusBadgeService.ts                                                                            |   123 +
  fluxer_api/src/api/badge/PioneerRepository.ts                                                                                |   125 +
  fluxer_api/src/api/badge/PioneerService.ts                                                                                   |   494 +
  fluxer_api/src/api/badge/tests/BadgeRoutes.test.ts                                                                           |   400 +
+ fluxer_api/src/api/badge/tests/EarlyPlusBadge.test.ts                                                                        |   584 +
  fluxer_api/src/api/badge/tests/PioneerClosure.test.ts                                                                        |    86 +
  fluxer_api/src/api/badge/tests/PioneerRoutes.test.ts                                                                         |   481 +
  fluxer_api/src/api/badge/tests/PioneerService.test.ts                                                                        |   706 +
@@ -319,31 +328,40 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/channel/repositories/ThreadRepository.test.ts                                                             |     2 +
  fluxer_api/src/api/channel/repositories/ThreadRepository.ts                                                                  |    67 +
  fluxer_api/src/api/channel/repositories/ThreadRepositoryPaging.test.ts                                                       |    44 +
+ fluxer_api/src/api/channel/services/AttachmentUploadService.ts                                                               |    62 +-
  fluxer_api/src/api/channel/services/ChannelDataService.ts                                                                    |     3 +
- fluxer_api/src/api/channel/services/channel_data/ChannelOperationsService.ts                                                 |    23 +
+ fluxer_api/src/api/channel/services/channel_data/ChannelOperationsService.ts                                                 |    57 +-
  fluxer_api/src/api/channel/services/group_dm/GroupDmOperationsService.ts                                                     |     4 +
  fluxer_api/src/api/channel/services/interaction/MessageComponentService.ts                                                   |    83 +
  fluxer_api/src/api/channel/services/interaction/MessageInteractionBase.ts                                                    |    26 +-
  fluxer_api/src/api/channel/services/interaction/MessagePinService.ts                                                         |    19 -
  fluxer_api/src/api/channel/services/interaction/MessageReactionService.ts                                                    |    80 +-
  fluxer_api/src/api/channel/services/interaction/MessageReactionUserCounter.ts                                                |   146 +
+ fluxer_api/src/api/channel/services/message/AttachmentProcessingService.ts                                                   |    15 +-
+ fluxer_api/src/api/channel/services/message/GuildFavoriteAttachmentLimits.test.ts                                            |   349 +
  fluxer_api/src/api/channel/services/message/MessageComponentRules.ts                                                         |    76 +
  fluxer_api/src/api/channel/services/message/MessageCrosspostService.ts                                                       |     4 +
  fluxer_api/src/api/channel/services/message/MessageEditService.ts                                                            |    11 +
+ fluxer_api/src/api/channel/services/message/MessageHelpers.test.ts                                                           |   136 +-
+ fluxer_api/src/api/channel/services/message/MessageHelpers.ts                                                                |   113 +-
  fluxer_api/src/api/channel/services/message/MessageMentionService.everyone.test.ts                                           |    35 +
- fluxer_api/src/api/channel/services/message/MessagePersistenceService.ts                                                     |     8 +
+ fluxer_api/src/api/channel/services/message/MessageOperationsHelpers.ts                                                      |    24 +-
+ fluxer_api/src/api/channel/services/message/MessagePersistenceService.ts                                                     |   171 +-
  fluxer_api/src/api/channel/services/message/MessageRequestService.ts                                                         |     4 +
- fluxer_api/src/api/channel/services/message/MessageSendService.ts                                                            |    13 +-
+ fluxer_api/src/api/channel/services/message/MessageSendService.ts                                                            |   101 +-
+ fluxer_api/src/api/channel/services/message/MessageValidationService.ts                                                      |    20 +-
  fluxer_api/src/api/channel/services/message/UsernameActionGates.test.ts                                                      |   475 +
  fluxer_api/src/api/channel/services/thread/ThreadAdminPageConcurrency.test.ts                                                |   140 +
  fluxer_api/src/api/channel/services/thread/ThreadListService.ts                                                              |    47 +-
  fluxer_api/src/api/channel/tests/AnnouncementChannelType.test.ts                                                             |    12 +-
  fluxer_api/src/api/channel/tests/AnnouncementChannelsClosed.test.ts                                                          |   177 +
  fluxer_api/src/api/channel/tests/AnnouncementTestUtils.ts                                                                    |     5 +
+ fluxer_api/src/api/channel/tests/AttachmentUploadValidation.test.ts                                                          |    93 +
  fluxer_api/src/api/channel/tests/ChannelOperationPermissions.test.ts                                                         |     7 +-
- fluxer_api/src/api/channel/tests/ChannelPermissionOverwrites.test.ts                                                         |    77 +
  fluxer_api/src/api/channel/tests/CrosspostPropagation.test.ts                                                                |     2 +
  fluxer_api/src/api/channel/tests/ForumChannels.test.ts                                                                       |     8 +-
+ fluxer_api/src/api/channel/tests/GuildAttachmentLimits.test.ts                                                               |   246 +
+ fluxer_api/src/api/channel/tests/GuildCategoryCapacity.test.ts                                                               |   115 +
  fluxer_api/src/api/channel/tests/MatureContentSettingsGate.test.ts                                                           |   253 +
  fluxer_api/src/api/channel/tests/MessageComponentClick.test.ts                                                               |   102 +
  fluxer_api/src/api/channel/tests/MessageComponentForward.test.ts                                                             |    58 +
@@ -358,76 +376,76 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/channel/utils/MatureContentSettingsGate.ts                                                                |    51 +
  fluxer_api/src/api/config/APIConfig.ts                                                                                       |    66 +-
  fluxer_api/src/api/connection/ConnectionService.ts                                                                           |     3 +
- fluxer_api/src/api/constants/Gateway.ts                                                                                      |    10 +-
- fluxer_api/src/api/constants/LimitConfig.ts                                                                                  |    19 +
- fluxer_api/src/api/content_i18n/ContentI18nMessages.ts                                                                       |     9 +
- fluxer_api/src/api/content_i18n/locales/ar.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/bg.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/cs.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/da.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/de.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/el.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/en-GB.ts                                                                             |     9 +-
- fluxer_api/src/api/content_i18n/locales/es-419.ts                                                                            |     9 +-
- fluxer_api/src/api/content_i18n/locales/es-ES.ts                                                                             |     9 +-
- fluxer_api/src/api/content_i18n/locales/fi.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/fr.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/he.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/hi.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/hr.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/hu.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/id.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/it.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/ja.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/ko.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/lt.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/nl.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/no.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/pl.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/pt-BR.ts                                                                             |     9 +-
- fluxer_api/src/api/content_i18n/locales/ro.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/ru.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/sv-SE.ts                                                                             |     9 +-
- fluxer_api/src/api/content_i18n/locales/th.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/tr.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/uk.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/vi.ts                                                                                |     9 +-
- fluxer_api/src/api/content_i18n/locales/zh-CN.ts                                                                             |     9 +-
- fluxer_api/src/api/content_i18n/locales/zh-TW.ts                                                                             |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/ar.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/bg.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/cs.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/da.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/de.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/el.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/en-GB.json                                                                   |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/es-419.json                                                                  |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/es-ES.json                                                                   |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/fi.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/fr.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/he.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/hi.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/hr.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/hu.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/id.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/it.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/ja.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/ko.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/lt.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/nl.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/no.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/pl.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/pt-BR.json                                                                   |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/ro.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/ru.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/sv-SE.json                                                                   |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/th.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/tr.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/uk.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/vi.json                                                                      |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/zh-CN.json                                                                   |     9 +-
- fluxer_api/src/api/content_i18n/weblate/locales/zh-TW.json                                                                   |     9 +-
- fluxer_api/src/api/content_i18n/weblate/messages.json                                                                        |     9 +-
+ fluxer_api/src/api/constants/Gateway.ts                                                                                      |    12 +-
+ fluxer_api/src/api/constants/LimitConfig.ts                                                                                  |    24 +
+ fluxer_api/src/api/content_i18n/ContentI18nMessages.ts                                                                       |    11 +-
+ fluxer_api/src/api/content_i18n/locales/ar.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/bg.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/cs.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/da.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/de.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/el.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/en-GB.ts                                                                             |    11 +-
+ fluxer_api/src/api/content_i18n/locales/es-419.ts                                                                            |    11 +-
+ fluxer_api/src/api/content_i18n/locales/es-ES.ts                                                                             |    11 +-
+ fluxer_api/src/api/content_i18n/locales/fi.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/fr.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/he.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/hi.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/hr.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/hu.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/id.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/it.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/ja.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/ko.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/lt.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/nl.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/no.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/pl.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/pt-BR.ts                                                                             |    11 +-
+ fluxer_api/src/api/content_i18n/locales/ro.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/ru.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/sv-SE.ts                                                                             |    11 +-
+ fluxer_api/src/api/content_i18n/locales/th.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/tr.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/uk.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/vi.ts                                                                                |    11 +-
+ fluxer_api/src/api/content_i18n/locales/zh-CN.ts                                                                             |    11 +-
+ fluxer_api/src/api/content_i18n/locales/zh-TW.ts                                                                             |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/ar.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/bg.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/cs.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/da.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/de.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/el.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/en-GB.json                                                                   |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/es-419.json                                                                  |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/es-ES.json                                                                   |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/fi.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/fr.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/he.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/hi.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/hr.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/hu.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/id.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/it.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/ja.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/ko.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/lt.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/nl.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/no.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/pl.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/pt-BR.json                                                                   |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/ro.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/ru.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/sv-SE.json                                                                   |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/th.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/tr.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/uk.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/vi.json                                                                      |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/zh-CN.json                                                                   |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/locales/zh-TW.json                                                                   |    11 +-
+ fluxer_api/src/api/content_i18n/weblate/messages.json                                                                        |    11 +-
  fluxer_api/src/api/cosmetics/CosmeticAdminController.ts                                                                      |   200 +
  fluxer_api/src/api/cosmetics/CosmeticController.ts                                                                           |    99 +
  fluxer_api/src/api/cosmetics/CosmeticProfileProvider.test.ts                                                                 |    53 +
@@ -457,7 +475,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/database/CassandraTableDsl.ts                                                                             |    59 +-
  fluxer_api/src/api/database/CassandraTargetSchemaColumns.test.ts                                                             |    63 +
  fluxer_api/src/api/database/CassandraTypes.ts                                                                                |    20 +-
- fluxer_api/src/api/database/MicupSchemaParity.test.ts                                                                        |   483 +
+ fluxer_api/src/api/database/MicupSchemaParity.test.ts                                                                        |   494 +
  fluxer_api/src/api/database/PostgresKvDefaultTtlExpiry.ts                                                                    |     3 +-
  fluxer_api/src/api/database/PostgresKvQueryExecutor.ts                                                                       |    56 +-
  fluxer_api/src/api/database/PostgresKvTokenRange.test.ts                                                                     |   191 +
@@ -469,9 +487,10 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/database/types/CosmeticTypes.ts                                                                           |    85 +
  fluxer_api/src/api/database/types/FeedTypes.ts                                                                               |   341 +
  fluxer_api/src/api/database/types/FollowTypes.ts                                                                             |    48 +
- fluxer_api/src/api/database/types/GuildBoostTypes.ts                                                                         |    99 +
+ fluxer_api/src/api/database/types/GuildBoostTypes.ts                                                                         |   101 +
  fluxer_api/src/api/database/types/GuildRosterTypes.ts                                                                        |    68 +
- fluxer_api/src/api/database/types/GuildTypes.ts                                                                              |     4 +
+ fluxer_api/src/api/database/types/GuildSoundTypes.ts                                                                         |    31 +
+ fluxer_api/src/api/database/types/GuildTypes.ts                                                                              |    24 +
  fluxer_api/src/api/database/types/MessageTypes.ts                                                                            |    19 +
  fluxer_api/src/api/database/types/MicupBotTypes.ts                                                                           |   182 +
  fluxer_api/src/api/database/types/PaymentTypes.ts                                                                            |    10 +-
@@ -480,7 +499,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/database/types/ReferralTypes.ts                                                                           |   197 +
  fluxer_api/src/api/database/types/RiskTypes.ts                                                                               |    77 +
  fluxer_api/src/api/database/types/ShopTypes.ts                                                                               |   143 +
- fluxer_api/src/api/database/types/UserTypes.ts                                                                               |   192 +
+ fluxer_api/src/api/database/types/UserTypes.ts                                                                               |   209 +
  fluxer_api/src/api/donation/tests/DonationCheckout.test.ts                                                                   |     1 +
  fluxer_api/src/api/donation/tests/DonationManage.test.ts                                                                     |     1 +
  fluxer_api/src/api/download/DownloadRedirects.ts                                                                             |     2 +-
@@ -533,7 +552,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/feed/suggest/FeedSuggestionController.ts                                                                  |    37 +
  fluxer_api/src/api/feed/suggest/FeedSuggestionRepository.ts                                                                  |    65 +
  fluxer_api/src/api/feed/suggest/FeedSuggestionService.ts                                                                     |   481 +
- fluxer_api/src/api/feed/suggest/tests/FeedSuggestionBuild.test.ts                                                            |   824 +
+ fluxer_api/src/api/feed/suggest/tests/FeedSuggestionBuild.test.ts                                                            |   821 ++
  fluxer_api/src/api/feed/suggest/tests/FeedSuggestionCache.test.ts                                                            |   297 +
  fluxer_api/src/api/feed/suggest/tests/FeedSuggestionRoutes.test.ts                                                           |   297 +
  fluxer_api/src/api/feed/suggest/tests/FeedSuggestionTestUtils.ts                                                             |    28 +
@@ -546,10 +565,10 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/feed/tests/FeedKillSwitch.test.ts                                                                         |   192 +
  fluxer_api/src/api/feed/tests/FeedLinkPreview.test.ts                                                                        |   144 +
  fluxer_api/src/api/feed/tests/FeedPostRoutes.test.ts                                                                         |   573 +
- fluxer_api/src/api/feed/tests/FeedProfileVisibility.test.ts                                                                  |   452 +
+ fluxer_api/src/api/feed/tests/FeedProfileVisibility.test.ts                                                                  |   451 +
  fluxer_api/src/api/feed/tests/FeedPublicAccess.test.ts                                                                       |   224 +
  fluxer_api/src/api/feed/tests/FeedPublicUnknownLevel.test.ts                                                                 |    74 +
- fluxer_api/src/api/feed/tests/FeedTestUtils.ts                                                                               |   112 +
+ fluxer_api/src/api/feed/tests/FeedTestUtils.ts                                                                               |   111 +
  fluxer_api/src/api/feed/tests/FeedTimelineBlocked.test.ts                                                                    |   102 +
  fluxer_api/src/api/feed/tests/FeedVideoRoutes.test.ts                                                                        |   200 +
  fluxer_api/src/api/feed/video/BunnyStreamClient.ts                                                                           |   201 +
@@ -562,7 +581,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/feed/video/tests/FeedVideoPipeline.test.ts                                                                |   323 +
  fluxer_api/src/api/feed/video/tests/FeedVideoRepository.test.ts                                                              |   244 +
  fluxer_api/src/api/feed/video/tests/FeedVideoScanner.test.ts                                                                 |   357 +
- fluxer_api/src/api/feed/video/tests/FeedVideoService.test.ts                                                                 |  1636 ++
+ fluxer_api/src/api/feed/video/tests/FeedVideoService.test.ts                                                                 |  1636 +++
  fluxer_api/src/api/feed/video/tests/FeedVideoUploadRoutes.test.ts                                                            |   188 +
  fluxer_api/src/api/feed/video/tests/FeedVideoUrls.test.ts                                                                    |   174 +
  fluxer_api/src/api/feed/video/tests/FeedVideoVisibility.test.ts                                                              |   409 +
@@ -588,20 +607,29 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/follow/tests/FollowThroughPost.test.ts                                                                    |   444 +
  fluxer_api/src/api/follow/tests/FollowVisibility.test.ts                                                                     |   227 +
  fluxer_api/src/api/follow/tests/FollowingSetCache.test.ts                                                                    |    39 +
- fluxer_api/src/api/guild/GuildModel.ts                                                                                       |     3 +
+ fluxer_api/src/api/guild/GuildModel.ts                                                                                       |     6 +
  fluxer_api/src/api/guild/OfficialBotComponentRouter.ts                                                                       |    44 +
  fluxer_api/src/api/guild/OfficialBotReactionHook.ts                                                                          |    27 +
  fluxer_api/src/api/guild/OfficialBots.ts                                                                                     |    36 +
+ fluxer_api/src/api/guild/boost/GuildBoostBackfillRepository.ts                                                               |    13 +
  fluxer_api/src/api/guild/boost/GuildBoostController.ts                                                                       |   122 +
  fluxer_api/src/api/guild/boost/GuildBoostCounters.ts                                                                         |    55 +
  fluxer_api/src/api/guild/boost/GuildBoostLevels.ts                                                                           |    17 +
  fluxer_api/src/api/guild/boost/GuildBoostRepository.ts                                                                       |   205 +
- fluxer_api/src/api/guild/boost/GuildBoostService.ts                                                                          |   707 +
+ fluxer_api/src/api/guild/boost/GuildBoostService.ts                                                                          |   878 ++
  fluxer_api/src/api/guild/boost/GuildBoostTables.ts                                                                           |    53 +
  fluxer_api/src/api/guild/boost/GuildBoostUserLifecycleHooks.ts                                                               |    11 +
+ fluxer_api/src/api/guild/boost/tests/GuildBoostGrandfather.test.ts                                                           |    71 +
  fluxer_api/src/api/guild/boost/tests/GuildBoostHotGuild.test.ts                                                              |   102 +
- fluxer_api/src/api/guild/boost/tests/GuildBoostLevels.test.ts                                                                |    73 +
- fluxer_api/src/api/guild/boost/tests/GuildBoostRoutes.test.ts                                                                |   736 +
+ fluxer_api/src/api/guild/boost/tests/GuildBoostLevels.test.ts                                                                |    81 +
+ fluxer_api/src/api/guild/boost/tests/GuildBoostRecovery.test.ts                                                              |   326 +
+ fluxer_api/src/api/guild/boost/tests/GuildBoostRoutes.test.ts                                                                |   741 +
+ fluxer_api/src/api/guild/capacity/GuildResourceWriteGuard.ts                                                                 |    65 +
+ fluxer_api/src/api/guild/capacity/GuildResourceWriteGuardRepository.ts                                                       |    31 +
+ fluxer_api/src/api/guild/capacity/IGuildResourceWriteGuard.ts                                                                |    21 +
+ fluxer_api/src/api/guild/capacity/tests/GuildCapacityConcurrency.test.ts                                                     |   102 +
+ fluxer_api/src/api/guild/capacity/tests/GuildCapacityRecovery.test.ts                                                        |   102 +
+ fluxer_api/src/api/guild/capacity/tests/LeaseExecutor.ts                                                                     |    36 +
  fluxer_api/src/api/guild/micupbot/MicupBotAutomod.ts                                                                         |   285 +
  fluxer_api/src/api/guild/micupbot/MicupBotBot.ts                                                                             |    28 +
  fluxer_api/src/api/guild/micupbot/MicupBotCommandParse.ts                                                                    |   137 +
@@ -666,10 +694,13 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/guild/micupbot/tests/MicupBotWelcome.test.ts                                                              |    80 +
  fluxer_api/src/api/guild/micupbot/tests/MicupBotXp.test.ts                                                                   |    37 +
  fluxer_api/src/api/guild/micupbot/tests/MicupBotXpFlush.test.ts                                                              |   114 +
+ fluxer_api/src/api/guild/repositories/GuildContentRepository.ts                                                              |    29 +-
  fluxer_api/src/api/guild/repositories/GuildDataRepository.ts                                                                 |    20 +-
  fluxer_api/src/api/guild/repositories/GuildDiscoveryRepository.test.ts                                                       |    85 +
  fluxer_api/src/api/guild/repositories/GuildDiscoveryRepository.ts                                                            |     7 +-
  fluxer_api/src/api/guild/repositories/GuildMemberRepository.ts                                                               |     3 +
+ fluxer_api/src/api/guild/repositories/GuildRepository.ts                                                                     |     3 +
+ fluxer_api/src/api/guild/repositories/IGuildContentRepository.ts                                                             |     2 +
  fluxer_api/src/api/guild/roster/GuildRosterBot.ts                                                                            |    39 +
  fluxer_api/src/api/guild/roster/GuildRosterComponents.ts                                                                     |    87 +
  fluxer_api/src/api/guild/roster/GuildRosterConstants.ts                                                                      |    37 +
@@ -701,22 +732,45 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/guild/services/GuildMemberService.ts                                                                      |     4 +-
  fluxer_api/src/api/guild/services/GuildMfaEnforcement.ts                                                                     |     2 +-
  fluxer_api/src/api/guild/services/GuildModerationService.ts                                                                  |    22 +-
- fluxer_api/src/api/guild/services/GuildRoleService.ts                                                                        |     2 +-
+ fluxer_api/src/api/guild/services/GuildRoleService.ts                                                                        |   286 +-
  fluxer_api/src/api/guild/services/GuildService.ts                                                                            |    67 +-
- fluxer_api/src/api/guild/services/channel/ChannelOperationsService.ts                                                        |    28 +-
- fluxer_api/src/api/guild/services/data/GuildOperationsService.ts                                                             |    62 +-
+ fluxer_api/src/api/guild/services/channel/ChannelOperationsService.ts                                                        |   496 +-
+ fluxer_api/src/api/guild/services/content/EmojiService.ts                                                                    |   297 +-
+ fluxer_api/src/api/guild/services/content/StickerService.ts                                                                  |   307 +-
+ fluxer_api/src/api/guild/services/data/GuildOperationsService.ts                                                             |   200 +-
  fluxer_api/src/api/guild/services/data/GuildVanityRace.test.ts                                                               |   476 +
  fluxer_api/src/api/guild/services/data/GuildVanityReserved.test.ts                                                           |    50 +
  fluxer_api/src/api/guild/services/data/GuildVanityService.ts                                                                 |   181 +-
  fluxer_api/src/api/guild/services/member/GuildMemberCountConcurrency.test.ts                                                 |   274 +
- fluxer_api/src/api/guild/services/member/GuildMemberOperationsService.ts                                                     |    65 +-
+ fluxer_api/src/api/guild/services/member/GuildMemberOperationsService.ts                                                     |    72 +-
  fluxer_api/src/api/guild/services/member/GuildMemberValidationService.ts                                                     |    10 +-
- fluxer_api/src/api/guild/tests/GuildBoostChannelLimits.test.ts                                                               |   245 +
- fluxer_api/src/api/guild/tests/GuildBoostRoleLimits.test.ts                                                                  |   145 +
+ fluxer_api/src/api/guild/soundboard/GuildSoundboardController.ts                                                             |   162 +
+ fluxer_api/src/api/guild/soundboard/GuildSoundboardDurationProbe.ts                                                          |   149 +
+ fluxer_api/src/api/guild/soundboard/GuildSoundboardPlayRateLimit.ts                                                          |    22 +
+ fluxer_api/src/api/guild/soundboard/GuildSoundboardPlayService.ts                                                            |    60 +
+ fluxer_api/src/api/guild/soundboard/GuildSoundboardRepository.ts                                                             |    34 +
+ fluxer_api/src/api/guild/soundboard/GuildSoundboardService.ts                                                                |   237 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardDurationProbe.test.ts                                               |   305 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardGuildDeletion.test.ts                                               |    99 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardPermissions.test.ts                                                 |    50 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardPlay.test.ts                                                        |   120 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardRepository.test.ts                                                  |    24 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardRoutes.test.ts                                                      |    75 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardRpc.test.ts                                                         |    33 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardTestUtils.ts                                                        |    63 +
+ fluxer_api/src/api/guild/soundboard/tests/GuildSoundboardUpload.test.ts                                                      |    83 +
+ fluxer_api/src/api/guild/tests/GuildAssetUpload.test.ts                                                                      |    49 +-
+ fluxer_api/src/api/guild/tests/GuildAuditLogRoleWriters.test.ts                                                              |    29 +
+ fluxer_api/src/api/guild/tests/GuildBoostChannelLimits.test.ts                                                               |   348 +
+ fluxer_api/src/api/guild/tests/GuildBoostExpressionLimits.test.ts                                                            |   390 +
+ fluxer_api/src/api/guild/tests/GuildBoostRoleLimits.test.ts                                                                  |   215 +
+ fluxer_api/src/api/guild/tests/GuildCreationCapacity.test.ts                                                                 |   148 +
  fluxer_api/src/api/guild/tests/GuildCreationEmailVerification.test.ts                                                        |     5 +
  fluxer_api/src/api/guild/tests/GuildDeletionAttachmentPurgeTextChannels.test.ts                                              |    58 +
+ fluxer_api/src/api/guild/tests/GuildFeatures.test.ts                                                                         |     4 +-
  fluxer_api/src/api/guild/tests/GuildOperationPermissions.test.ts                                                             |     7 +-
- fluxer_api/src/api/guild/tests/GuildTemplateImport.test.ts                                                                   |    33 +-
+ fluxer_api/src/api/guild/tests/GuildRoleAppearance.test.ts                                                                   |   241 +
+ fluxer_api/src/api/guild/tests/GuildTemplateImport.test.ts                                                                   |    92 +-
  fluxer_api/src/api/guild/tests/OfficialBotComponentRouter.test.ts                                                            |   145 +
  fluxer_api/src/api/guild/tests/OfficialBotReactionHook.test.ts                                                               |   132 +
  fluxer_api/src/api/infrastructure/BunnyCachePurgeAdapter.ts                                                                  |   143 +
@@ -728,8 +782,8 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/infrastructure/DiscriminatorService.ts                                                                    |     7 +
  fluxer_api/src/api/infrastructure/EntityAssetService.ts                                                                      |   109 +-
  fluxer_api/src/api/infrastructure/GatewayRpcClient.ts                                                                        |     9 +-
- fluxer_api/src/api/infrastructure/GatewayService.ts                                                                          |    83 +-
- fluxer_api/src/api/infrastructure/IGatewayService.ts                                                                         |     9 +
+ fluxer_api/src/api/infrastructure/GatewayService.ts                                                                          |    97 +-
+ fluxer_api/src/api/infrastructure/IGatewayService.ts                                                                         |    20 +
  fluxer_api/src/api/infrastructure/ILiveKitService.ts                                                                         |    13 +
  fluxer_api/src/api/infrastructure/KVCounterService.test.ts                                                                   |   618 +
  fluxer_api/src/api/infrastructure/KVCounterService.ts                                                                        |   260 +
@@ -752,8 +806,8 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/instance/DateOfBirthCollectionCache.ts                                                                    |     4 +-
  fluxer_api/src/api/instance/GatewayRolloutConfigPublisher.test.ts                                                            |     3 +
  fluxer_api/src/api/instance/InstanceConfigCache.ts                                                                           |    51 +-
- fluxer_api/src/api/instance/InstanceConfigRepository.test.ts                                                                 |   453 +-
- fluxer_api/src/api/instance/InstanceConfigRepository.ts                                                                      |  1033 +-
+ fluxer_api/src/api/instance/InstanceConfigRepository.test.ts                                                                 |   456 +-
+ fluxer_api/src/api/instance/InstanceConfigRepository.ts                                                                      |  1041 +-
  fluxer_api/src/api/instance/InstanceConfigRepositoryBilling.test.ts                                                          |     4 +-
  fluxer_api/src/api/instance/InstanceController.test.ts                                                                       |   281 +-
  fluxer_api/src/api/instance/InstanceController.ts                                                                            |   100 +-
@@ -771,7 +825,8 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/invite/InviteService.ts                                                                                   |    14 +-
  fluxer_api/src/api/invite/tests/InviteResponseCache.test.ts                                                                  |    83 +
  fluxer_api/src/api/invite/tests/InviteSecurityChecks.test.ts                                                                 |    63 +-
- fluxer_api/src/api/limits/tests/LimitConfigDefaults.test.ts                                                                  |    10 +-
+ fluxer_api/src/api/limits/tests/LimitConfigDefaults.test.ts                                                                  |   154 +-
+ fluxer_api/src/api/middleware/AdminMiddleware.ts                                                                             |     2 +-
  fluxer_api/src/api/middleware/AuthMiddleware.ts                                                                              |    13 +
  fluxer_api/src/api/middleware/CaptchaMiddleware.ts                                                                           |    32 +-
  fluxer_api/src/api/middleware/ContentFilterMiddleware.ts                                                                     |     5 +
@@ -779,9 +834,9 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/middleware/ProfileSubstringBlocklistCache.ts                                                              |    60 +-
  fluxer_api/src/api/middleware/RequestCacheMiddleware.ts                                                                      |     3 +
  fluxer_api/src/api/middleware/ResponseTypeMiddleware.ts                                                                      |     3 +-
- fluxer_api/src/api/middleware/ServiceMiddleware.ts                                                                           |   133 +
+ fluxer_api/src/api/middleware/ServiceMiddleware.ts                                                                           |   143 +
  fluxer_api/src/api/middleware/ServiceRegistry.ts                                                                             |    70 +
- fluxer_api/src/api/middleware/ServiceSingletons.ts                                                                           |   617 +-
+ fluxer_api/src/api/middleware/ServiceSingletons.ts                                                                           |   653 +-
  fluxer_api/src/api/middleware/tests/CaptchaMiddleware.test.ts                                                                |     7 +-
  fluxer_api/src/api/middleware/tests/ContentFilterMiddleware.test.ts                                                          |     5 +
  fluxer_api/src/api/middleware/tests/IpBanMiddleware.test.ts                                                                  |    63 +
@@ -793,9 +848,11 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/models/Channel.ts                                                                                         |     3 +
  fluxer_api/src/api/models/GiftCode.ts                                                                                        |    29 +-
  fluxer_api/src/api/models/Guild.ts                                                                                           |     6 +
+ fluxer_api/src/api/models/GuildRole.ts                                                                                       |     8 +-
+ fluxer_api/src/api/models/GuildSound.ts                                                                                      |    48 +
  fluxer_api/src/api/models/Message.ts                                                                                         |     5 +-
- fluxer_api/src/api/models/User.ts                                                                                            |    36 +
- fluxer_api/src/api/models/UserSettings.ts                                                                                    |    16 +-
+ fluxer_api/src/api/models/User.ts                                                                                            |    51 +
+ fluxer_api/src/api/models/UserSettings.ts                                                                                    |    28 +-
  fluxer_api/src/api/models/tests/GiftCode.test.ts                                                                             |    17 +
  fluxer_api/src/api/models/tests/UserSettingsDefaultTheme.test.ts                                                             |    21 +
  fluxer_api/src/api/oauth/ApplicationService.ts                                                                               |     8 +-
@@ -808,7 +865,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/oauth/tests/OAuth2ApplicationDelete.test.ts                                                               |    34 +
  fluxer_api/src/api/oauth/tests/UsernamePolicySharedFixtures.test.ts                                                          |    74 +
  fluxer_api/src/api/oauth/tests/UsernameSelectionOAuthGate.test.ts                                                            |   168 +
- fluxer_api/src/api/openapi/openapi.json                                                                                      | 15679 +++++++++++++++-----
+ fluxer_api/src/api/openapi/openapi.json                                                                                      | 14524 ++++++++++++++++----
  fluxer_api/src/api/openapi/tests/MicupOpenApiRoutes.test.ts                                                                  |   149 +
  fluxer_api/src/api/payriff/PayriffCallbackController.ts                                                                      |    92 +
  fluxer_api/src/api/payriff/PayriffCallbackToken.ts                                                                           |    27 +
@@ -822,7 +879,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/payriff/tests/PayriffRateLimiter.test.ts                                                                  |   107 +
  fluxer_api/src/api/premium/PremiumController.ts                                                                              |    46 +
  fluxer_api/src/api/premium/ledger/PremiumLedger.test.ts                                                                      |   311 +
- fluxer_api/src/api/premium/ledger/PremiumLedgerAdminController.ts                                                            |    46 +
+ fluxer_api/src/api/premium/ledger/PremiumLedgerAdminController.ts                                                            |    49 +
  fluxer_api/src/api/premium/ledger/PremiumLedgerDeletion.test.ts                                                              |   110 +
  fluxer_api/src/api/premium/ledger/PremiumLedgerEnd.test.ts                                                                   |   219 +
  fluxer_api/src/api/premium/ledger/PremiumLedgerGrantKeys.test.ts                                                             |   139 +
@@ -835,7 +892,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/premium/trial/PremiumTrialRepository.ts                                                                   |    24 +
  fluxer_api/src/api/premium/trial/PremiumTrialService.ts                                                                      |   121 +
  fluxer_api/src/api/premium/trial/PremiumTrialTables.ts                                                                       |    10 +
- fluxer_api/src/api/premium/visionary/VisionaryAdminController.ts                                                             |   141 +
+ fluxer_api/src/api/premium/visionary/VisionaryAdminController.ts                                                             |   144 +
  fluxer_api/src/api/premium/visionary/VisionaryRepository.ts                                                                  |    58 +
  fluxer_api/src/api/premium/visionary/VisionaryService.ts                                                                     |   434 +
  fluxer_api/src/api/premium/visionary/tests/VisionaryAdminGrant.test.ts                                                       |   162 +
@@ -854,6 +911,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/rate_limit_configs/FollowRateLimitConfig.ts                                                               |    28 +
  fluxer_api/src/api/rate_limit_configs/GuildBoostRateLimitConfig.ts                                                           |    23 +
  fluxer_api/src/api/rate_limit_configs/GuildRosterRateLimitConfig.ts                                                          |    15 +
+ fluxer_api/src/api/rate_limit_configs/GuildSoundboardRateLimitConfig.ts                                                      |    27 +
  fluxer_api/src/api/rate_limit_configs/MessageComponentRateLimitConfig.ts                                                     |    12 +
  fluxer_api/src/api/rate_limit_configs/MicupBotRateLimitConfig.ts                                                             |    17 +
  fluxer_api/src/api/rate_limit_configs/PremiumTrialRateLimitConfig.ts                                                         |    22 +
@@ -894,11 +952,12 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/risk/RiskTypes.ts                                                                                         |   246 +
  fluxer_api/src/api/risk/adapters/DisposableDomainChecker.ts                                                                  |    23 +
  fluxer_api/src/api/risk/adapters/VelocityAdapter.ts                                                                          |    26 +
- fluxer_api/src/api/rpc/RpcService.ts                                                                                         |   111 +-
+ fluxer_api/src/api/rpc/RpcService.ts                                                                                         |   142 +-
  fluxer_api/src/api/rpc/RpcSessionStartService.ts                                                                             |   114 +-
- fluxer_api/src/api/rpc/tests/RpcGameActivityBootstrap.test.ts                                                                |   241 +
+ fluxer_api/src/api/rpc/tests/RpcGameActivityBootstrap.test.ts                                                                |   246 +
  fluxer_api/src/api/rpc/tests/RpcGuildMemberCountRepair.test.ts                                                               |    83 +-
  fluxer_api/src/api/rpc/tests/RpcGuildThreadSeedTrigger.test.ts                                                               |     4 +-
+ fluxer_api/src/api/rpc/tests/RpcStickerMigration.test.ts                                                                     |   107 +
  fluxer_api/src/api/rpc/tests/RpcVoiceMembershipHooks.test.ts                                                                 |   162 +
  fluxer_api/src/api/rpc/tests/UsernameLegacySessionIdentity.test.ts                                                           |    81 +
  fluxer_api/src/api/rpc/tests/UsernameMigrationReady.test.ts                                                                  |    64 +
@@ -907,25 +966,25 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/search/tests/GuildSearchThreadScope.test.ts                                                               |     9 +-
  fluxer_api/src/api/search/tests/MessageSearchPermissions.test.ts                                                             |    13 +-
  fluxer_api/src/api/search/tests/ThreadSearchScopeCap.test.ts                                                                 |    13 +-
- fluxer_api/src/api/shop/ShopAdminController.ts                                                                               |   314 +
+ fluxer_api/src/api/shop/ShopAdminController.ts                                                                               |   335 +
  fluxer_api/src/api/shop/ShopCatalogController.ts                                                                             |    62 +
- fluxer_api/src/api/shop/ShopCatalogService.ts                                                                                |   726 +
+ fluxer_api/src/api/shop/ShopCatalogService.ts                                                                                |   767 ++
  fluxer_api/src/api/shop/ShopCodeController.ts                                                                                |    50 +
  fluxer_api/src/api/shop/ShopOrderAdminController.ts                                                                          |    44 +
  fluxer_api/src/api/shop/ShopOrderController.ts                                                                               |    64 +
- fluxer_api/src/api/shop/ShopOrderRepository.ts                                                                               |   129 +
- fluxer_api/src/api/shop/ShopOrderService.ts                                                                                  |   709 +
+ fluxer_api/src/api/shop/ShopOrderRepository.ts                                                                               |   143 +
+ fluxer_api/src/api/shop/ShopOrderService.ts                                                                                  |   717 +
  fluxer_api/src/api/shop/ShopPriceRepository.ts                                                                               |    62 +
  fluxer_api/src/api/shop/ShopPricing.ts                                                                                       |   139 +
  fluxer_api/src/api/shop/ShopTables.ts                                                                                        |    48 +
  fluxer_api/src/api/shop/ShopTryRate.ts                                                                                       |    96 +
  fluxer_api/src/api/shop/ShopUserLifecycleHooks.ts                                                                            |    52 +
- fluxer_api/src/api/shop/tests/ShopAdminRoutes.test.ts                                                                        |   381 +
+ fluxer_api/src/api/shop/tests/ShopAdminRoutes.test.ts                                                                        |   387 +
  fluxer_api/src/api/shop/tests/ShopBundleAdmin.test.ts                                                                        |   226 +
  fluxer_api/src/api/shop/tests/ShopBundleCassandra.test.ts                                                                    |   201 +
  fluxer_api/src/api/shop/tests/ShopBundleCatalog.test.ts                                                                      |   273 +
  fluxer_api/src/api/shop/tests/ShopBundleOrder.test.ts                                                                        |   425 +
- fluxer_api/src/api/shop/tests/ShopCatalogRoutes.test.ts                                                                      |   291 +
+ fluxer_api/src/api/shop/tests/ShopCatalogRoutes.test.ts                                                                      |   293 +
  fluxer_api/src/api/shop/tests/ShopCheckout.test.ts                                                                           |   340 +
  fluxer_api/src/api/shop/tests/ShopOrderAdmin.test.ts                                                                         |    96 +
  fluxer_api/src/api/shop/tests/ShopOrderConcurrency.test.ts                                                                   |   199 +
@@ -1025,7 +1084,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/table_game/tests/TableGameTestFixture.ts                                                                  |   259 +
  fluxer_api/src/api/test/ApiTestHarness.ts                                                                                    |    53 +-
  fluxer_api/src/api/test/InMemoryCassandraQueryExecutor.ts                                                                    |   226 +-
- fluxer_api/src/api/test/NoopGatewayService.ts                                                                                |    25 +
+ fluxer_api/src/api/test/NoopGatewayService.ts                                                                                |    31 +
  fluxer_api/src/api/test/ResetServiceState.ts                                                                                 |     4 +
  fluxer_api/src/api/test/Setup.ts                                                                                             |    15 +-
  fluxer_api/src/api/test/TestHarnessController.ts                                                                             |     3 +
@@ -1036,15 +1095,15 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/test/msw/handlers/BunnyStreamHandlers.ts                                                                  |   377 +
  fluxer_api/src/api/test/msw/handlers/PayriffHandlers.ts                                                                      |   141 +
  fluxer_api/src/api/test/msw/server.ts                                                                                        |     4 +
- fluxer_api/src/api/types/HonoEnv.ts                                                                                          |    48 +
+ fluxer_api/src/api/types/HonoEnv.ts                                                                                          |    52 +
  fluxer_api/src/api/user/AccountLimit.ts                                                                                      |    13 +-
  fluxer_api/src/api/user/DeferredPhoneGateCache.ts                                                                            |    22 +
  fluxer_api/src/api/user/LegacyAccountPolicy.ts                                                                               |    34 +
- fluxer_api/src/api/user/ProfileVisibility.ts                                                                                 |     6 +-
+ fluxer_api/src/api/user/ProfileVisibility.ts                                                                                 |     7 +-
  fluxer_api/src/api/user/UniqueUsernames.ts                                                                                   |   194 +-
  fluxer_api/src/api/user/UserHelpers.ts                                                                                       |   179 +
- fluxer_api/src/api/user/UserMappers.ts                                                                                       |    52 +-
- fluxer_api/src/api/user/controllers/UserAccountController.ts                                                                 |    87 +-
+ fluxer_api/src/api/user/UserMappers.ts                                                                                       |   101 +-
+ fluxer_api/src/api/user/controllers/UserAccountController.ts                                                                 |    91 +-
  fluxer_api/src/api/user/entrance_sound/EntranceSoundController.ts                                                            |     6 +-
  fluxer_api/src/api/user/entrance_sound/EntranceSoundPlayController.ts                                                        |     4 +-
  fluxer_api/src/api/user/entrance_sound/EntranceSoundPlayService.ts                                                           |     9 +-
@@ -1064,8 +1123,8 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/user/profile/ProfilePrivacy.test.ts                                                                       |    26 +
  fluxer_api/src/api/user/profile/ProfilePrivacy.ts                                                                            |    35 +
  fluxer_api/src/api/user/profile/ProfileUserLifecycleHooks.ts                                                                 |    60 +
- fluxer_api/src/api/user/profile/ProfileViewProjection.test.ts                                                                |   225 +
- fluxer_api/src/api/user/profile/ProfileViewProjection.ts                                                                     |   122 +
+ fluxer_api/src/api/user/profile/ProfileViewProjection.test.ts                                                                |   230 +
+ fluxer_api/src/api/user/profile/ProfileViewProjection.ts                                                                     |   128 +
  fluxer_api/src/api/user/profile/ProfileViewer.ts                                                                             |    14 +
  fluxer_api/src/api/user/repositories/GiftCodeRepository.ts                                                                   |   138 +-
  fluxer_api/src/api/user/repositories/IUserAccountRepository.ts                                                               |    16 +-
@@ -1077,7 +1136,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/user/repositories/UserContentRepository.ts                                                                |     4 +
  fluxer_api/src/api/user/repositories/UserRelationshipRepository.ts                                                           |    42 +
  fluxer_api/src/api/user/repositories/UserRepository.ts                                                                       |    46 +-
- fluxer_api/src/api/user/repositories/UserSettingsRepository.ts                                                               |   101 +-
+ fluxer_api/src/api/user/repositories/UserSettingsRepository.ts                                                               |   107 +-
  fluxer_api/src/api/user/repositories/account/UserAccountIdentity.test.ts                                                     |   154 +
  fluxer_api/src/api/user/repositories/account/UserAccountRepository.ts                                                        |    55 +-
  fluxer_api/src/api/user/repositories/account/UserGuildRepository.ts                                                          |     2 +
@@ -1088,24 +1147,29 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/user/repositories/account/crud/UserReadQueryCount.test.ts                                                 |    46 +
  fluxer_api/src/api/user/services/AccountStateApplier.ts                                                                      |    34 +-
  fluxer_api/src/api/user/services/EmailChangeService.ts                                                                       |    13 +-
- fluxer_api/src/api/user/services/GameActivityPolicyService.ts                                                                |   218 +
+ fluxer_api/src/api/user/services/GameActivityPolicyService.ts                                                                |   244 +
  fluxer_api/src/api/user/services/PartialUserChangePropagation.test.ts                                                        |   191 +
  fluxer_api/src/api/user/services/PartialUserChangePropagation.ts                                                             |   181 +-
  fluxer_api/src/api/user/services/ProfileAccessService.ts                                                                     |   290 +
  fluxer_api/src/api/user/services/UserAccountLookupService.ts                                                                 |   261 +-
- fluxer_api/src/api/user/services/UserAccountRequestService.ts                                                                |   141 +-
+ fluxer_api/src/api/user/services/UserAccountProfileService.ts                                                                |    83 +
+ fluxer_api/src/api/user/services/UserAccountRequestService.ts                                                                |   143 +-
  fluxer_api/src/api/user/services/UserAccountSecurityService.ts                                                               |   117 +-
  fluxer_api/src/api/user/services/UserAccountService.ts                                                                       |    62 +-
- fluxer_api/src/api/user/services/UserAccountSettingsService.ts                                                               |    71 +-
+ fluxer_api/src/api/user/services/UserAccountSettingsService.ts                                                               |    87 +-
+ fluxer_api/src/api/user/services/UserAccountUpdatePropagator.ts                                                              |     3 +-
  fluxer_api/src/api/user/services/UserChannelService.ts                                                                       |    12 +
- fluxer_api/src/api/user/services/UserDeletionService.ts                                                                      |    57 +-
+ fluxer_api/src/api/user/services/UserDeletionService.ts                                                                      |    62 +-
  fluxer_api/src/api/user/services/UserDeletionUsername.test.ts                                                                |    98 +
  fluxer_api/src/api/user/services/UserRelationshipService.ts                                                                  |    44 +-
  fluxer_api/src/api/user/services/__tests__/PartialUserChangePropagation.test.ts                                              |   118 +-
  fluxer_api/src/api/user/tests/FriendRequestSourceFlags.test.ts                                                               |     6 +-
+ fluxer_api/src/api/user/tests/GameActivityEffectiveVisibility.test.ts                                                        |   153 +
+ fluxer_api/src/api/user/tests/GameActivityEveryonePolicy.test.ts                                                             |   248 +
  fluxer_api/src/api/user/tests/GameActivityPolicy.test.ts                                                                     |   176 +
  fluxer_api/src/api/user/tests/GameActivityRevocation.test.ts                                                                 |   287 +
- fluxer_api/src/api/user/tests/GameActivitySettings.test.ts                                                                   |   203 +
+ fluxer_api/src/api/user/tests/GameActivitySettings.test.ts                                                                   |   204 +
+ fluxer_api/src/api/user/tests/GameActivitySettingsPatch.test.ts                                                              |   185 +
  fluxer_api/src/api/user/tests/GameActivitySettingsRecovery.test.ts                                                           |   129 +
  fluxer_api/src/api/user/tests/GiftCodeCreatorIndex.test.ts                                                                   |    61 +
  fluxer_api/src/api/user/tests/HiddenProfileRoutes.test.ts                                                                    |    16 +
@@ -1115,15 +1179,18 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/user/tests/LegacyRequiredActions.test.ts                                                                  |    91 +
  fluxer_api/src/api/user/tests/ListEndpointUserPartialPrefetch.test.ts                                                        |     4 +
  fluxer_api/src/api/user/tests/MicupWriteAccountLimit.test.ts                                                                 |   112 +
+ fluxer_api/src/api/user/tests/NewAccountGameActivityDefault.test.ts                                                          |   104 +
+ fluxer_api/src/api/user/tests/PlusAppearanceUpdate.test.ts                                                                   |   273 +
+ fluxer_api/src/api/user/tests/PlusAppearanceVectors.test.ts                                                                  |   162 +
  fluxer_api/src/api/user/tests/PremiumBadgeFlag.test.ts                                                                       |   171 +
  fluxer_api/src/api/user/tests/PremiumBadgePropagation.test.ts                                                                |   637 +
- fluxer_api/src/api/user/tests/ProfileAccessBonds.test.ts                                                                     |   194 +
+ fluxer_api/src/api/user/tests/ProfileAccessBonds.test.ts                                                                     |   192 +
  fluxer_api/src/api/user/tests/ProfileAccessCaching.test.ts                                                                   |   274 +
  fluxer_api/src/api/user/tests/ProfilePrivacySettings.test.ts                                                                 |   151 +
- fluxer_api/src/api/user/tests/ProfilePrivacyUnknownLevel.test.ts                                                             |    59 +
- fluxer_api/src/api/user/tests/ProfileTestUtils.ts                                                                            |    46 +
+ fluxer_api/src/api/user/tests/ProfilePrivacyUnknownLevel.test.ts                                                             |    57 +
+ fluxer_api/src/api/user/tests/ProfileTestUtils.ts                                                                            |    44 +
  fluxer_api/src/api/user/tests/ProfileViewCaching.test.ts                                                                     |   277 +
- fluxer_api/src/api/user/tests/ProfileVisibility.test.ts                                                                      |    22 +-
+ fluxer_api/src/api/user/tests/ProfileVisibility.test.ts                                                                      |    23 +-
  fluxer_api/src/api/user/tests/ProfileVisibilityMatrix.test.ts                                                                |   240 +
  fluxer_api/src/api/user/tests/SelectedUsernameFriendClient.test.ts                                                           |   199 +
  fluxer_api/src/api/user/tests/UserChannelService.test.ts                                                                     |    20 +-
@@ -1142,7 +1209,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/user/tests/UsernamePromptRetry.test.ts                                                                    |    65 +
  fluxer_api/src/api/user/tests/UsernameSelectionResponse.test.ts                                                              |    79 +
  fluxer_api/src/api/user/username/UsernameOwnershipRepository.ts                                                              |   312 +
- fluxer_api/src/api/user/username/UsernameOwnershipService.ts                                                                 |   772 +
+ fluxer_api/src/api/user/username/UsernameOwnershipService.ts                                                                 |   772 ++
  fluxer_api/src/api/user/username/UsernamePolicyService.ts                                                                    |   323 +
  fluxer_api/src/api/user/username/UsernameRepairSweeper.ts                                                                    |   271 +
  fluxer_api/src/api/user/username/UsernameSelectionGate.ts                                                                    |    45 +
@@ -1183,6 +1250,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/user/username/tests/UsernamePolicyDictionaryCleanup.test.ts                                               |   128 +
  fluxer_api/src/api/user/username/tests/UsernamePolicyRuntime.test.ts                                                         |    62 +
  fluxer_api/src/api/user/username/tests/UsernamePolicyService.test.ts                                                         |   215 +
+ fluxer_api/src/api/user/utils/GuildFolderUtils.ts                                                                            |     6 +-
  fluxer_api/src/api/utils/AuditSerializationUtils.ts                                                                          |     1 +
  fluxer_api/src/api/utils/ExternalResponseLimits.ts                                                                           |     1 +
  fluxer_api/src/api/utils/RefreshSubscription.ts                                                                              |     9 +
@@ -1207,13 +1275,14 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/words/tests/Words.test.ts                                                                                 |    41 +
  fluxer_api/src/api/worker/AccountActionConsumer.ts                                                                           |     2 +
  fluxer_api/src/api/worker/ShopTryRateStartup.ts                                                                              |    26 +
- fluxer_api/src/api/worker/WorkerLaneConfig.ts                                                                                |   233 +-
+ fluxer_api/src/api/worker/WorkerLaneConfig.ts                                                                                |   236 +-
  fluxer_api/src/api/worker/WorkerMain.ts                                                                                      |    66 +-
- fluxer_api/src/api/worker/WorkerTaskRegistry.ts                                                                              |   111 +
+ fluxer_api/src/api/worker/WorkerTaskRegistry.ts                                                                              |   115 +
  fluxer_api/src/api/worker/tasks/AggregateFeedNotification.ts                                                                 |    29 +
  fluxer_api/src/api/worker/tasks/ApplyMicupBotAutomodAction.ts                                                                |    27 +
  fluxer_api/src/api/worker/tasks/ApplyMicupBotReactionRole.ts                                                                 |    29 +
  fluxer_api/src/api/worker/tasks/AssignPioneerBadge.ts                                                                        |    16 +
+ fluxer_api/src/api/worker/tasks/BackfillEarlyPlusBadges.ts                                                                   |    18 +
  fluxer_api/src/api/worker/tasks/BackfillFeedSuggestionRanking.ts                                                             |    19 +
  fluxer_api/src/api/worker/tasks/BackfillPioneerBadges.ts                                                                     |    88 +
  fluxer_api/src/api/worker/tasks/BackfillReferralTier.ts                                                                      |    54 +
@@ -1231,8 +1300,8 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/worker/tasks/GrantReferralRewards.ts                                                                      |    22 +
  fluxer_api/src/api/worker/tasks/HandleMicupBotLevelUp.ts                                                                     |    26 +
  fluxer_api/src/api/worker/tasks/HandleMicupBotMemberEvent.ts                                                                 |    26 +
- fluxer_api/src/api/worker/tasks/HarvestUserData.test.ts                                                                      |   175 +-
- fluxer_api/src/api/worker/tasks/HarvestUserData.ts                                                                           |   112 +-
+ fluxer_api/src/api/worker/tasks/HarvestUserData.test.ts                                                                      |   198 +-
+ fluxer_api/src/api/worker/tasks/HarvestUserData.ts                                                                           |   117 +-
  fluxer_api/src/api/worker/tasks/KeepFeedVideoEvidence.ts                                                                     |    20 +
  fluxer_api/src/api/worker/tasks/ProcessCachePurgeQueue.ts                                                                    |    41 +-
  fluxer_api/src/api/worker/tasks/ProcessExpiredPremiumSweep.ts                                                                |    43 +-
@@ -1277,12 +1346,16 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/worker/tasks/UsernameRuntimeAdapters.ts                                                                   |    70 +
  fluxer_api/src/api/worker/tasks/UsernameWorkerTasks.ts                                                                       |    68 +
  fluxer_api/src/api/worker/tasks/VerifyShopOrder.ts                                                                           |    40 +
+ fluxer_api/src/api/worker/tasks/admin_bulk/BackfillGuildBoosts.ts                                                            |   154 +
  fluxer_api/src/api/worker/tasks/utils/ReferralGrantAudit.ts                                                                  |    27 +
  fluxer_api/src/api/worker/tests/AccountActionConsumer.test.ts                                                                |    99 +-
+ fluxer_api/src/api/worker/tests/BackfillGuildBoostEntitlements.test.ts                                                       |    93 +
+ fluxer_api/src/api/worker/tests/BackfillGuildBoosts.test.ts                                                                  |   201 +
  fluxer_api/src/api/worker/tests/FlushFeedViewCounters.test.ts                                                                |   280 +
  fluxer_api/src/api/worker/tests/JetStreamWorkerQueue.test.ts                                                                 |     2 +-
  fluxer_api/src/api/worker/tests/ProcessCachePurgeQueue.test.ts                                                               |   239 +-
  fluxer_api/src/api/worker/tests/ProcessExpiredPremiumSweep.test.ts                                                           |     6 +-
+ fluxer_api/src/api/worker/tests/SeedThreadPermissions.test.ts                                                                |    14 +
  fluxer_api/src/api/worker/tests/SendSystemDmCancel.test.ts                                                                   |    47 +-
  fluxer_api/src/api/worker/tests/ShopReconcileCron.test.ts                                                                    |    37 +
  fluxer_api/src/api/worker/tests/ShopTryRateStartup.test.ts                                                                   |    24 +
@@ -1290,7 +1363,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/worker/tests/ThreadMaintenanceSweeps.test.ts                                                              |     3 +-
  fluxer_api/src/api/worker/tests/UsernameAdmission.test.ts                                                                    |    93 +
  fluxer_api/src/api/worker/tests/UsernameC19Evidence.test.ts                                                                  |   117 +
- fluxer_api/src/api/worker/tests/UsernameGatewayParity.test.ts                                                                |    63 +
+ fluxer_api/src/api/worker/tests/UsernameGatewayParity.test.ts                                                                |    64 +
  fluxer_api/src/api/worker/tests/UsernameMigrationTasks.test.ts                                                               |   101 +
  fluxer_api/src/api/worker/tests/UsernameReindex.test.ts                                                                      |   122 +
  fluxer_api/src/api/worker/tests/UsernameRuntimeClaim.test.ts                                                                 |   135 +
@@ -1298,8 +1371,9 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_api/src/api/worker/tests/UsernameWorkerWiring.test.ts                                                                 |    28 +
  fluxer_api/src/api/worker/tests/WorkerLaneConfig.test.ts                                                                     |   273 +-
  fluxer_api/src/api/worker/tests/WorkerMainStartup.test.ts                                                                    |   138 +
- fluxer_api/vitest.config.ts                                                                                                  |    77 +-
+ fluxer_api/vitest.config.ts                                                                                                  |    78 +-
  fluxer_app/index.html                                                                                                        |    24 +-
+ fluxer_app/lingui.config.js                                                                                                  |     1 +
  fluxer_app/package.json                                                                                                      |     6 +
  fluxer_app/pkgs/livekit-client/VENDORING.md                                                                                  |     6 +
  fluxer_app/pkgs/livekit-client/src/room/DeviceManager.test.ts                                                                |    52 +
@@ -1311,7 +1385,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/pkgs/livekit-client/src/room/track/LocalVideoTrack.ts                                                             |     1 +
  fluxer_app/postcss.config.js                                                                                                 |     2 +
  fluxer_app/rspack.config.mjs                                                                                                 |    30 +-
- fluxer_app/scripts/GenerateColorSystem.ts                                                                                    |   113 +-
+ fluxer_app/scripts/GenerateColorSystem.ts                                                                                    |   146 +-
  fluxer_app/scripts/GenerateThemeVariables.ts                                                                                 |     3 +-
  fluxer_app/scripts/build/check-voice-scene-bundle.mjs                                                                        |    76 +
  fluxer_app/scripts/build/check-voice-scene-bundle.test.mjs                                                                   |    88 +
@@ -1319,10 +1393,10 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/scripts/build/rspack/noise-suppressor-worklet-loader.cjs                                                          |    32 +-
  fluxer_app/scripts/build/rspack/static-files.mjs                                                                             |    15 +-
  fluxer_app/scripts/build/rspack/voice-vad-worklet-loader.cjs                                                                 |    13 +
- fluxer_app/src/app/App.tsx                                                                                                   |     5 +-
+ fluxer_app/src/app/App.tsx                                                                                                   |     8 +-
  fluxer_app/src/app/AppBootstrap.test.tsx                                                                                     |    97 +
  fluxer_app/src/app/AppBootstrap.tsx                                                                                          |     5 +-
- fluxer_app/src/app/BootShell.css                                                                                             |     4 +-
+ fluxer_app/src/app/BootShell.css                                                                                             |    14 +-
  fluxer_app/src/app/BootShellActiveNow.test.ts                                                                                |     2 +
  fluxer_app/src/app/I18n.test.ts                                                                                              |   199 +
  fluxer_app/src/app/I18n.ts                                                                                                   |    35 +
@@ -1333,14 +1407,16 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/app/SetupHttp.ts                                                                                              |     8 +
  fluxer_app/src/app/SetupHttpUsernameSelection.test.ts                                                                        |    46 +
  fluxer_app/src/app/ShrinkFontSize.test.ts                                                                                    |    53 +
- fluxer_app/src/app/globals.css                                                                                               |    22 +-
+ fluxer_app/src/app/globals.css                                                                                               |    34 +-
  fluxer_app/src/app/router/RouterConstants.test.ts                                                                            |    18 +
  fluxer_app/src/app/router/RouterConstants.ts                                                                                 |     2 +-
  fluxer_app/src/app/router/components/RootComponent.tsx                                                                       |     3 +-
- fluxer_app/src/app/router/routes/AppRoutes.test.ts                                                                           |   185 +
+ fluxer_app/src/app/router/routes/AppRoutes.test.ts                                                                           |   199 +
  fluxer_app/src/app/router/routes/AppRoutes.tsx                                                                               |   148 +-
  fluxer_app/src/app/router/routes/AuthRoutes.test.ts                                                                          |   138 +
  fluxer_app/src/app/router/routes/AuthRoutes.tsx                                                                              |    28 +-
+ fluxer_app/src/app/router/routes/ColdLoadRouteGuards.test.ts                                                                 |   186 +
+ fluxer_app/src/app/router/routes/RootRoutes.tsx                                                                              |    16 +-
  fluxer_app/src/assets/images/games/7-days-to-die-128.webp                                                                    |   Bin 0 -> 3100 bytes
  fluxer_app/src/assets/images/games/7-days-to-die-64.webp                                                                     |   Bin 0 -> 4022 bytes
  fluxer_app/src/assets/images/games/a-way-out-128.webp                                                                        |   Bin 0 -> 1896 bytes
@@ -1641,8 +1717,8 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/assets/images/games/world-of-warcraft-64.webp                                                                 |   Bin 0 -> 8536 bytes
  fluxer_app/src/assets/images/games/zula-128.webp                                                                             |   Bin 0 -> 6946 bytes
  fluxer_app/src/assets/images/games/zula-64.webp                                                                              |   Bin 0 -> 2270 bytes
- fluxer_app/src/features/accessibility/state/Accessibility.test.ts                                                            |   329 +
- fluxer_app/src/features/accessibility/state/Accessibility.ts                                                                 |   136 +-
+ fluxer_app/src/features/accessibility/state/Accessibility.test.ts                                                            |   354 +
+ fluxer_app/src/features/accessibility/state/Accessibility.ts                                                                 |   182 +-
  fluxer_app/src/features/accessibility/state/AccessibilityFontSizeDefault.test.ts                                             |   119 +
  fluxer_app/src/features/analytics/commands/AnalyticsCommands.test.ts                                                         |   310 +
  fluxer_app/src/features/analytics/commands/AnalyticsCommands.ts                                                              |   191 +
@@ -1659,29 +1735,39 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/analytics/utils/AnalyticsPage.ts                                                                     |    38 +
  fluxer_app/src/features/app/components/BootstrapErrorScreen.test.tsx                                                         |     8 +
  fluxer_app/src/features/app/components/BootstrapErrorScreen.tsx                                                              |    17 +-
- fluxer_app/src/features/app/components/dialogs/Modal.module.css                                                              |     9 +
+ fluxer_app/src/features/app/components/dialogs/ConfirmModal.module.css                                                       |     7 +
+ fluxer_app/src/features/app/components/dialogs/LoadableSettingsModals.module.css                                             |     5 +
+ fluxer_app/src/features/app/components/dialogs/Modal.module.css                                                              |    31 +
+ fluxer_app/src/features/app/components/dialogs/ModalMotion.test.ts                                                           |    41 +
+ fluxer_app/src/features/app/components/dialogs/ModalMotion.ts                                                                |    11 +-
  fluxer_app/src/features/app/components/dialogs/components/DesktopSettingsView.tsx                                            |     2 +
+ fluxer_app/src/features/app/components/dialogs/components/FeatureComparisonTable.module.css                                  |    21 +
  fluxer_app/src/features/app/components/dialogs/components/FeatureComparisonTable.tsx                                         |   101 +-
  fluxer_app/src/features/app/components/dialogs/components/MobileSettingsView.module.css                                      |     8 +
  fluxer_app/src/features/app/components/dialogs/components/MobileSettingsView.tsx                                             |     5 +
  fluxer_app/src/features/app/components/dialogs/components/PerksButton.tsx                                                    |     2 +-
- fluxer_app/src/features/app/components/dialogs/components/PricingCard.module.css                                             |    67 +-
+ fluxer_app/src/features/app/components/dialogs/components/PricingCard.module.css                                             |   138 +-
  fluxer_app/src/features/app/components/dialogs/components/PricingCard.test.tsx                                               |    77 +
  fluxer_app/src/features/app/components/dialogs/components/PricingCard.tsx                                                    |    36 +-
  fluxer_app/src/features/app/components/dialogs/components/SourceCodeLink.test.tsx                                            |    53 +
  fluxer_app/src/features/app/components/dialogs/components/SourceCodeLink.tsx                                                 |    31 +
+ fluxer_app/src/features/app/components/dialogs/components/plutonium/PurchaseHistorySection.module.css                        |     6 +
  fluxer_app/src/features/app/components/dialogs/components/plutonium/PurchaseHistorySection.tsx                               |     2 +-
+ fluxer_app/src/features/app/components/dialogs/components/plutonium/SubscriptionCard.module.css                              |     6 +
  fluxer_app/src/features/app/components/dialogs/components/plutonium/SubscriptionCard.tsx                                     |    14 +-
- fluxer_app/src/features/app/components/dialogs/shared/SettingsModalLayout.module.css                                         |     9 -
+ fluxer_app/src/features/app/components/dialogs/shared/SettingsModalLayout.module.css                                         |    25 +-
+ fluxer_app/src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.test.tsx                                   |    65 +
+ fluxer_app/src/features/app/components/dialogs/shared/UnsavedChangesBannerContent.tsx                                        |     1 +
  fluxer_app/src/features/app/components/floating/ColorPickerMath.ts                                                           |     6 +
+ fluxer_app/src/features/app/components/floating/ColorPickerPopover.module.css                                                |     8 +
  fluxer_app/src/features/app/components/floating/ColorPickerPopover.tsx                                                       |     9 +-
  fluxer_app/src/features/app/components/floating/UserAreaAccountSwitchMenu.module.css                                         |     2 +-
  fluxer_app/src/features/app/components/floating/UserAreaPopout.module.css                                                    |    77 +
- fluxer_app/src/features/app/components/floating/UserAreaPopout.tsx                                                           |    19 +-
+ fluxer_app/src/features/app/components/floating/UserAreaPopout.tsx                                                           |    21 +-
  fluxer_app/src/features/app/components/layout/AppLayout.tsx                                                                  |     2 +
- fluxer_app/src/features/app/components/layout/AuthLayout.module.css                                                          |    11 +-
+ fluxer_app/src/features/app/components/layout/AuthLayout.module.css                                                          |    48 +-
  fluxer_app/src/features/app/components/layout/AuthLayout.tsx                                                                 |     3 +
- fluxer_app/src/features/app/components/layout/ChannelItem.module.css                                                         |    19 +
+ fluxer_app/src/features/app/components/layout/ChannelItem.module.css                                                         |    40 +
  fluxer_app/src/features/app/components/layout/ChannelItem.tsx                                                                |    49 +-
  fluxer_app/src/features/app/components/layout/ChannelListContent.tsx                                                         |     6 +-
  fluxer_app/src/features/app/components/layout/ChannelRowCss.test.ts                                                          |   180 +
@@ -1691,27 +1777,34 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/app/components/layout/DiscoveryLayout.tsx                                                            |     6 +-
  fluxer_app/src/features/app/components/layout/FavoritesChannelListContent.tsx                                                |    21 +-
  fluxer_app/src/features/app/components/layout/FloatingPanelCss.test.ts                                                       |    96 +
+ fluxer_app/src/features/app/components/layout/FloatingUnreadIndicators.module.css                                            |     6 +
  fluxer_app/src/features/app/components/layout/GlobalOverlays.tsx                                                             |     2 +
+ fluxer_app/src/features/app/components/layout/GroupedVoiceParticipant.tsx                                                    |     7 +-
  fluxer_app/src/features/app/components/layout/GuildBoostBannerPlacement.test.tsx                                             |   177 +
  fluxer_app/src/features/app/components/layout/GuildDetachedBanner.test.tsx                                                   |   124 +
  fluxer_app/src/features/app/components/layout/GuildDetachedBanner.tsx                                                        |    21 +-
  fluxer_app/src/features/app/components/layout/GuildNavbar.module.css                                                         |     5 +
  fluxer_app/src/features/app/components/layout/GuildNavbar.tsx                                                                |     2 +-
  fluxer_app/src/features/app/components/layout/GuildRailOrder.test.ts                                                         |    47 +
- fluxer_app/src/features/app/components/layout/GuildsLayout.module.css                                                        |    60 +-
- fluxer_app/src/features/app/components/layout/GuildsLayout.tsx                                                               |    30 +-
+ fluxer_app/src/features/app/components/layout/GuildsLayout.module.css                                                        |    71 +-
+ fluxer_app/src/features/app/components/layout/GuildsLayout.tsx                                                               |    31 +-
  fluxer_app/src/features/app/components/layout/Nagbar.tsx                                                                     |     1 +
  fluxer_app/src/features/app/components/layout/NagbarButton.module.css                                                        |     6 +
  fluxer_app/src/features/app/components/layout/NagbarTones.ts                                                                 |     6 +-
- fluxer_app/src/features/app/components/layout/UserArea.tsx                                                                   |    27 +-
+ fluxer_app/src/features/app/components/layout/ScrollIndicatorOverlay.module.css                                              |     6 +
+ fluxer_app/src/features/app/components/layout/UserArea.module.css                                                            |    27 +
+ fluxer_app/src/features/app/components/layout/UserArea.tsx                                                                   |    32 +-
  fluxer_app/src/features/app/components/layout/UserAreaDeviceMenu.test.tsx                                                    |    68 +
+ fluxer_app/src/features/app/components/layout/VoiceParticipantItem.tsx                                                       |     7 +-
  fluxer_app/src/features/app/components/layout/VoiceParticipantsList.module.css                                               |     5 +
  fluxer_app/src/features/app/components/layout/VoiceParticipantsList.tsx                                                      |    90 +-
- fluxer_app/src/features/app/components/layout/app_layout/AppLayoutHooks.ts                                                   |    49 +-
- fluxer_app/src/features/app/components/layout/app_layout/AppLayoutTypes.ts                                                   |     6 +
- fluxer_app/src/features/app/components/layout/app_layout/NagbarContainer.tsx                                                 |    27 +
+ fluxer_app/src/features/app/components/layout/app_layout/AppLayoutHooks.ts                                                   |    63 +-
+ fluxer_app/src/features/app/components/layout/app_layout/AppLayoutTypes.ts                                                   |     8 +
+ fluxer_app/src/features/app/components/layout/app_layout/GameActivityDefaultNagbar.test.tsx                                  |   106 +
+ fluxer_app/src/features/app/components/layout/app_layout/NagbarContainer.tsx                                                 |    36 +
  fluxer_app/src/features/app/components/layout/app_layout/ProfilePrivacyNagbars.test.tsx                                      |   172 +
  fluxer_app/src/features/app/components/layout/app_layout/nagbars/DesktopDownloadNagbar.tsx                                   |     2 +
+ fluxer_app/src/features/app/components/layout/app_layout/nagbars/GameActivityDefaultNagbar.tsx                               |   105 +
  fluxer_app/src/features/app/components/layout/app_layout/nagbars/PremiumExpiredNagbar.tsx                                    |    10 +-
  fluxer_app/src/features/app/components/layout/app_layout/nagbars/PremiumGracePeriodNagbar.tsx                                |     2 +-
  fluxer_app/src/features/app/components/layout/app_layout/nagbars/PremiumOnboardingNagbar.tsx                                 |    14 +-
@@ -1746,7 +1839,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/app/components/shared/FriendSelector.module.css                                                      |     2 +-
  fluxer_app/src/features/app/components/skeleton/AppSkeleton.module.css                                                       |     7 +-
  fluxer_app/src/features/app/components/skeleton/AppSkeleton.tsx                                                              |     2 +
- fluxer_app/src/features/app/components/skeleton/ChatSkeleton.module.css                                                      |     9 +
+ fluxer_app/src/features/app/components/skeleton/ChatSkeleton.module.css                                                      |    14 +
  fluxer_app/src/features/app/components/skeleton/DMSidebarSkeleton.module.css                                                 |     5 +
  fluxer_app/src/features/app/components/skeleton/DMSidebarSkeleton.tsx                                                        |     4 +
  fluxer_app/src/features/app/components/skeleton/GuildRailSkeleton.feed.test.tsx                                              |    90 +
@@ -1759,7 +1852,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/app/components/skeleton/SkeletonLayoutMemory.feed.test.ts                                            |    61 +
  fluxer_app/src/features/app/components/skeleton/SkeletonLayoutMemory.ts                                                      |     6 +
  fluxer_app/src/features/app/components/skeleton/SkeletonListCss.test.ts                                                      |    61 +
- fluxer_app/src/features/app/components/skeleton/UserAreaSkeleton.module.css                                                  |    12 +
+ fluxer_app/src/features/app/components/skeleton/UserAreaSkeleton.module.css                                                  |    18 +
  fluxer_app/src/features/app/config/Config.ts                                                                                 |     7 +
  fluxer_app/src/features/app/config/HostedMedia.ts                                                                            |     4 +-
  fluxer_app/src/features/app/config/I18nDisplayConstants.test.ts                                                              |    10 +
@@ -1767,7 +1860,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/app/config/MicupBrand.test.ts                                                                        |   216 +
  fluxer_app/src/features/app/config/ProductConstants.ts                                                                       |     7 +-
  fluxer_app/src/features/app/constants/Endpoints.test.ts                                                                      |    68 +
- fluxer_app/src/features/app/constants/Endpoints.ts                                                                           |    63 +
+ fluxer_app/src/features/app/constants/Endpoints.ts                                                                           |    67 +
  fluxer_app/src/features/app/domain_migration/DomainMigration.test.ts                                                         |    24 +
  fluxer_app/src/features/app/domain_migration/DomainMigrationBrowser.ts                                                       |     7 +-
  fluxer_app/src/features/app/domain_migration/DomainMigrationCore.ts                                                          |     2 +
@@ -1796,6 +1889,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/app/state/Updater.ts                                                                                 |     1 +
  fluxer_app/src/features/app/utils/AnimatedImageLoop.test.ts                                                                  |   179 +
  fluxer_app/src/features/app/utils/AnimatedImageLoop.ts                                                                       |   125 +
+ fluxer_app/src/features/app/utils/LimitResolverAdapter.ts                                                                    |     7 +-
  fluxer_app/src/features/auth/altcha/CaptchaInterceptor.test.ts                                                               |    50 +
  fluxer_app/src/features/auth/altcha/CaptchaInterceptor.ts                                                                    |    23 +-
  fluxer_app/src/features/auth/commands/AuthenticationCommands.test.ts                                                         |    71 +
@@ -1839,39 +1933,50 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/boost/components/GuildBoostActionButton.tsx                                                          |    28 +
  fluxer_app/src/features/boost/components/GuildBoostGoalRow.module.css                                                        |    94 +
  fluxer_app/src/features/boost/components/GuildBoostGoalRow.tsx                                                               |    92 +
- fluxer_app/src/features/boost/components/GuildBoostPanel.module.css                                                          |   106 +
- fluxer_app/src/features/boost/components/GuildBoostPanel.tsx                                                                 |   140 +
- fluxer_app/src/features/boost/components/GuildBoostPerks.tsx                                                                 |    59 +
- fluxer_app/src/features/boost/components/GuildBoostSurfaces.test.tsx                                                         |   331 +
+ fluxer_app/src/features/boost/components/GuildBoostLevelBadge.module.css                                                     |    12 +
+ fluxer_app/src/features/boost/components/GuildBoostLevelBadge.tsx                                                            |    25 +
+ fluxer_app/src/features/boost/components/GuildBoostPanel.module.css                                                          |   107 +
+ fluxer_app/src/features/boost/components/GuildBoostPanel.tsx                                                                 |   168 +
+ fluxer_app/src/features/boost/components/GuildBoostPerks.tsx                                                                 |   132 +
+ fluxer_app/src/features/boost/components/GuildBoostSurfaces.test.tsx                                                         |   417 +
  fluxer_app/src/features/boost/components/GuildBoostTab.module.css                                                            |   120 +
- fluxer_app/src/features/boost/components/GuildBoostTab.tsx                                                                   |   221 +
+ fluxer_app/src/features/boost/components/GuildBoostTab.tsx                                                                   |   241 +
  fluxer_app/src/features/boost/hooks/useGuildBoostAction.ts                                                                   |    37 +
  fluxer_app/src/features/boost/state/GuildBoosts.test.ts                                                                      |   223 +
  fluxer_app/src/features/boost/state/GuildBoosts.ts                                                                           |   163 +
- fluxer_app/src/features/boost/utils/GuildBoostLevels.test.ts                                                                 |    65 +
- fluxer_app/src/features/boost/utils/GuildBoostLevels.ts                                                                      |    61 +
- fluxer_app/src/features/boost/utils/GuildBoostMessages.ts                                                                    |    74 +
+ fluxer_app/src/features/boost/utils/GuildBoostLevels.test.ts                                                                 |   136 +
+ fluxer_app/src/features/boost/utils/GuildBoostLevels.ts                                                                      |    89 +
+ fluxer_app/src/features/boost/utils/GuildBoostMessages.ts                                                                    |   180 +
  fluxer_app/src/features/bots/components/DeveloperDocumentationButton.tsx                                                     |    24 +
  fluxer_app/src/features/bots/components/pages/BotsPage.module.css                                                            |    72 +
- fluxer_app/src/features/bots/components/pages/BotsPage.test.tsx                                                              |   162 +
+ fluxer_app/src/features/bots/components/pages/BotsPage.test.tsx                                                              |   175 +
  fluxer_app/src/features/bots/components/pages/BotsPage.tsx                                                                   |   151 +
  fluxer_app/src/features/bots/utils/BotMessageDescriptors.ts                                                                  |    16 +
  fluxer_app/src/features/channel/commands/ChannelCommands.ts                                                                  |     1 +
  fluxer_app/src/features/channel/components/AutocompleteEmoji.module.css                                                      |     2 +-
- fluxer_app/src/features/channel/components/ChannelHeader.module.css                                                          |     6 +
+ fluxer_app/src/features/channel/components/ChannelHeader.module.css                                                          |    20 +
  fluxer_app/src/features/channel/components/ChannelHeader.tsx                                                                 |    11 +
+ fluxer_app/src/features/channel/components/ChannelIndexPage.module.css                                                       |    30 +
+ fluxer_app/src/features/channel/components/ChannelMembers.tsx                                                                |    46 +-
+ fluxer_app/src/features/channel/components/ChannelMembers.visibleSubscription.test.tsx                                       |   203 +
  fluxer_app/src/features/channel/components/ChannelMessage.tsx                                                                |    13 +-
  fluxer_app/src/features/channel/components/ChannelMessages.module.css                                                        |     4 +-
  fluxer_app/src/features/channel/components/ChannelSearchResults.module.css                                                   |     2 +-
  fluxer_app/src/features/channel/components/CompactMessageLayout.tsx                                                          |    13 +
+ fluxer_app/src/features/channel/components/CrosspostCommunityCard.module.css                                                 |    17 +
  fluxer_app/src/features/channel/components/GifPicker.module.css                                                              |    14 +
+ fluxer_app/src/features/channel/components/GiftEmbed.module.css                                                              |    22 +
  fluxer_app/src/features/channel/components/GiftEmbed.test.tsx                                                                |   157 +
  fluxer_app/src/features/channel/components/GiftEmbed.tsx                                                                     |    30 +-
  fluxer_app/src/features/channel/components/GuildMembersPage.module.css                                                       |     2 +-
- fluxer_app/src/features/channel/components/MemberListContainer.module.css                                                    |     5 +
- fluxer_app/src/features/channel/components/MemberListItem.test.tsx                                                           |   111 +
- fluxer_app/src/features/channel/components/MemberListItem.tsx                                                                |   120 +-
+ fluxer_app/src/features/channel/components/InviteEmbed.module.css                                                            |     5 +
+ fluxer_app/src/features/channel/components/LexicalChannelTextareaContent.tsx                                                 |     2 +
+ fluxer_app/src/features/channel/components/MemberListContainer.module.css                                                    |    12 +
+ fluxer_app/src/features/channel/components/MemberListItem.module.css                                                         |    25 +
+ fluxer_app/src/features/channel/components/MemberListItem.test.tsx                                                           |   256 +
+ fluxer_app/src/features/channel/components/MemberListItem.tsx                                                                |   141 +-
  fluxer_app/src/features/channel/components/MemesPicker.module.css                                                            |     6 +-
+ fluxer_app/src/features/channel/components/MessageActionBar.module.css                                                       |     5 +
  fluxer_app/src/features/channel/components/MessageAttachments.tsx                                                            |     6 +
  fluxer_app/src/features/channel/components/MessageAuthorInfo.tsx                                                             |    13 +
  fluxer_app/src/features/channel/components/MessageAvatar.tsx                                                                 |     1 +
@@ -1880,12 +1985,15 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/channel/components/MessageComponents.test.tsx                                                        |   242 +
  fluxer_app/src/features/channel/components/MessageComponents.tsx                                                             |   109 +
  fluxer_app/src/features/channel/components/MessageReactions.module.css                                                       |    20 +-
+ fluxer_app/src/features/channel/components/MessageUsername.tsx                                                               |    13 +-
  fluxer_app/src/features/channel/components/MessageViewContext.ts                                                             |     5 +-
  fluxer_app/src/features/channel/components/PremiumUpsellBanner.tsx                                                           |     2 +-
  fluxer_app/src/features/channel/components/ReplyPreview.relationships.test.ts                                                |   285 +
  fluxer_app/src/features/channel/components/ReplyPreview.tsx                                                                  |    31 +-
+ fluxer_app/src/features/channel/components/RoleAppearance.test.tsx                                                           |   579 +
  fluxer_app/src/features/channel/components/SearchResultMessageList.test.tsx                                                  |   228 +
  fluxer_app/src/features/channel/components/SearchResultMessageList.tsx                                                       |    28 +-
+ fluxer_app/src/features/channel/components/UploadManager.tsx                                                                 |     7 +-
  fluxer_app/src/features/channel/components/UserMessage.previewAuthor.test.tsx                                                |   182 +
  fluxer_app/src/features/channel/components/UserMessage.tsx                                                                   |    32 +-
  fluxer_app/src/features/channel/components/VoiceMessageRecorder.teardown.test.tsx                                            |   442 +
@@ -1906,17 +2014,19 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/channel/components/channel_view/GuildChannelView.tsx                                                 |     4 +-
  fluxer_app/src/features/channel/components/direct_message/AddFriendForm.tsx                                                  |    16 +-
  fluxer_app/src/features/channel/components/direct_message/DMChannelView.module.css                                           |     6 +-
- fluxer_app/src/features/channel/components/direct_message/DMListItem.tsx                                                     |   384 +-
- fluxer_app/src/features/channel/components/direct_message/DMListPageItems.module.css                                         |    69 +
- fluxer_app/src/features/channel/components/direct_message/DMListPageItems.test.tsx                                           |   125 +
+ fluxer_app/src/features/channel/components/direct_message/DMListItem.gameActivity.test.tsx                                   |   194 +
+ fluxer_app/src/features/channel/components/direct_message/DMListItem.tsx                                                     |   412 +-
+ fluxer_app/src/features/channel/components/direct_message/DMListPageItems.module.css                                         |    94 +
+ fluxer_app/src/features/channel/components/direct_message/DMListPageItems.test.tsx                                           |   135 +
  fluxer_app/src/features/channel/components/direct_message/DMListPageItems.tsx                                                |   102 +
- fluxer_app/src/features/channel/components/direct_message/DMListPageItemsCss.test.ts                                         |    52 +
+ fluxer_app/src/features/channel/components/direct_message/DMListPageItemsCss.test.ts                                         |    69 +
  fluxer_app/src/features/channel/components/direct_message/DMPageFrame.module.css                                             |   119 +
  fluxer_app/src/features/channel/components/direct_message/DMPageFrame.tsx                                                    |   179 +
  fluxer_app/src/features/channel/components/direct_message/DMWelcomeSection.tsx                                               |    38 +-
- fluxer_app/src/features/channel/components/direct_message/DirectMessageList.module.css                                       |    11 +-
+ fluxer_app/src/features/channel/components/direct_message/DirectMessageList.module.css                                       |    21 +-
  fluxer_app/src/features/channel/components/direct_message/DirectMessageList.test.tsx                                         |   210 +
  fluxer_app/src/features/channel/components/direct_message/DirectMessageList.tsx                                              |   127 +-
+ fluxer_app/src/features/channel/components/embeds/ChannelEmbed.module.css                                                    |     8 +
  fluxer_app/src/features/channel/components/embeds/attachments/TextualAttachmentPreview.module.css                            |     2 +-
  fluxer_app/src/features/channel/components/embeds/media/EmbedVideo.module.css                                                |     2 +-
  fluxer_app/src/features/channel/components/embeds/media/GifIndicator.module.css                                              |     2 +-
@@ -1931,6 +2041,10 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/channel/components/modals/channel_tabs/channel_overview_tab/VoiceSettings.tsx                        |    42 +-
  fluxer_app/src/features/channel/components/modals/channel_tabs/channel_overview_tab/shared.ts                                |     1 +
  fluxer_app/src/features/channel/components/pickers/gif/GifPickerLoadingSkeletonGrid.tsx                                      |     5 +-
+ fluxer_app/src/features/channel/components/textarea/InputWrapper.module.css                                                  |    10 +
+ fluxer_app/src/features/channel/components/textarea/TextareaButton.module.css                                                |    21 +
+ fluxer_app/src/features/channel/components/textarea/TextareaInput.module.css                                                 |    12 +
+ fluxer_app/src/features/channel/components/useChannelComposerPaste.tsx                                                       |     2 +
  fluxer_app/src/features/channel/models/Channel.ts                                                                            |     5 +
  fluxer_app/src/features/channel/state/ChannelFrecency.ts                                                                     |     6 +-
  fluxer_app/src/features/channel/state/ChannelFrecencySync.test.ts                                                            |   182 +
@@ -1980,12 +2094,13 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/discovery/commands/DiscoveryJoinCommands.test.ts                                                     |    62 +
  fluxer_app/src/features/discovery/commands/DiscoveryJoinCommands.tsx                                                         |     6 +-
  fluxer_app/src/features/discovery/discovery/DiscoveryApps.test.tsx                                                           |   110 +
- fluxer_app/src/features/discovery/discovery/DiscoveryGuildCard.module.css                                                    |    13 +
+ fluxer_app/src/features/discovery/discovery/DiscoveryGuildCard.module.css                                                    |    60 +
  fluxer_app/src/features/discovery/discovery/DiscoveryPage.tsx                                                                |    19 +-
  fluxer_app/src/features/discovery/discovery/DiscoverySidebar.tsx                                                             |    21 +-
  fluxer_app/src/features/discovery/state/Discovery.ts                                                                         |    10 +
  fluxer_app/src/features/emoji/components/stickers/StickerGridItem.module.css                                                 |     4 +-
  fluxer_app/src/features/experiment/state/ExperimentAssignments.test.ts                                                       |    22 +
+ fluxer_app/src/features/expressions/components/ExpressionInfoCard.module.css                                                 |     7 +
  fluxer_app/src/features/expressions/components/modals/GiftAcceptModal.module.css                                             |    56 +
  fluxer_app/src/features/expressions/components/modals/GiftAcceptModal.test.tsx                                               |   195 +
  fluxer_app/src/features/expressions/components/modals/GiftAcceptModal.tsx                                                    |   140 +-
@@ -2022,7 +2137,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/feed/components/FeedLikers.module.css                                                                |    89 +
  fluxer_app/src/features/feed/components/FeedLikers.test.tsx                                                                  |   159 +
  fluxer_app/src/features/feed/components/FeedLikers.tsx                                                                       |   159 +
- fluxer_app/src/features/feed/components/FeedLinkPreview.module.css                                                           |   120 +
+ fluxer_app/src/features/feed/components/FeedLinkPreview.module.css                                                           |   131 +
  fluxer_app/src/features/feed/components/FeedLinkPreview.test.tsx                                                             |   280 +
  fluxer_app/src/features/feed/components/FeedLinkPreview.tsx                                                                  |    78 +
  fluxer_app/src/features/feed/components/FeedNotificationsButton.module.css                                                   |    33 +
@@ -2037,24 +2152,24 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/feed/components/FeedPollView.module.css                                                              |   170 +
  fluxer_app/src/features/feed/components/FeedPollView.test.tsx                                                                |   252 +
  fluxer_app/src/features/feed/components/FeedPollView.tsx                                                                     |   130 +
- fluxer_app/src/features/feed/components/FeedPostCard.module.css                                                              |   607 +
- fluxer_app/src/features/feed/components/FeedPostCard.test.tsx                                                                |   781 +
+ fluxer_app/src/features/feed/components/FeedPostCard.module.css                                                              |   629 +
+ fluxer_app/src/features/feed/components/FeedPostCard.test.tsx                                                                |   781 ++
  fluxer_app/src/features/feed/components/FeedPostCard.tsx                                                                     |   451 +
  fluxer_app/src/features/feed/components/FeedPostCardCss.test.ts                                                              |   206 +
  fluxer_app/src/features/feed/components/FeedPostContent.module.css                                                           |     9 +
  fluxer_app/src/features/feed/components/FeedPostContent.test.tsx                                                             |   164 +
  fluxer_app/src/features/feed/components/FeedPostContent.tsx                                                                  |    57 +
- fluxer_app/src/features/feed/components/FeedProfileAside.module.css                                                          |   121 +
+ fluxer_app/src/features/feed/components/FeedProfileAside.module.css                                                          |   122 +
  fluxer_app/src/features/feed/components/FeedProfileAside.test.tsx                                                            |   231 +
  fluxer_app/src/features/feed/components/FeedProfileAside.tsx                                                                 |   100 +
  fluxer_app/src/features/feed/components/FeedReplies.module.css                                                               |   103 +
  fluxer_app/src/features/feed/components/FeedReplies.test.tsx                                                                 |   212 +
  fluxer_app/src/features/feed/components/FeedReplies.tsx                                                                      |   179 +
  fluxer_app/src/features/feed/components/FeedReportModal.tsx                                                                  |   210 +
- fluxer_app/src/features/feed/components/FeedSuggestions.module.css                                                           |    99 +
- fluxer_app/src/features/feed/components/FeedSuggestions.test.tsx                                                             |   469 +
- fluxer_app/src/features/feed/components/FeedSuggestions.tsx                                                                  |   274 +
- fluxer_app/src/features/feed/components/FeedSuggestionsCss.test.ts                                                           |    56 +
+ fluxer_app/src/features/feed/components/FeedSuggestions.module.css                                                           |   208 +
+ fluxer_app/src/features/feed/components/FeedSuggestions.test.tsx                                                             |   474 +
+ fluxer_app/src/features/feed/components/FeedSuggestions.tsx                                                                  |   290 +
+ fluxer_app/src/features/feed/components/FeedSuggestionsCss.test.ts                                                           |   123 +
  fluxer_app/src/features/feed/components/FeedTimelineList.module.css                                                          |    97 +
  fluxer_app/src/features/feed/components/FeedTimelineList.test.tsx                                                            |   358 +
  fluxer_app/src/features/feed/components/FeedTimelineList.tsx                                                                 |   222 +
@@ -2064,7 +2179,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/feed/components/FeedVideo.test.tsx                                                                   |   211 +
  fluxer_app/src/features/feed/components/FeedVideo.tsx                                                                        |   166 +
  fluxer_app/src/features/feed/components/FeedVideoChunk.test.ts                                                               |    38 +
- fluxer_app/src/features/feed/components/FeedXLookCss.test.ts                                                                 |   125 +
+ fluxer_app/src/features/feed/components/FeedXLookCss.test.ts                                                                 |   126 +
  fluxer_app/src/features/feed/components/ProfilePostsButton.test.tsx                                                          |    75 +
  fluxer_app/src/features/feed/components/ProfilePostsButton.tsx                                                               |    50 +
  fluxer_app/src/features/feed/components/pages/FeedPage.module.css                                                            |   170 +
@@ -2113,22 +2228,26 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/forum/components/settings/ForumOverviewTab.test.tsx                                                  |   108 +
  fluxer_app/src/features/forum/components/settings/ForumOverviewTab.tsx                                                       |    26 +-
  fluxer_app/src/features/game_activity/components/GameActivityDisplay.module.css                                              |    29 +
- fluxer_app/src/features/game_activity/components/GameActivityDisplay.tsx                                                     |   109 +
+ fluxer_app/src/features/game_activity/components/GameActivityDisplay.tsx                                                     |   102 +
+ fluxer_app/src/features/game_activity/components/GameActivityRowStatus.module.css                                            |    21 +
+ fluxer_app/src/features/game_activity/components/GameActivityRowStatus.tsx                                                   |    53 +
  fluxer_app/src/features/game_activity/components/GameActivitySettingsTab.module.css                                          |    44 +
- fluxer_app/src/features/game_activity/components/GameActivitySettingsTab.tsx                                                 |   274 +
- fluxer_app/src/features/game_activity/hooks/useGameActivity.ts                                                               |    20 +
+ fluxer_app/src/features/game_activity/components/GameActivitySettingsTab.tsx                                                 |   262 +
+ fluxer_app/src/features/game_activity/hooks/useGameActivity.ts                                                               |    41 +
  fluxer_app/src/features/game_activity/state/GameActivityMinuteClock.ts                                                       |    58 +
- fluxer_app/src/features/game_activity/state/GameActivitySettings.ts                                                          |    55 +
- fluxer_app/src/features/game_activity/state/GameActivityStore.ts                                                             |   114 +
+ fluxer_app/src/features/game_activity/state/GameActivitySettings.ts                                                          |    35 +
+ fluxer_app/src/features/game_activity/state/GameActivityStore.ts                                                             |   149 +
  fluxer_app/src/features/game_activity/tests/DesktopGameActivityBridge.test.ts                                                |   465 +
  fluxer_app/src/features/game_activity/tests/GameActivityClock.test.ts                                                        |   136 +
- fluxer_app/src/features/game_activity/tests/GameActivityDisplay.test.tsx                                                     |   157 +
+ fluxer_app/src/features/game_activity/tests/GameActivityDisplay.test.tsx                                                     |   156 +
+ fluxer_app/src/features/game_activity/tests/GameActivityGuildDelete.test.ts                                                  |    68 +
  fluxer_app/src/features/game_activity/tests/GameActivityProducer.test.ts                                                     |   161 +
- fluxer_app/src/features/game_activity/tests/GameActivitySettings.test.tsx                                                    |   410 +
- fluxer_app/src/features/game_activity/tests/GameActivitySettingsSnapshot.test.ts                                             |   222 +
- fluxer_app/src/features/game_activity/tests/GameActivityStore.test.ts                                                        |   243 +
- fluxer_app/src/features/game_activity/tests/ProfileGameActivitySharing.test.ts                                               |   185 +
- fluxer_app/src/features/game_activity/tests/useGameActivity.test.tsx                                                         |    61 +
+ fluxer_app/src/features/game_activity/tests/GameActivityRowStatus.test.tsx                                                   |    96 +
+ fluxer_app/src/features/game_activity/tests/GameActivitySettings.test.tsx                                                    |   418 +
+ fluxer_app/src/features/game_activity/tests/GameActivitySettingsSnapshot.test.ts                                             |   360 +
+ fluxer_app/src/features/game_activity/tests/GameActivityStore.test.ts                                                        |   341 +
+ fluxer_app/src/features/game_activity/tests/ProfileGameActivitySharing.test.ts                                               |   186 +
+ fluxer_app/src/features/game_activity/tests/useGameActivity.test.tsx                                                         |   103 +
  fluxer_app/src/features/game_activity/utils/DesktopGameActivityBridge.ts                                                     |   451 +
  fluxer_app/src/features/game_activity/utils/GameIconAssets.ts                                                                |   455 +
  fluxer_app/src/features/game_activity/utils/GameIconUrls.test.ts                                                             |    46 +
@@ -2144,9 +2263,9 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/game_overlay/utils/GameOverlayModel.ts                                                               |    63 +
  fluxer_app/src/features/game_overlay/utils/GameOverlaySupport.ts                                                             |     8 +
  fluxer_app/src/features/gateway/events/EventRouter.test.ts                                                                   |    33 +
- fluxer_app/src/features/gateway/events/EventRouter.ts                                                                        |    13 +
+ fluxer_app/src/features/gateway/events/EventRouter.ts                                                                        |    18 +
  fluxer_app/src/features/gateway/events/GatewayReady.ts                                                                       |    23 +-
- fluxer_app/src/features/gateway/events/GatewayReadyUsernameConfig.test.ts                                                    |   221 +
+ fluxer_app/src/features/gateway/events/GatewayReadyUsernameConfig.test.ts                                                    |   222 +
  fluxer_app/src/features/gateway/events/GatewayRolloutUpdate.test.ts                                                          |   133 +
  fluxer_app/src/features/gateway/events/GatewayRolloutUpdate.ts                                                               |    10 +
  fluxer_app/src/features/gateway/snapshot/FeedSnapshot.test.ts                                                                |   843 ++
@@ -2156,72 +2275,86 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/gateway/snapshot/SnapshotHydration.ts                                                                |    44 +-
  fluxer_app/src/features/gateway/snapshot/SnapshotReducer.ts                                                                  |    19 +
  fluxer_app/src/features/gateway/snapshot/SnapshotSync.ts                                                                     |    20 +
- fluxer_app/src/features/gateway/transport/ForegroundGatewayDispatchProcessor.ts                                              |     2 +
+ fluxer_app/src/features/gateway/transport/ForegroundGatewayDispatchProcessor.ts                                              |     3 +
  fluxer_app/src/features/gateway/transport/GatewayConnectionAuthFailure.test.ts                                               |    25 +-
  fluxer_app/src/features/gateway/transport/GatewayDispatchScheduling.test.ts                                                  |    24 +
  fluxer_app/src/features/gateway/transport/GatewayDispatchScheduling.ts                                                       |     4 +-
- fluxer_app/src/features/gateway/transport/GatewayGameActivityIntegration.test.ts                                             |   264 +
+ fluxer_app/src/features/gateway/transport/GatewayGameActivityIntegration.test.ts                                             |   274 +
  fluxer_app/src/features/gateway/transport/GatewaySessionPool.test.ts                                                         |    15 +-
- fluxer_app/src/features/gateway/transport/GatewaySessionPool.ts                                                              |    43 +-
+ fluxer_app/src/features/gateway/transport/GatewaySessionPool.ts                                                              |    38 +-
  fluxer_app/src/features/gateway/transport/GatewaySocket.test.ts                                                              |    84 +
- fluxer_app/src/features/gateway/transport/GatewaySocket.ts                                                                   |    13 +-
+ fluxer_app/src/features/gateway/transport/GatewaySocket.ts                                                                   |    16 +-
  fluxer_app/src/features/gateway/transport/GatewaySocketUsernameError.test.ts                                                 |    66 +
- fluxer_app/src/features/gateway/transport/PooledGatewayConnection.ts                                                         |    24 +-
+ fluxer_app/src/features/gateway/transport/PooledGatewayConnection.ts                                                         |    30 +-
  fluxer_app/src/features/gateway/transport/PooledGatewayConnectionDispatch.test.ts                                            |     4 +-
  fluxer_app/src/features/gateway/types/GatewayPresenceTypes.ts                                                                |     5 +
  fluxer_app/src/features/gateway/types/GatewayRolloutTypes.ts                                                                 |     6 +
+ fluxer_app/src/features/gateway/types/GatewayVoiceTypes.ts                                                                   |     1 +
  fluxer_app/src/features/gift/commands/GiftCommands.test.ts                                                                   |   158 +
  fluxer_app/src/features/gift/commands/GiftCommands.tsx                                                                       |    80 +-
  fluxer_app/src/features/gift/state/Gifts.ts                                                                                  |    24 +-
  fluxer_app/src/features/gift/utils/GiftCodeUtils.test.ts                                                                     |    21 +
  fluxer_app/src/features/gift/utils/GiftCodeUtils.ts                                                                          |    21 +-
  fluxer_app/src/features/gift/utils/GiftUtils.ts                                                                              |    26 +-
- fluxer_app/src/features/guild/commands/GuildCommands.ts                                                                      |     2 +
+ fluxer_app/src/features/guild/commands/GuildCommands.ts                                                                      |    22 +-
  fluxer_app/src/features/guild/components/GuildBadge.module.css                                                               |     9 +
+ fluxer_app/src/features/guild/components/RoleAppearance.module.css                                                           |    26 +
+ fluxer_app/src/features/guild/components/RoleAppearance.tsx                                                                  |    95 +
  fluxer_app/src/features/guild/components/modals/AddGuildModal.tsx                                                            |     5 +-
  fluxer_app/src/features/guild/components/modals/guild_tabs/GuildModerationTab.test.tsx                                       |   135 +
  fluxer_app/src/features/guild/components/modals/guild_tabs/GuildModerationTab.tsx                                            |   109 +-
- fluxer_app/src/features/guild/components/popouts/GuildHeaderPopout.module.css                                                |     5 +
+ fluxer_app/src/features/guild/components/modals/guild_tabs/GuildRolesTab.tsx                                                 |    19 +-
+ fluxer_app/src/features/guild/components/modals/guild_tabs/GuildRolesTabEntitlements.test.ts                                 |    86 +
+ fluxer_app/src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildBannerUploadField.tsx              |    50 +-
+ fluxer_app/src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildBoostAssetLocks.test.tsx           |   447 +
+ fluxer_app/src/features/guild/components/modals/guild_tabs/guild_overview_tab/fields/GuildIconUploadField.tsx                |    36 +-
+ fluxer_app/src/features/guild/components/modals/guild_tabs/guild_overview_tab/hooks/useGuildImageAssetField.tsx              |    11 +-
+ fluxer_app/src/features/guild/components/modals/guild_tabs/guild_roles_tab/RoleEditor.tsx                                    |   103 +
+ fluxer_app/src/features/guild/components/modals/guild_tabs/guild_roles_tab/shared.ts                                         |     6 +
+ fluxer_app/src/features/guild/components/popouts/GuildHeaderPopout.module.css                                                |    10 +
  fluxer_app/src/features/guild/components/popouts/GuildHeaderPopout.tsx                                                       |    16 +
+ fluxer_app/src/features/guild/events/GuildDelete.ts                                                                          |     2 +
  fluxer_app/src/features/guild/models/Guild.test.ts                                                                           |    46 +
  fluxer_app/src/features/guild/models/Guild.ts                                                                                |    14 +
+ fluxer_app/src/features/guild/models/GuildRole.ts                                                                            |    15 +
+ fluxer_app/src/features/guild/models/GuildRoleAppearance.test.ts                                                             |   108 +
  fluxer_app/src/features/guild/state/GuildMatureContentAgree.test.ts                                                          |    25 +-
  fluxer_app/src/features/guild/state/GuildMatureContentAgree.ts                                                               |    18 +-
- fluxer_app/src/features/i18n/locales/ar/messages.po                                                                          |  6466 ++++++--
+ fluxer_app/src/features/i18n/locales/ar/messages.po                                                                          |  7554 +++++++---
  fluxer_app/src/features/i18n/locales/auto-i18n-reviewed-unchanged.json                                                       |  3821 +----
- fluxer_app/src/features/i18n/locales/bg/messages.po                                                                          |  6468 ++++++--
- fluxer_app/src/features/i18n/locales/cs/messages.po                                                                          |  6466 ++++++--
- fluxer_app/src/features/i18n/locales/da/messages.po                                                                          |  6464 ++++++--
- fluxer_app/src/features/i18n/locales/de/messages.po                                                                          |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/el/messages.po                                                                          |  6466 ++++++--
- fluxer_app/src/features/i18n/locales/en-GB/messages.po                                                                       |  6460 ++++++--
- fluxer_app/src/features/i18n/locales/en-US/messages.po                                                                       |  6460 ++++++--
- fluxer_app/src/features/i18n/locales/es-419/messages.po                                                                      |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/es-ES/messages.po                                                                       |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/fi/messages.po                                                                          |  6460 ++++++--
- fluxer_app/src/features/i18n/locales/fr/messages.po                                                                          |  6464 ++++++--
- fluxer_app/src/features/i18n/locales/he/messages.po                                                                          |  6472 ++++++--
- fluxer_app/src/features/i18n/locales/hi/messages.po                                                                          |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/hr/messages.po                                                                          |  6466 ++++++--
- fluxer_app/src/features/i18n/locales/hu/messages.po                                                                          |  6468 ++++++--
- fluxer_app/src/features/i18n/locales/id/messages.po                                                                          |  6464 ++++++--
- fluxer_app/src/features/i18n/locales/it/messages.po                                                                          |  6466 ++++++--
- fluxer_app/src/features/i18n/locales/ja/messages.po                                                                          |  6468 ++++++--
- fluxer_app/src/features/i18n/locales/ko/messages.po                                                                          |  6466 ++++++--
- fluxer_app/src/features/i18n/locales/lt/messages.po                                                                          |  6468 ++++++--
- fluxer_app/src/features/i18n/locales/nl/messages.po                                                                          |  6464 ++++++--
- fluxer_app/src/features/i18n/locales/no/messages.po                                                                          |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/pl/messages.po                                                                          |  6468 ++++++--
- fluxer_app/src/features/i18n/locales/pt-BR/messages.po                                                                       |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/ro/messages.po                                                                          |  6464 ++++++--
- fluxer_app/src/features/i18n/locales/ru/messages.po                                                                          |  6460 ++++++--
- fluxer_app/src/features/i18n/locales/sv-SE/messages.po                                                                       |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/th/messages.po                                                                          |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/tr/messages.po                                                                          |  6500 ++++++--
- fluxer_app/src/features/i18n/locales/uk/messages.po                                                                          |  6466 ++++++--
- fluxer_app/src/features/i18n/locales/vi/messages.po                                                                          |  6458 ++++++--
- fluxer_app/src/features/i18n/locales/zh-CN/messages.po                                                                       |  6462 ++++++--
- fluxer_app/src/features/i18n/locales/zh-TW/messages.po                                                                       |  6458 ++++++--
+ fluxer_app/src/features/i18n/locales/bg/messages.po                                                                          |  7556 +++++++---
+ fluxer_app/src/features/i18n/locales/cs/messages.po                                                                          |  7554 +++++++---
+ fluxer_app/src/features/i18n/locales/da/messages.po                                                                          |  7552 +++++++---
+ fluxer_app/src/features/i18n/locales/de/messages.po                                                                          |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/el/messages.po                                                                          |  7554 +++++++---
+ fluxer_app/src/features/i18n/locales/en-GB/messages.po                                                                       |  7548 +++++++---
+ fluxer_app/src/features/i18n/locales/en-US/messages.po                                                                       |  7548 +++++++---
+ fluxer_app/src/features/i18n/locales/es-419/messages.po                                                                      |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/es-ES/messages.po                                                                       |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/fi/messages.po                                                                          |  7548 +++++++---
+ fluxer_app/src/features/i18n/locales/fr/messages.po                                                                          |  7552 +++++++---
+ fluxer_app/src/features/i18n/locales/he/messages.po                                                                          |  7560 +++++++---
+ fluxer_app/src/features/i18n/locales/hi/messages.po                                                                          |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/hr/messages.po                                                                          |  7554 +++++++---
+ fluxer_app/src/features/i18n/locales/hu/messages.po                                                                          |  7556 +++++++---
+ fluxer_app/src/features/i18n/locales/id/messages.po                                                                          |  7552 +++++++---
+ fluxer_app/src/features/i18n/locales/it/messages.po                                                                          |  7554 +++++++---
+ fluxer_app/src/features/i18n/locales/ja/messages.po                                                                          |  7556 +++++++---
+ fluxer_app/src/features/i18n/locales/ko/messages.po                                                                          |  7554 +++++++---
+ fluxer_app/src/features/i18n/locales/lt/messages.po                                                                          |  7556 +++++++---
+ fluxer_app/src/features/i18n/locales/nl/messages.po                                                                          |  7552 +++++++---
+ fluxer_app/src/features/i18n/locales/no/messages.po                                                                          |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/pl/messages.po                                                                          |  7556 +++++++---
+ fluxer_app/src/features/i18n/locales/pt-BR/messages.po                                                                       |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/ro/messages.po                                                                          |  7552 +++++++---
+ fluxer_app/src/features/i18n/locales/ru/messages.po                                                                          |  7548 +++++++---
+ fluxer_app/src/features/i18n/locales/sv-SE/messages.po                                                                       |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/th/messages.po                                                                          |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/tr/messages.po                                                                          |  7588 +++++++---
+ fluxer_app/src/features/i18n/locales/uk/messages.po                                                                          |  7554 +++++++---
+ fluxer_app/src/features/i18n/locales/vi/messages.po                                                                          |  7546 +++++++---
+ fluxer_app/src/features/i18n/locales/zh-CN/messages.po                                                                       |  7550 +++++++---
+ fluxer_app/src/features/i18n/locales/zh-TW/messages.po                                                                       |  7546 +++++++---
  fluxer_app/src/features/inbox/commands/FeedNotificationCommands.test.ts                                                      |   412 +
  fluxer_app/src/features/inbox/commands/FeedNotificationCommands.ts                                                           |   119 +
  fluxer_app/src/features/inbox/components/FeedActivityContent.module.css                                                      |   128 +
@@ -2239,23 +2372,30 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/invite/utils/InviteUtils.ts                                                                          |    12 +-
  fluxer_app/src/features/mature_content/utils/MatureContentSettingsUtils.test.ts                                              |    96 +
  fluxer_app/src/features/mature_content/utils/MatureContentSettingsUtils.ts                                                   |    29 +
+ fluxer_app/src/features/member/models/GuildMember.ts                                                                         |    38 +-
  fluxer_app/src/features/member/state/GuildMembers.eviction.test.ts                                                           |   481 +
  fluxer_app/src/features/member/state/GuildMembers.ts                                                                         |   248 +-
  fluxer_app/src/features/messaging/commands/MessageCommands.tsx                                                               |     2 +
  fluxer_app/src/features/messaging/commands/MessageComponentCommands.test.ts                                                  |   111 +
  fluxer_app/src/features/messaging/commands/MessageComponentCommands.ts                                                       |    32 +
- fluxer_app/src/features/messaging/components/alerts/FileSizeTooLargeModal.tsx                                                |     4 +-
+ fluxer_app/src/features/messaging/components/alerts/FileSizeTooLargeModal.tsx                                                |    20 +-
+ fluxer_app/src/features/messaging/components/embeds/embed_card/EmbedCard.module.css                                          |    12 +
  fluxer_app/src/features/messaging/components/modals/ForwardMessagePreview.module.css                                         |     2 +-
  fluxer_app/src/features/messaging/components/modals/media_modal/pan_zoom/usePanZoomSurface.ts                                |     8 +-
  fluxer_app/src/features/messaging/components/popouts/InboxPopout.test.tsx                                                    |    93 +
  fluxer_app/src/features/messaging/components/popouts/InboxPopout.tsx                                                         |    29 +
  fluxer_app/src/features/messaging/models/MessagingMessage.test.ts                                                            |   109 +
  fluxer_app/src/features/messaging/models/MessagingMessage.ts                                                                 |    21 +-
+ fluxer_app/src/features/messaging/state/MessageQueue.tsx                                                                     |     7 +-
  fluxer_app/src/features/messaging/state/MessageQueueAccountTransition.test.ts                                                |    14 +-
  fluxer_app/src/features/messaging/state/MessageReferences.test.ts                                                            |   916 ++
  fluxer_app/src/features/messaging/state/MessageReferences.ts                                                                 |   295 +-
  fluxer_app/src/features/messaging/state/MessagingMessagesAccountTransition.test.ts                                           |     2 +
  fluxer_app/src/features/messaging/state/MessagingMessagesViewGeneration.test.ts                                              |     2 +
+ fluxer_app/src/features/messaging/utils/AttachmentUtils.test.ts                                                              |   176 +
+ fluxer_app/src/features/messaging/utils/AttachmentUtils.ts                                                                   |     5 +-
+ fluxer_app/src/features/messaging/utils/FileUploadUtils.test.ts                                                              |    89 +
+ fluxer_app/src/features/messaging/utils/FileUploadUtils.ts                                                                   |     2 +-
  fluxer_app/src/features/messaging/utils/MessageComponentReplies.test.ts                                                      |    20 +
  fluxer_app/src/features/messaging/utils/MessageComponentReplies.ts                                                           |    45 +
  fluxer_app/src/features/messaging/utils/MessageGroupingUtils.ts                                                              |     4 +-
@@ -2275,6 +2415,16 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/moderation/components/modals/BanMemberModal.tsx                                                      |    29 +-
  fluxer_app/src/features/moderation/components/pages/ReportPage.module.css                                                    |     2 +-
  fluxer_app/src/features/moderation/constants/BanModalMedia.ts                                                                |     6 +-
+ fluxer_app/src/features/name_style/GuildNameStyle.test.ts                                                                    |    40 +
+ fluxer_app/src/features/name_style/GuildNameStyle.ts                                                                         |    18 +
+ fluxer_app/src/features/name_style/NameStyle.test.ts                                                                         |   158 +
+ fluxer_app/src/features/name_style/NameStyle.ts                                                                              |   109 +
+ fluxer_app/src/features/name_style/NameStyleFontLoader.ts                                                                    |    19 +
+ fluxer_app/src/features/name_style/NameStyleFonts.ts                                                                         |    15 +
+ fluxer_app/src/features/name_style/components/NameStyleText.module.css                                                       |    43 +
+ fluxer_app/src/features/name_style/components/NameStyleText.test.tsx                                                         |    45 +
+ fluxer_app/src/features/name_style/components/NameStyleText.tsx                                                              |    66 +
+ fluxer_app/src/features/name_style/testing/CssModuleSheet.ts                                                                 |    39 +
  fluxer_app/src/features/navigation/utils/DeepLinkUtils.profilePage.test.ts                                                   |    84 +
  fluxer_app/src/features/navigation/utils/DeepLinkUtils.ts                                                                    |    31 +-
  fluxer_app/src/features/navigation/utils/FeedSectionPages.test.ts                                                            |    37 +
@@ -2323,7 +2473,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/premium/commands/PremiumCommands.ts                                                                  |    31 +-
  fluxer_app/src/features/premium/commands/PremiumModalCommands.test.tsx                                                       |   132 +
  fluxer_app/src/features/premium/commands/PremiumModalCommands.tsx                                                            |    26 +-
- fluxer_app/src/features/premium/components/PremiumCompareTable.module.css                                                    |   241 +
+ fluxer_app/src/features/premium/components/PremiumCompareTable.module.css                                                    |   250 +
  fluxer_app/src/features/premium/components/PremiumCompareTable.test.tsx                                                      |   182 +
  fluxer_app/src/features/premium/components/PremiumCompareTable.tsx                                                           |   227 +
  fluxer_app/src/features/premium/components/PremiumFaq.module.css                                                             |    78 +
@@ -2336,24 +2486,25 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/premium/components/PremiumPackages.module.css                                                        |    77 +
  fluxer_app/src/features/premium/components/PremiumPackages.test.tsx                                                          |   175 +
  fluxer_app/src/features/premium/components/PremiumPackages.tsx                                                               |    94 +
- fluxer_app/src/features/premium/components/PremiumPerkTiles.module.css                                                       |   387 +
- fluxer_app/src/features/premium/components/PremiumPerkTiles.test.tsx                                                         |   354 +
- fluxer_app/src/features/premium/components/PremiumPerkTiles.tsx                                                              |   374 +
- fluxer_app/src/features/premium/components/PremiumPlanCard.module.css                                                        |   176 +
- fluxer_app/src/features/premium/components/PremiumPlanCard.test.tsx                                                          |   222 +
- fluxer_app/src/features/premium/components/PremiumPlanCard.tsx                                                               |   173 +
+ fluxer_app/src/features/premium/components/PremiumPerkTiles.module.css                                                       |   384 +
+ fluxer_app/src/features/premium/components/PremiumPerkTiles.test.tsx                                                         |   451 +
+ fluxer_app/src/features/premium/components/PremiumPerkTiles.tsx                                                              |   420 +
+ fluxer_app/src/features/premium/components/PremiumPlanCard.module.css                                                        |   274 +
+ fluxer_app/src/features/premium/components/PremiumPlanCard.test.tsx                                                          |   241 +
+ fluxer_app/src/features/premium/components/PremiumPlanCard.tsx                                                               |   223 +
  fluxer_app/src/features/premium/components/PremiumStatusCard.module.css                                                      |    58 +
  fluxer_app/src/features/premium/components/PremiumStatusCard.test.tsx                                                        |   122 +
  fluxer_app/src/features/premium/components/PremiumStatusCard.tsx                                                             |    77 +
- fluxer_app/src/features/premium/components/PremiumSurface.module.css                                                         |   110 +
+ fluxer_app/src/features/premium/components/PremiumSurface.module.css                                                         |   154 +
  fluxer_app/src/features/premium/components/pages/PremiumCallbackPage.test.tsx                                                |   130 +
  fluxer_app/src/features/premium/components/pages/PremiumCallbackPage.tsx                                                     |    46 +-
  fluxer_app/src/features/premium/components/pages/PremiumPage.module.css                                                      |   227 +
- fluxer_app/src/features/premium/components/pages/PremiumPage.test.tsx                                                        |   401 +
+ fluxer_app/src/features/premium/components/pages/PremiumPage.test.tsx                                                        |   464 +
  fluxer_app/src/features/premium/components/pages/PremiumPage.tsx                                                             |   233 +
- fluxer_app/src/features/premium/components/pages/PremiumPageSections.tsx                                                     |   191 +
+ fluxer_app/src/features/premium/components/pages/PremiumPageSections.tsx                                                     |   186 +
  fluxer_app/src/features/premium/components/plutonium_page/PlutoniumPage.tsx                                                  |    41 +-
  fluxer_app/src/features/premium/components/plutonium_page/PlutoniumPageComparison.tsx                                        |   204 +-
+ fluxer_app/src/features/premium/components/plutonium_page/PlutoniumPageLinkCard.module.css                                   |     6 +
  fluxer_app/src/features/premium/components/plutonium_page/PlutoniumPageMedia.ts                                              |    89 +-
  fluxer_app/src/features/premium/components/plutonium_page/PlutoniumPageMessages.ts                                           |    27 +-
  fluxer_app/src/features/premium/components/plutonium_page/PlutoniumPageShowcase.tsx                                          |    54 +-
@@ -2364,11 +2515,13 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/premium/utils/PremiumCompareRows.test.ts                                                             |   101 +
  fluxer_app/src/features/premium/utils/PremiumCompareRows.ts                                                                  |   171 +
  fluxer_app/src/features/premium/utils/PremiumMessageDescriptors.ts                                                           |    20 +-
- fluxer_app/src/features/premium/utils/PremiumPlanSavings.test.ts                                                             |    62 +
- fluxer_app/src/features/premium/utils/PremiumPlanSavings.ts                                                                  |    29 +
+ fluxer_app/src/features/premium/utils/PremiumPlanSavings.test.ts                                                             |    54 +
+ fluxer_app/src/features/premium/utils/PremiumPlanSavings.ts                                                                  |    24 +
  fluxer_app/src/features/premium/utils/PremiumUtils.test.ts                                                                   |    16 +-
  fluxer_app/src/features/premium/utils/PremiumUtils.ts                                                                        |    13 +-
  fluxer_app/src/features/presence/events/PresenceUpdateBulk.ts                                                                |     7 +-
+ fluxer_app/src/features/presence/state/MemberPresenceSubscription.test.ts                                                    |    86 +
+ fluxer_app/src/features/presence/state/MemberPresenceSubscription.ts                                                         |    49 +-
  fluxer_app/src/features/presence/state/Presence.ts                                                                           |     8 +
  fluxer_app/src/features/presence/state/PresenceGameActivity.test.ts                                                          |    96 +
  fluxer_app/src/features/read_state/state/EveryoneMentionPath.test.ts                                                         |   375 +
@@ -2380,9 +2533,9 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/referral/utils/ReferralCodeStorage.test.ts                                                           |    46 +
  fluxer_app/src/features/referral/utils/ReferralCodeStorage.ts                                                                |    46 +
  fluxer_app/src/features/relationship/commands/RelationshipCommands.ts                                                        |     9 +-
- fluxer_app/src/features/relationship/events/RelationshipAdd.ts                                                               |     2 +
+ fluxer_app/src/features/relationship/events/RelationshipAdd.ts                                                               |     3 +
  fluxer_app/src/features/relationship/events/RelationshipRemove.ts                                                            |     2 +
- fluxer_app/src/features/relationship/events/RelationshipUpdate.ts                                                            |     2 +
+ fluxer_app/src/features/relationship/events/RelationshipUpdate.ts                                                            |     3 +
  fluxer_app/src/features/relationship/state/Relationships.ts                                                                  |     6 +-
  fluxer_app/src/features/roster/commands/GuildRosterCommands.ts                                                               |    36 +
  fluxer_app/src/features/roster/components/GuildRosterTab.module.css                                                          |    68 +
@@ -2395,7 +2548,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/shop/commands/ShopCommands.test.ts                                                                   |    33 +
  fluxer_app/src/features/shop/commands/ShopCommands.ts                                                                        |    39 +
  fluxer_app/src/features/shop/components/ShopBundleCard.test.tsx                                                              |   461 +
- fluxer_app/src/features/shop/components/ShopBundleCard.tsx                                                                   |   251 +
+ fluxer_app/src/features/shop/components/ShopBundleCard.tsx                                                                   |   252 +
  fluxer_app/src/features/shop/components/ShopCollectionSection.test.tsx                                                       |   161 +
  fluxer_app/src/features/shop/components/ShopCollectionSection.tsx                                                            |   137 +
  fluxer_app/src/features/shop/components/ShopCountdown.module.css                                                             |    32 +
@@ -2404,12 +2557,12 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/shop/components/ShopCurrencyNote.tsx                                                                 |    26 +
  fluxer_app/src/features/shop/components/ShopEquippedSuccess.module.css                                                       |    78 +
  fluxer_app/src/features/shop/components/ShopEquippedSuccess.tsx                                                              |    96 +
- fluxer_app/src/features/shop/components/ShopItemCard.module.css                                                              |   300 +
+ fluxer_app/src/features/shop/components/ShopItemCard.module.css                                                              |   402 +
  fluxer_app/src/features/shop/components/ShopItemCard.test.tsx                                                                |   413 +
  fluxer_app/src/features/shop/components/ShopItemCard.tsx                                                                     |   236 +
- fluxer_app/src/features/shop/components/ShopItemStage.module.css                                                             |   262 +
- fluxer_app/src/features/shop/components/ShopItemStage.test.tsx                                                               |   411 +
- fluxer_app/src/features/shop/components/ShopItemStage.tsx                                                                    |   231 +
+ fluxer_app/src/features/shop/components/ShopItemStage.module.css                                                             |   304 +
+ fluxer_app/src/features/shop/components/ShopItemStage.test.tsx                                                               |   430 +
+ fluxer_app/src/features/shop/components/ShopItemStage.tsx                                                                    |   252 +
  fluxer_app/src/features/shop/components/ShopPrice.module.css                                                                 |    13 +
  fluxer_app/src/features/shop/components/ShopPrice.tsx                                                                        |    84 +
  fluxer_app/src/features/shop/components/ShopPriceLine.module.css                                                             |   146 +
@@ -2418,11 +2571,11 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/shop/components/ShopRedeemField.module.css                                                           |    96 +
  fluxer_app/src/features/shop/components/ShopRedeemField.test.tsx                                                             |   134 +
  fluxer_app/src/features/shop/components/ShopRedeemField.tsx                                                                  |   165 +
- fluxer_app/src/features/shop/components/ShopSetArt.module.css                                                                |   121 +
- fluxer_app/src/features/shop/components/ShopSetArt.tsx                                                                       |   132 +
+ fluxer_app/src/features/shop/components/ShopSetArt.module.css                                                                |   163 +
+ fluxer_app/src/features/shop/components/ShopSetArt.tsx                                                                       |   133 +
  fluxer_app/src/features/shop/components/ShopSetView.test.tsx                                                                 |   112 +
  fluxer_app/src/features/shop/components/ShopSetView.tsx                                                                      |   115 +
- fluxer_app/src/features/shop/components/ShopTab.module.css                                                                   |   348 +
+ fluxer_app/src/features/shop/components/ShopTab.module.css                                                                   |   388 +
  fluxer_app/src/features/shop/components/ShopTab.test.tsx                                                                     |   404 +
  fluxer_app/src/features/shop/components/ShopTab.tsx                                                                          |   237 +
  fluxer_app/src/features/shop/components/modals/ShopBundleDetailModal.test.tsx                                                |   184 +
@@ -2430,7 +2583,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/shop/components/modals/ShopCheckoutModal.module.css                                                  |   339 +
  fluxer_app/src/features/shop/components/modals/ShopCheckoutModal.test.tsx                                                    |   632 +
  fluxer_app/src/features/shop/components/modals/ShopCheckoutModal.tsx                                                         |   842 ++
- fluxer_app/src/features/shop/components/modals/ShopItemDetailModal.module.css                                                |   202 +
+ fluxer_app/src/features/shop/components/modals/ShopItemDetailModal.module.css                                                |   217 +
  fluxer_app/src/features/shop/components/modals/ShopItemDetailModal.test.tsx                                                  |   247 +
  fluxer_app/src/features/shop/components/modals/ShopItemDetailModal.tsx                                                       |   239 +
  fluxer_app/src/features/shop/components/pages/ShopPage.module.css                                                            |     8 +
@@ -2451,8 +2604,8 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/shop/state/ShopCatalog.test.ts                                                                       |   323 +
  fluxer_app/src/features/shop/state/ShopCatalog.ts                                                                            |   198 +
  fluxer_app/src/features/shop/utils/ShopAvailability.ts                                                                       |     9 +
- fluxer_app/src/features/shop/utils/ShopCollections.test.ts                                                                   |   118 +
- fluxer_app/src/features/shop/utils/ShopCollections.ts                                                                        |    42 +
+ fluxer_app/src/features/shop/utils/ShopCollections.test.ts                                                                   |   130 +
+ fluxer_app/src/features/shop/utils/ShopCollections.ts                                                                        |    46 +
  fluxer_app/src/features/shop/utils/ShopEntries.ts                                                                            |    21 +
  fluxer_app/src/features/shop/utils/ShopItemAction.test.ts                                                                    |   136 +
  fluxer_app/src/features/shop/utils/ShopItemAction.ts                                                                         |    80 +
@@ -2555,45 +2708,61 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/theme/styles/AttachmentSingleMedia.module.css                                                        |     2 +-
  fluxer_app/src/features/theme/styles/Markup.module.css                                                                       |     7 +
  fluxer_app/src/features/theme/styles/MarkupAnsiBlinkCss.test.ts                                                              |    29 +
- fluxer_app/src/features/theme/styles/MicupV1Palette.test.ts                                                                  |   188 +
- fluxer_app/src/features/theme/styles/MicupV1Surfaces.test.ts                                                                 |   226 +
+ fluxer_app/src/features/theme/styles/Message.module.css                                                                      |     9 +
+ fluxer_app/src/features/theme/styles/MicupV1Palette.test.ts                                                                  |   328 +
+ fluxer_app/src/features/theme/styles/MicupV1Surfaces.test.ts                                                                 |   237 +
  fluxer_app/src/features/theme/styles/OnBrandText.test.ts                                                                     |    77 +
  fluxer_app/src/features/theme/utils/ThemeUtils.ts                                                                            |    10 +-
- fluxer_app/src/features/theme/variables/ThemeVariableManifest.ts                                                             |    19 +-
+ fluxer_app/src/features/theme/variables/ThemeVariableManifest.ts                                                             |    51 +-
  fluxer_app/src/features/threads/state/ChannelThreads.test.ts                                                                 |     2 +
  fluxer_app/src/features/trusted_domain/state/TrustedDomain.ts                                                                |    13 +-
- fluxer_app/src/features/ui/action_menu/ContextMenu.module.css                                                                |     7 +-
+ fluxer_app/src/features/ui/action_menu/ContextMenu.module.css                                                                |    43 +-
  fluxer_app/src/features/ui/action_menu/ContextMenuIcons.tsx                                                                  |     8 +
- fluxer_app/src/features/ui/action_menu/MenuItemRadio.module.css                                                              |     2 +-
+ fluxer_app/src/features/ui/action_menu/MenuItem.module.css                                                                   |    10 +
+ fluxer_app/src/features/ui/action_menu/MenuItemRadio.module.css                                                              |    12 +-
  fluxer_app/src/features/ui/action_menu/items/GuildMenuData.test.tsx                                                          |   161 +
  fluxer_app/src/features/ui/action_menu/items/GuildMenuData.tsx                                                               |    19 +
  fluxer_app/src/features/ui/action_menu/items/VoiceParticipantStreamMenuBuilder.tsx                                           |     5 +-
  fluxer_app/src/features/ui/action_menu/items/voice_participant_menu_data/shared.ts                                           |     5 +-
  fluxer_app/src/features/ui/avatars/AvatarWithPresence.test.tsx                                                               |    85 +
  fluxer_app/src/features/ui/avatars/AvatarWithPresence.tsx                                                                    |     9 +
- fluxer_app/src/features/ui/button/Button.module.css                                                                          |    36 +-
+ fluxer_app/src/features/ui/button/Button.module.css                                                                          |   103 +-
  fluxer_app/src/features/ui/button/Button.test.tsx                                                                            |    65 +
  fluxer_app/src/features/ui/button/Button.tsx                                                                                 |    21 +-
  fluxer_app/src/features/ui/character_counter/CharacterCountMessages.ts                                                       |     2 +-
- fluxer_app/src/features/ui/checkbox/Checkbox.module.css                                                                      |     4 +-
+ fluxer_app/src/features/ui/checkbox/Checkbox.module.css                                                                      |    38 +-
  fluxer_app/src/features/ui/checkbox/Checkbox.tsx                                                                             |     4 +-
  fluxer_app/src/features/ui/components/Avatar.test.tsx                                                                        |   114 +
  fluxer_app/src/features/ui/components/Avatar.tsx                                                                             |    33 +
  fluxer_app/src/features/ui/components/BaseAvatar.test.tsx                                                                    |    69 +
  fluxer_app/src/features/ui/components/BaseAvatar.tsx                                                                         |     7 +
+ fluxer_app/src/features/ui/components/InlineEdit.module.css                                                                  |    21 +
+ fluxer_app/src/features/ui/components/KeyboardKey.module.css                                                                 |     7 +
+ fluxer_app/src/features/ui/components/MentionBadge.module.css                                                                |     5 +
  fluxer_app/src/features/ui/components/MentionBadge.test.tsx                                                                  |    39 +
  fluxer_app/src/features/ui/components/MentionBadge.tsx                                                                       |     9 +-
+ fluxer_app/src/features/ui/components/Slider.module.css                                                                      |    30 +
+ fluxer_app/src/features/ui/components/SliderTooltip.module.css                                                               |     7 +
  fluxer_app/src/features/ui/components/Spinner.module.css                                                                     |     8 +-
  fluxer_app/src/features/ui/components/StatusAwareAvatar.test.tsx                                                             |    27 +
  fluxer_app/src/features/ui/components/StatusAwareAvatar.tsx                                                                  |     4 +
- fluxer_app/src/features/ui/components/form/DateTimePickerField.module.css                                                    |     2 +-
- fluxer_app/src/features/ui/components/form/FormCombobox.module.css                                                           |     7 +-
- fluxer_app/src/features/ui/components/form/FormSwitch.module.css                                                             |     1 +
- fluxer_app/src/features/ui/menu_bottom_sheet/MenuBottomSheet.module.css                                                      |     2 +-
+ fluxer_app/src/features/ui/components/form/ColorPickerField.module.css                                                       |    21 +
+ fluxer_app/src/features/ui/components/form/DateTimePickerField.module.css                                                    |    41 +-
+ fluxer_app/src/features/ui/components/form/FormCombobox.module.css                                                           |    45 +-
+ fluxer_app/src/features/ui/components/form/FormInput.module.css                                                              |    27 +
+ fluxer_app/src/features/ui/components/form/FormSurface.module.css                                                            |     5 +
+ fluxer_app/src/features/ui/components/form/FormSwitch.module.css                                                             |    48 +
+ fluxer_app/src/features/ui/emoji_tooltip_content/EmojiTooltipContent.module.css                                              |     8 +
+ fluxer_app/src/features/ui/focus_ring/FocusRing.module.css                                                                   |     8 +-
+ fluxer_app/src/features/ui/menu_bottom_sheet/MenuBottomSheet.module.css                                                      |    39 +-
  fluxer_app/src/features/ui/plutonium_upsell/PlutoniumUpsell.module.css                                                       |     8 +-
- fluxer_app/src/features/ui/popover/searchable_list_popout/SearchableListPopout.module.css                                    |     5 +
- fluxer_app/src/features/ui/radio_group/RadioGroup.module.css                                                                 |     6 +
- fluxer_app/src/features/ui/sheet/Sheet.module.css                                                                            |     6 +-
+ fluxer_app/src/features/ui/popover/PopoutMotion.test.ts                                                                      |    44 +
+ fluxer_app/src/features/ui/popover/PopoutMotion.ts                                                                           |    66 +
+ fluxer_app/src/features/ui/popover/PopoverPopout.module.css                                                                  |     6 +
+ fluxer_app/src/features/ui/popover/PopoverPopouts.tsx                                                                        |    48 +-
+ fluxer_app/src/features/ui/popover/searchable_list_popout/SearchableListPopout.module.css                                    |    13 +
+ fluxer_app/src/features/ui/radio_group/RadioGroup.module.css                                                                 |    24 +
+ fluxer_app/src/features/ui/sheet/Sheet.module.css                                                                            |    24 +-
  fluxer_app/src/features/ui/sheet/Sheet.tsx                                                                                   |     3 +-
  fluxer_app/src/features/ui/space_background/SpaceBackground.module.css                                                       |     7 -
  fluxer_app/src/features/ui/state/Nagbar.ts                                                                                   |    12 +
@@ -2602,16 +2771,23 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/ui/state/OverlayAccountTransition.test.ts                                                            |     2 +
  fluxer_app/src/features/ui/state/Sound.test.ts                                                                               |    75 +
  fluxer_app/src/features/ui/state/Sound.ts                                                                                    |    11 +-
+ fluxer_app/src/features/ui/state/UnsavedChanges.ts                                                                           |     1 +
  fluxer_app/src/features/ui/stepped_carousel/SteppedCarousel.test.tsx                                                         |    67 +
  fluxer_app/src/features/ui/stepped_carousel/SteppedCarousel.tsx                                                              |     5 +-
+ fluxer_app/src/features/ui/toast/Toast.module.css                                                                            |     8 +
+ fluxer_app/src/features/ui/toast/Toast.tsx                                                                                   |     4 +-
+ fluxer_app/src/features/ui/tooltip/Tooltip.module.css                                                                        |     8 +
+ fluxer_app/src/features/ui/tooltip/Tooltip.tsx                                                                               |     2 +
  fluxer_app/src/features/ui/tooltip/TooltipScrollCoordinator.ts                                                               |     8 +
  fluxer_app/src/features/ui/utils/AppZoomUtils.ts                                                                             |     8 +-
+ fluxer_app/src/features/ui/utils/ReducedMotionAnimation.test.ts                                                              |    15 +
+ fluxer_app/src/features/ui/utils/ReducedMotionAnimation.ts                                                                   |     7 +-
  fluxer_app/src/features/updater/commands/UpdaterModalCommands.test.tsx                                                       |    55 +
  fluxer_app/src/features/updater/commands/UpdaterModalCommands.tsx                                                            |    11 +-
  fluxer_app/src/features/updater/utils/LinuxManualUpdateOptions.ts                                                            |     2 +-
  fluxer_app/src/features/user/commands/UserProfileCommands.profilePage.test.ts                                                |   164 +
  fluxer_app/src/features/user/commands/UserProfileCommands.tsx                                                                |    91 +-
- fluxer_app/src/features/user/commands/UserSettingsCommands.ts                                                                |   110 +-
+ fluxer_app/src/features/user/commands/UserSettingsCommands.ts                                                                |   132 +-
  fluxer_app/src/features/user/commands/UsernameCommands.test.ts                                                               |    42 +
  fluxer_app/src/features/user/commands/UsernameCommands.ts                                                                    |    43 +
  fluxer_app/src/features/user/components/PremiumUserBadge.module.css                                                          |     6 +
@@ -2623,15 +2799,16 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/user/components/UsernameSelectionGate.module.css                                                     |    46 +
  fluxer_app/src/features/user/components/UsernameSelectionGate.test.tsx                                                       |   281 +
  fluxer_app/src/features/user/components/UsernameSelectionGate.tsx                                                            |   221 +
- fluxer_app/src/features/user/components/VerifiedUserBadge.test.tsx                                                           |    92 +
+ fluxer_app/src/features/user/components/VerifiedUserBadge.module.css                                                         |    13 +
+ fluxer_app/src/features/user/components/VerifiedUserBadge.test.tsx                                                           |   105 +
  fluxer_app/src/features/user/components/VerifiedUserBadge.tsx                                                                |    45 +
  fluxer_app/src/features/user/components/modals/CustomStatusModal.tsx                                                         |     1 +
  fluxer_app/src/features/user/components/modals/FluxerTagChangeModal.tsx                                                      |    21 +-
  fluxer_app/src/features/user/components/modals/StatusChangeBottomSheet.module.css                                            |     4 +-
- fluxer_app/src/features/user/components/modals/UserProfileMobileSheet.module.css                                             |    11 +-
- fluxer_app/src/features/user/components/modals/UserProfileMobileSheet.tsx                                                    |   114 +-
- fluxer_app/src/features/user/components/modals/UserProfileModal.module.css                                                   |    31 +-
- fluxer_app/src/features/user/components/modals/UserProfileModal.tsx                                                          |    54 +-
+ fluxer_app/src/features/user/components/modals/UserProfileMobileSheet.module.css                                             |    17 +-
+ fluxer_app/src/features/user/components/modals/UserProfileMobileSheet.tsx                                                    |   118 +-
+ fluxer_app/src/features/user/components/modals/UserProfileModal.module.css                                                   |    46 +-
+ fluxer_app/src/features/user/components/modals/UserProfileModal.tsx                                                          |    59 +-
  fluxer_app/src/features/user/components/modals/UserProfileModalFollow.test.ts                                                |    39 +
  fluxer_app/src/features/user/components/modals/UserProfileOpenPage.test.ts                                                   |    45 +
  fluxer_app/src/features/user/components/modals/UserSettingsModal.test.tsx                                                    |   158 +
@@ -2642,26 +2819,33 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/user/components/modals/tabs/GiftInventoryTab.module.css                                              |    10 +
  fluxer_app/src/features/user/components/modals/tabs/GiftInventoryTab.tsx                                                     |     6 +-
  fluxer_app/src/features/user/components/modals/tabs/LanguageTab.tsx                                                          |    25 +-
- fluxer_app/src/features/user/components/modals/tabs/MyProfileTab.tsx                                                         |     2 -
+ fluxer_app/src/features/user/components/modals/tabs/MyProfileTab.tsx                                                         |    69 +-
  fluxer_app/src/features/user/components/modals/tabs/PlutoniumTab.test.tsx                                                    |    92 +
  fluxer_app/src/features/user/components/modals/tabs/UserVideoTab.tsx                                                         |     4 +-
  fluxer_app/src/features/user/components/modals/tabs/UserVoiceTab.tsx                                                         |    40 +-
+ fluxer_app/src/features/user/components/modals/tabs/accessibility_tab/VisualTab.tsx                                          |    16 +
  fluxer_app/src/features/user/components/modals/tabs/account_security_tab/AccountTab.tsx                                      |     7 +
  fluxer_app/src/features/user/components/modals/tabs/appearance_tab/ScalingTab.tsx                                            |     9 +-
  fluxer_app/src/features/user/components/modals/tabs/appearance_tab/ThemeTab.module.css                                       |     2 +-
- fluxer_app/src/features/user/components/modals/tabs/appearance_tab/theme/CoalThemeLabel.test.ts                              |    30 +
+ fluxer_app/src/features/user/components/modals/tabs/appearance_tab/theme/CoalThemeLabel.test.ts                              |    42 +
  fluxer_app/src/features/user/components/modals/tabs/appearance_tab/theme/ThemeTabContent.tsx                                 |    15 +-
  fluxer_app/src/features/user/components/modals/tabs/applications_tab/ApplicationsTab.module.css                              |    23 +-
  fluxer_app/src/features/user/components/modals/tabs/applications_tab/ApplicationsTab.test.tsx                                |    97 +
  fluxer_app/src/features/user/components/modals/tabs/applications_tab/application_detail/ApplicationDetail.module.css         |     2 +-
  fluxer_app/src/features/user/components/modals/tabs/applications_tab/index.tsx                                               |    24 +-
  fluxer_app/src/features/user/components/modals/tabs/components/EntranceSoundSection.tsx                                      |     2 +-
+ fluxer_app/src/features/user/components/modals/tabs/components/SelectableSettingsList.module.css                             |     6 +
  fluxer_app/src/features/user/components/modals/tabs/components/SystemShortcutsSection.tsx                                    |   120 +-
  fluxer_app/src/features/user/components/modals/tabs/hooks/useMicTest.test.tsx                                                |   225 +
  fluxer_app/src/features/user/components/modals/tabs/hooks/useMicTest.tsx                                                     |    56 +-
  fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/AccentColorPicker.tsx                                     |     9 +-
  fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/BannerUploader.tsx                                        |     2 +-
  fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/MyProfileTabUsernameSection.tsx                           |    97 +-
+ fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/PlusAppearanceForm.test.ts                                |   174 +
+ fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/PlusAppearanceForm.ts                                     |   117 +
+ fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/PlusAppearanceSettings.module.css                         |   147 +
+ fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/PlusAppearanceSettings.test.tsx                           |   193 +
+ fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/PlusAppearanceSettings.tsx                                |   424 +
  fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/PremiumBadgeSettings.test.tsx                             |    72 +
  fluxer_app/src/features/user/components/modals/tabs/my_profile_tab/PremiumBadgeSettings.tsx                                  |    64 +-
  fluxer_app/src/features/user/components/modals/tabs/notifications_tab/NotificationsTabSounds.test.tsx                        |   149 +
@@ -2673,29 +2857,38 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/user/components/modals/user_profile_modal/ProfileBody.page.test.tsx                                  |   159 +
  fluxer_app/src/features/user/components/modals/user_profile_modal/ProfileBody.tsx                                            |    63 +-
  fluxer_app/src/features/user/components/modals/user_profile_modal/ProfileContent.tsx                                         |     9 +-
- fluxer_app/src/features/user/components/modals/user_profile_modal/ProfileMediaHeader.tsx                                     |    67 +-
+ fluxer_app/src/features/user/components/modals/user_profile_modal/ProfileMediaHeader.test.tsx                                |   130 +
+ fluxer_app/src/features/user/components/modals/user_profile_modal/ProfileMediaHeader.tsx                                     |    58 +-
  fluxer_app/src/features/user/components/modals/user_profile_modal/ProfileModalContent.tsx                                    |     2 +
  fluxer_app/src/features/user/components/modals/user_profile_modal/UserProfileModalShared.ts                                  |    15 +
  fluxer_app/src/features/user/components/modals/user_profile_modal/UserProfileModalUserInfo.test.tsx                          |    72 +
- fluxer_app/src/features/user/components/modals/user_profile_modal/UserProfileModalUserInfo.tsx                               |    62 +-
+ fluxer_app/src/features/user/components/modals/user_profile_modal/UserProfileModalUserInfo.tsx                               |    65 +-
  fluxer_app/src/features/user/components/pages/ProfileMediaGrid.module.css                                                    |    57 +
  fluxer_app/src/features/user/components/pages/ProfileMediaGrid.test.tsx                                                      |   155 +
  fluxer_app/src/features/user/components/pages/ProfileMediaGrid.tsx                                                           |   135 +
- fluxer_app/src/features/user/components/pages/UserProfilePage.module.css                                                     |   127 +
- fluxer_app/src/features/user/components/pages/UserProfilePage.test.tsx                                                       |   464 +
- fluxer_app/src/features/user/components/pages/UserProfilePage.tsx                                                            |   661 +
+ fluxer_app/src/features/user/components/pages/UserProfilePage.module.css                                                     |   119 +
+ fluxer_app/src/features/user/components/pages/UserProfilePage.test.tsx                                                       |   468 +
+ fluxer_app/src/features/user/components/pages/UserProfilePage.tsx                                                            |   667 +
  fluxer_app/src/features/user/components/popouts/UserProfileBadges.module.css                                                 |    34 +-
  fluxer_app/src/features/user/components/popouts/UserProfileBadges.test.tsx                                                   |   306 +
  fluxer_app/src/features/user/components/popouts/UserProfileBadges.tsx                                                        |   224 +-
+ fluxer_app/src/features/user/components/popouts/UserProfilePopout.module.css                                                 |     6 +
  fluxer_app/src/features/user/components/popouts/UserProfilePopout.test.tsx                                                   |   174 +
- fluxer_app/src/features/user/components/popouts/UserProfilePopout.tsx                                                        |   113 +-
+ fluxer_app/src/features/user/components/popouts/UserProfilePopout.tsx                                                        |   112 +-
+ fluxer_app/src/features/user/components/profile/ProfileGradient.module.css                                                   |    29 +
+ fluxer_app/src/features/user/components/profile/ProfileGradientSurface.ts                                                    |    20 +
  fluxer_app/src/features/user/components/profile/ProfilePreview.test.tsx                                                      |   174 +
- fluxer_app/src/features/user/components/profile/ProfilePreview.tsx                                                           |    44 +-
+ fluxer_app/src/features/user/components/profile/ProfilePreview.tsx                                                           |    69 +-
+ fluxer_app/src/features/user/components/profile/UserProfileLoadingSkeleton.module.css                                        |     8 +
+ fluxer_app/src/features/user/components/profile/VoiceActivityCard.module.css                                                 |    10 +
+ fluxer_app/src/features/user/components/profile/profile_card/ProfileCardBanner.module.css                                    |    16 +-
  fluxer_app/src/features/user/components/profile/profile_card/ProfileCardBanner.test.tsx                                      |    69 +
- fluxer_app/src/features/user/components/profile/profile_card/ProfileCardBanner.tsx                                           |    46 +-
- fluxer_app/src/features/user/components/profile/profile_card/ProfileCardLayout.tsx                                           |     9 +-
+ fluxer_app/src/features/user/components/profile/profile_card/ProfileCardBanner.tsx                                           |    48 +-
+ fluxer_app/src/features/user/components/profile/profile_card/ProfileCardContent.module.css                                   |     4 +
+ fluxer_app/src/features/user/components/profile/profile_card/ProfileCardLayout.module.css                                    |     8 +
+ fluxer_app/src/features/user/components/profile/profile_card/ProfileCardLayout.tsx                                           |    20 +-
  fluxer_app/src/features/user/components/profile/profile_card/ProfileCardUserInfo.module.css                                  |     9 +
- fluxer_app/src/features/user/components/profile/profile_card/ProfileCardUserInfo.tsx                                         |    19 +-
+ fluxer_app/src/features/user/components/profile/profile_card/ProfileCardUserInfo.tsx                                         |    33 +-
  fluxer_app/src/features/user/components/settings_utils/AppZoomLevelUtils.test.ts                                             |    32 +
  fluxer_app/src/features/user/components/settings_utils/AppZoomLevelUtils.ts                                                  |     2 +-
  fluxer_app/src/features/user/components/settings_utils/DesktopSettingsTabs.ts                                                |     6 +
@@ -2710,11 +2903,12 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/user/components/settings_utils/search_index/MyProfileIndex.ts                                        |     2 +-
  fluxer_app/src/features/user/components/settings_utils/search_index/PlutoniumIndex.ts                                        |     4 +-
  fluxer_app/src/features/user/components/settings_utils/search_index/ProfileCosmeticsIndex.ts                                 |    53 +
+ fluxer_app/src/features/user/components/settings_utils/section_registry/AccessibilitySections.ts                             |    15 +
  fluxer_app/src/features/user/components/settings_utils/section_registry/PrivacySafetySections.ts                             |    27 +
  fluxer_app/src/features/user/components/settings_utils/section_registry/SectionRegistryTypes.ts                              |     4 +
  fluxer_app/src/features/user/constants/UserProfileSurfaceGeometry.test.ts                                                    |    77 +
  fluxer_app/src/features/user/constants/UserProfileSurfaceGeometry.ts                                                         |    52 +
- fluxer_app/src/features/user/events/UserSettingsUpdate.ts                                                                    |     5 +-
+ fluxer_app/src/features/user/events/UserSettingsUpdate.ts                                                                    |     7 +-
  fluxer_app/src/features/user/hooks/useProfileBadgeMetrics.test.tsx                                                           |   133 +
  fluxer_app/src/features/user/hooks/useProfileBadgeMetrics.ts                                                                 |    66 +
  fluxer_app/src/features/user/hooks/useUserProfileHoverPreload.ts                                                             |    33 +-
@@ -2723,11 +2917,11 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/user/hooks/useUsernameSelectionAvailability.ts                                                       |    66 +
  fluxer_app/src/features/user/models/Profile.test.ts                                                                          |    71 +
  fluxer_app/src/features/user/models/Profile.ts                                                                               |    43 +-
- fluxer_app/src/features/user/models/User.test.ts                                                                             |   131 +
- fluxer_app/src/features/user/models/User.ts                                                                                  |    73 +-
+ fluxer_app/src/features/user/models/User.test.ts                                                                             |   178 +
+ fluxer_app/src/features/user/models/User.ts                                                                                  |    96 +-
  fluxer_app/src/features/user/state/SyncedField.ts                                                                            |    29 +-
- fluxer_app/src/features/user/state/SyncedFieldAccountTransition.test.ts                                                      |   771 +
- fluxer_app/src/features/user/state/UserSettings.ts                                                                           |   159 +-
+ fluxer_app/src/features/user/state/SyncedFieldAccountTransition.test.ts                                                      |   771 ++
+ fluxer_app/src/features/user/state/UserSettings.ts                                                                           |   184 +-
  fluxer_app/src/features/user/state/UserSettingsReadyWithoutSettings.test.ts                                                  |   363 +
  fluxer_app/src/features/user/state/UserSettingsTransitionFlush.test.ts                                                       |    31 +-
  fluxer_app/src/features/user/state/UsernameSelection.test.ts                                                                 |    74 +
@@ -2735,22 +2929,33 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/user/state/Users.eviction.test.ts                                                                    |   106 +
  fluxer_app/src/features/user/state/Users.identity.test.ts                                                                    |    76 +
  fluxer_app/src/features/user/state/Users.ts                                                                                  |    68 +-
+ fluxer_app/src/features/user/utils/ProfileGradient.test.ts                                                                   |   170 +
+ fluxer_app/src/features/user/utils/ProfileGradient.ts                                                                        |   116 +
  fluxer_app/src/features/user/utils/ProfilePrivacyUtils.ts                                                                    |    17 +
  fluxer_app/src/features/user/utils/ProfileUtils.test.ts                                                                      |    57 +
- fluxer_app/src/features/user/utils/ProfileUtils.ts                                                                           |    10 +
+ fluxer_app/src/features/user/utils/ProfileUtils.ts                                                                           |    13 +
  fluxer_app/src/features/user/utils/UserTagUtils.test.ts                                                                      |    30 +
  fluxer_app/src/features/user/utils/UserTagUtils.ts                                                                           |    22 +-
  fluxer_app/src/features/user/utils/UsernameSelectionGateUtils.test.ts                                                        |    81 +
  fluxer_app/src/features/user/utils/UsernameSelectionGateUtils.ts                                                             |    60 +
  fluxer_app/src/features/voice/VoiceGatewayLifecycle.ts                                                                       |     7 +
  fluxer_app/src/features/voice/VoiceGatewayLifecycleUsernameSelection.test.ts                                                 |    35 +
+ fluxer_app/src/features/voice/commands/SoundboardCommands.ts                                                                 |    89 +
  fluxer_app/src/features/voice/commands/VoiceDebugEventSinkCommands.test.ts                                                   |    34 +
  fluxer_app/src/features/voice/commands/VoiceDebugEventSinkCommands.ts                                                        |    24 +-
  fluxer_app/src/features/voice/commands/VoiceSettingsCommands.ts                                                              |     3 +
+ fluxer_app/src/features/voice/components/CompactVoiceCallView.module.css                                                     |    10 +
  fluxer_app/src/features/voice/components/IncomingCallUI.module.css                                                           |     6 +-
  fluxer_app/src/features/voice/components/PiPOverlay.test.tsx                                                                 |    87 +
  fluxer_app/src/features/voice/components/PiPOverlay.tsx                                                                      |     2 +-
- fluxer_app/src/features/voice/components/StreamSettingsMenuContent.tsx                                                       |     6 +-
+ fluxer_app/src/features/voice/components/SoundboardManagePanel.tsx                                                           |   211 +
+ fluxer_app/src/features/voice/components/SoundboardPanel.module.css                                                          |    70 +
+ fluxer_app/src/features/voice/components/SoundboardPanel.test.tsx                                                            |   405 +
+ fluxer_app/src/features/voice/components/SoundboardPanel.tsx                                                                 |   265 +
+ fluxer_app/src/features/voice/components/StreamSettingsMenuContent.tsx                                                       |    72 +-
+ fluxer_app/src/features/voice/components/StreamSettingsMenuContentStateMachine.test.ts                                       |    60 +
+ fluxer_app/src/features/voice/components/StreamSettingsMenuContentStateMachine.ts                                            |    56 +-
+ fluxer_app/src/features/voice/components/StreamWatchHoverCard.module.css                                                     |    11 +
  fluxer_app/src/features/voice/components/VoiceCallView.test.tsx                                                              |   328 +
  fluxer_app/src/features/voice/components/VoiceCallView.tsx                                                                   |    30 +-
  fluxer_app/src/features/voice/components/VoiceConnectionStatus.module.css                                                    |    82 +-
@@ -2771,12 +2976,14 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/voice/components/compact_voice_call_view/CompactVoiceCallViewInner.test.tsx                          |   137 +
  fluxer_app/src/features/voice/components/media_player/MediaPlayButton.module.css                                             |     2 +-
  fluxer_app/src/features/voice/components/media_player/VideoPlayer.module.css                                                 |     4 +-
- fluxer_app/src/features/voice/components/useStatsForNerds.ts                                                                 |     6 +-
+ fluxer_app/src/features/voice/components/modals/CameraPreviewModal.tsx                                                       |    67 +-
+ fluxer_app/src/features/voice/components/modals/ScreenSharePickerModal.tsx                                                   |    18 +-
+ fluxer_app/src/features/voice/components/useStatsForNerds.ts                                                                 |    26 +-
  fluxer_app/src/features/voice/components/useVoiceCallAppFullscreen.ts                                                        |     2 +-
  fluxer_app/src/features/voice/components/useVoiceCallTracksAndLayout.ts                                                      |     2 +-
  fluxer_app/src/features/voice/components/voice_connection_status/AudioProcessingModal.tsx                                    |    96 +-
- fluxer_app/src/features/voice/components/voice_connection_status/LocalParticipantControls.test.tsx                           |   387 +
- fluxer_app/src/features/voice/components/voice_connection_status/LocalParticipantControls.tsx                                |   122 +-
+ fluxer_app/src/features/voice/components/voice_connection_status/LocalParticipantControls.test.tsx                           |   413 +
+ fluxer_app/src/features/voice/components/voice_connection_status/LocalParticipantControls.tsx                                |   143 +-
  fluxer_app/src/features/voice/components/voice_connection_status/VoiceConnectionStatusInner.tsx                              |     6 +-
  fluxer_app/src/features/voice/components/voice_connection_status/VoiceDetailsPopout.tsx                                      |    21 +-
  fluxer_app/src/features/voice/components/voice_connection_status/shared.ts                                                   |     8 +
@@ -2784,11 +2991,14 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/voice/diagnostics/VoiceDebugBrowserEventSinkPopout.ts                                                |    55 +-
  fluxer_app/src/features/voice/diagnostics/VoiceDebugStatsForwarder.test.tsx                                                  |   148 +
  fluxer_app/src/features/voice/diagnostics/VoiceDebugStatsForwarder.tsx                                                       |    32 +-
- fluxer_app/src/features/voice/engine/MediaEngineFacade.ts                                                                    |    29 +-
+ fluxer_app/src/features/voice/engine/MediaEngineFacade.ts                                                                    |   110 +-
  fluxer_app/src/features/voice/engine/MediaEngineFacadeStateMachine.ts                                                        |    15 +-
  fluxer_app/src/features/voice/engine/MediaEngineFacadeStats.test.tsx                                                         |   499 +
  fluxer_app/src/features/voice/engine/MediaEngineFacadeUsernameError.test.ts                                                  |    30 +
+ fluxer_app/src/features/voice/engine/MediaEngineFacadeVideoQuality.test.ts                                                   |   222 +
  fluxer_app/src/features/voice/engine/MediaEngineStatsSubscriptions.test.ts                                                   |    87 +
+ fluxer_app/src/features/voice/engine/SoundboardPlaybackEngine.test.ts                                                        |   379 +
+ fluxer_app/src/features/voice/engine/SoundboardPlaybackEngine.ts                                                             |   367 +
  fluxer_app/src/features/voice/engine/VoiceDevicePermissionState.ts                                                           |     4 +
  fluxer_app/src/features/voice/engine/VoiceInputAudioContext.test.ts                                                          |   129 +
  fluxer_app/src/features/voice/engine/VoiceInputAudioContext.ts                                                               |    27 +-
@@ -2796,42 +3006,64 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/voice/engine/VoiceParticipantStateMachine.ts                                                         |    40 +-
  fluxer_app/src/features/voice/engine/VoiceRoomEventBinder.ts                                                                 |    12 +-
  fluxer_app/src/features/voice/engine/VoiceRoomEventBinderConnected.test.ts                                                   |   168 +
- fluxer_app/src/features/voice/engine/VoiceSharedAudioContext.test.ts                                                         |    96 +
- fluxer_app/src/features/voice/engine/VoiceSharedAudioContext.ts                                                              |    26 +-
+ fluxer_app/src/features/voice/engine/VoiceSharedAudioContext.test.ts                                                         |   117 +
+ fluxer_app/src/features/voice/engine/VoiceSharedAudioContext.ts                                                              |    51 +-
  fluxer_app/src/features/voice/engine/VoiceStatsStateMachine.ts                                                               |    14 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppAudioPreferencesSyncBinding.test.ts                                  |   177 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppAudioPreferencesSyncBinding.ts                                       |     2 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppAudioSettingsSync.test.ts                                            |    90 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppAudioSettingsSync.ts                                                 |    29 +-
+ fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppCameraResolutionPresets.test.ts                                      |    33 +
+ fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppCameraResolutionPresets.ts                                           |    28 +-
+ fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppCameraTransition.test.ts                                             |    88 +
+ fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppCameraTransition.ts                                                  |     5 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppConnectionHostAdapter.test.ts                                        |    69 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppConnectionHostAdapter.ts                                             |    10 +-
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppDebugEventSinkHostAdapter.test.ts                                    |   154 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppDebugEventSinkHostAdapter.ts                                         |    54 +-
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppLiveKitExecutionAdapter.test.ts                                      |    44 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppLiveKitExecutionAdapter.ts                                           |     5 +-
- fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppMediaExecutionAdapter.tsx                                            |   157 +-
- fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppMediaExecutionAdapterHangUp.test.ts                                  |  1057 ++
+ fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppMediaExecutionAdapter.tsx                                            |   289 +-
+ fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppMediaExecutionAdapterCameraQuality.test.ts                           |   109 +
+ fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppMediaExecutionAdapterHangUp.test.ts                                  |  1180 ++
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppRemoteSpeakingAdapter.test.ts                                        |   196 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppRemoteSpeakingAdapter.ts                                             |    61 +-
+ fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppScreenShareWiring.test.ts                                            |   138 +-
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppStatsHostAdapter.test.ts                                             |   213 +
  fluxer_app/src/features/voice/engine/v2/VoiceEngineV2AppStatsHostAdapter.ts                                                  |    82 +-
+ fluxer_app/src/features/voice/engine/voice_screen_share_manager/shared.ts                                                    |    65 +-
+ fluxer_app/src/features/voice/events/SoundboardGatewayDelivery.test.ts                                                       |    60 +
+ fluxer_app/src/features/voice/events/SoundboardLibraryUpdate.ts                                                              |    13 +
+ fluxer_app/src/features/voice/events/SoundboardPlay.integration.test.ts                                                      |   344 +
+ fluxer_app/src/features/voice/events/SoundboardPlay.test.ts                                                                  |   293 +
+ fluxer_app/src/features/voice/events/SoundboardPlay.ts                                                                       |   225 +
+ fluxer_app/src/features/voice/events/VoiceStateUpdate.ts                                                                     |     1 +
  fluxer_app/src/features/voice/hooks/usePendingVoiceConnection.tsx                                                            |    10 +-
+ fluxer_app/src/features/voice/state/SoundboardLibrary.test.ts                                                                |   140 +
+ fluxer_app/src/features/voice/state/SoundboardLibrary.ts                                                                     |   159 +
+ fluxer_app/src/features/voice/state/SoundboardSettings.test.ts                                                               |    65 +
+ fluxer_app/src/features/voice/state/SoundboardSettings.ts                                                                    |    62 +
  fluxer_app/src/features/voice/state/VoiceCallFullscreen.test.ts                                                              |    34 +
  fluxer_app/src/features/voice/state/VoiceCallFullscreen.ts                                                                   |     9 +-
  fluxer_app/src/features/voice/state/VoiceConnectionAvatarStackDefault.test.ts                                                |    62 +
  fluxer_app/src/features/voice/state/VoiceConnectionIdDefault.test.ts                                                         |    59 +
  fluxer_app/src/features/voice/state/VoiceNoiseSuppressionRollout.test.ts                                                     |   116 +
  fluxer_app/src/features/voice/state/VoiceNoiseSuppressionRollout.ts                                                          |    41 +
- fluxer_app/src/features/voice/state/VoiceSettings.ts                                                                         |   155 +-
+ fluxer_app/src/features/voice/state/VoiceSettings.ts                                                                         |   186 +-
  fluxer_app/src/features/voice/state/VoiceSettingsDeepFilterReset.test.ts                                                     |    96 +
  fluxer_app/src/features/voice/state/VoiceSettingsStreamingModeDefault.test.ts                                                |    96 +
+ fluxer_app/src/features/voice/state/VoiceSettingsVideoEntitlement.test.ts                                                    |    52 +
  fluxer_app/src/features/voice/utils/InAppMediaSoundCapture.test.ts                                                           |   163 +
  fluxer_app/src/features/voice/utils/InAppMediaSoundCapture.ts                                                                |    19 +-
  fluxer_app/src/features/voice/utils/MediaDeviceStartupPreload.test.ts                                                        |    67 +
  fluxer_app/src/features/voice/utils/MediaDeviceStartupPreload.ts                                                             |    11 +-
- fluxer_app/src/features/voice/utils/ScreenShareOptions.test.ts                                                               |    84 +-
- fluxer_app/src/features/voice/utils/ScreenShareOptions.ts                                                                    |    17 +-
+ fluxer_app/src/features/voice/utils/ScreenShareOptions.test.ts                                                               |   178 +-
+ fluxer_app/src/features/voice/utils/ScreenShareOptions.ts                                                                    |   119 +-
+ fluxer_app/src/features/voice/utils/StatsForNerdsCopy.ts                                                                     |    31 +-
  fluxer_app/src/features/voice/utils/TtsBundling.test.ts                                                                      |    46 +
+ fluxer_app/src/features/voice/utils/VideoQualityEntitlement.test.ts                                                          |   131 +
+ fluxer_app/src/features/voice/utils/VideoQualityEntitlement.ts                                                               |    59 +
+ fluxer_app/src/features/voice/utils/VideoQualityEntitlementReactive.test.ts                                                  |    81 +
  fluxer_app/src/features/voice/utils/VoiceActivityGate.test.ts                                                                |   169 +
  fluxer_app/src/features/voice/utils/VoiceActivityGate.ts                                                                     |    81 +-
  fluxer_app/src/features/voice/utils/VoiceActivityGateLoading.test.ts                                                         |    63 +
@@ -2881,7 +3113,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/features/voice_scene/audio/SpatialAudioMath.ts                                                                |   135 +
  fluxer_app/src/features/voice_scene/commands/VoiceSeatCommands.test.ts                                                       |    63 +
  fluxer_app/src/features/voice_scene/commands/VoiceSeatCommands.ts                                                            |    35 +
- fluxer_app/src/features/voice_scene/components/VoiceSceneAnchor.test.tsx                                                     |   806 +
+ fluxer_app/src/features/voice_scene/components/VoiceSceneAnchor.test.tsx                                                     |   806 ++
  fluxer_app/src/features/voice_scene/components/VoiceSceneAnchor.tsx                                                          |   364 +
  fluxer_app/src/features/voice_scene/components/VoiceSceneAvatar.module.css                                                   |    15 +
  fluxer_app/src/features/voice_scene/components/VoiceSceneAvatar.test.tsx                                                     |   185 +
@@ -2998,23 +3230,22 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/media/images/avatars/4.png                                                                                    |   Bin 8500 -> 30235 bytes
  fluxer_app/src/media/images/avatars/5.png                                                                                    |   Bin 10091 -> 33421 bytes
  fluxer_app/src/media/images/avatars/NOTICE.md                                                                                |     6 +-
+ fluxer_app/src/media/images/boost/level-1.webp                                                                               |   Bin 0 -> 3672 bytes
+ fluxer_app/src/media/images/boost/level-2.webp                                                                               |   Bin 0 -> 3752 bytes
+ fluxer_app/src/media/images/boost/level-3.webp                                                                               |   Bin 0 -> 4150 bytes
  fluxer_app/src/media/images/micup-premium-badge.png                                                                          |   Bin 0 -> 21602 bytes
+ fluxer_app/src/media/images/premium/plus/erken-erisim.webp                                                                   |   Bin 0 -> 29588 bytes
+ fluxer_app/src/media/images/premium/plus/kart-ad-stili.webp                                                                  |   Bin 0 -> 17430 bytes
  fluxer_app/src/media/images/premium/plus/kart-avatar-600.webp                                                                |   Bin 0 -> 37864 bytes
- fluxer_app/src/media/images/premium/plus/kart-avatar.webp                                                                    |   Bin 0 -> 109674 bytes
  fluxer_app/src/media/images/premium/plus/kart-etiket-600.webp                                                                |   Bin 0 -> 40816 bytes
  fluxer_app/src/media/images/premium/plus/kart-etiket.webp                                                                    |   Bin 0 -> 116574 bytes
- fluxer_app/src/media/images/premium/plus/kart-indirim-600.webp                                                               |   Bin 0 -> 32230 bytes
- fluxer_app/src/media/images/premium/plus/kart-indirim.webp                                                                   |   Bin 0 -> 92350 bytes
+ fluxer_app/src/media/images/premium/plus/kart-indirim.webp                                                                   |   Bin 0 -> 15732 bytes
  fluxer_app/src/media/images/premium/plus/kart-isim-600.webp                                                                  |   Bin 0 -> 38784 bytes
- fluxer_app/src/media/images/premium/plus/kart-isim.webp                                                                      |   Bin 0 -> 108892 bytes
  fluxer_app/src/media/images/premium/plus/kart-profil-600.webp                                                                |   Bin 0 -> 30842 bytes
- fluxer_app/src/media/images/premium/plus/kart-profil.webp                                                                    |   Bin 0 -> 86720 bytes
  fluxer_app/src/media/images/premium/plus/kart-rozet-600.webp                                                                 |   Bin 0 -> 28156 bytes
- fluxer_app/src/media/images/premium/plus/kart-rozet.webp                                                                     |   Bin 0 -> 76076 bytes
- fluxer_app/src/media/images/premium/plus/plan-aylik.webp                                                                     |   Bin 0 -> 64400 bytes
- fluxer_app/src/media/images/premium/plus/plan-yillik.webp                                                                    |   Bin 0 -> 108650 bytes
+ fluxer_app/src/media/images/premium/plus/plan-tac.webp                                                                       |   Bin 0 -> 12246 bytes
  fluxer_app/src/media/images/premium/plus/plus-ana-1200.webp                                                                  |   Bin 0 -> 62590 bytes
- fluxer_app/src/media/images/premium/plus/plus-ana.webp                                                                       |   Bin 0 -> 158482 bytes
+ fluxer_app/src/media/images/premium/plus/plus-ana.webp                                                                       |   Bin 0 -> 77302 bytes
  fluxer_app/src/media/images/shop/sets/ana-1200.webp                                                                          |   Bin 0 -> 60052 bytes
  fluxer_app/src/media/images/shop/sets/ana.webp                                                                               |   Bin 0 -> 143752 bytes
  fluxer_app/src/media/images/shop/sets/angel-wings-1200.webp                                                                  |   Bin 0 -> 56942 bytes
@@ -3053,15 +3284,19 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_app/src/media/sounds/table-game/tavla-pul.mp3                                                                         |   Bin 0 -> 2968 bytes
  fluxer_app/src/media/sounds/table-game/tavla-topla.mp3                                                                       |   Bin 0 -> 4640 bytes
  fluxer_app/src/media/sounds/table-game/tavla-zar.mp3                                                                         |   Bin 0 -> 12999 bytes
+ fluxer_app/src/media/videos/premium/plus/kart-ad-stili.mp4                                                                   |   Bin 0 -> 202689 bytes
+ fluxer_app/src/media/videos/premium/plus/kart-indirim.mp4                                                                    |   Bin 0 -> 228131 bytes
+ fluxer_app/src/media/videos/premium/plus/plus-ana.mp4                                                                        |   Bin 0 -> 1080449 bytes
  fluxer_app/src/types/electron.d.ts                                                                                           |    13 +
  fluxer_app/src/types/hls-light.d.ts                                                                                          |     7 +
  fluxer_app_proxy/Dockerfile                                                                                                  |     2 +
  fluxer_app_proxy/src/config.rs                                                                                               |    71 +-
  fluxer_app_proxy/src/csp.rs                                                                                                  |    56 +-
  fluxer_app_proxy/src/routes/spa_index.rs                                                                                     |    62 +-
- fluxer_common/src/testdata/partial_user_cosmetic_vectors.json                                                                |   218 +
+ fluxer_common/src/testdata/partial_user_cosmetic_vectors.json                                                                |   224 +
+ fluxer_common/src/testdata/plus_appearance_vectors.json                                                                      |   258 +
  fluxer_common/src/testdata/premium_badge_flag_vectors.json                                                                   |    72 +
- fluxer_common/src/user_flags.rs                                                                                              |   120 +-
+ fluxer_common/src/user_flags.rs                                                                                              |   129 +-
  fluxer_desktop/build_resources/appx/Square150x150Logo.png                                                                    |   Bin 0 -> 7626 bytes
  fluxer_desktop/build_resources/appx/Square44x44Logo.png                                                                      |   Bin 0 -> 1592 bytes
  fluxer_desktop/build_resources/appx/StoreLogo.png                                                                            |   Bin 0 -> 1870 bytes
@@ -3141,6 +3376,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_desktop/build_resources/icons-stable/icon.ico                                                                         |   Bin 114264 -> 29011 bytes
  fluxer_desktop/build_resources/icons-stable/icon.png                                                                         |   Bin 8796 -> 42831 bytes
  fluxer_desktop/electron-builder.config.cjs                                                                                   |   266 +-
+ fluxer_desktop/native/gateway-socket/Cargo.lock                                                                              |     4 +-
  fluxer_desktop/native/rust/src/system_hunspell/dictionaries.rs                                                               |    50 +-
  fluxer_desktop/native/win-game-capture/Cargo.lock                                                                            |     1 +
  fluxer_desktop/native/win-game-capture/Cargo.toml                                                                            |     2 +
@@ -3275,135 +3511,162 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_docs/src/content/docs/admin-api/instance.mdx                                                                          |   265 +-
  fluxer_docs/src/content/docs/admin-api/referral.mdx                                                                          |   380 +
  fluxer_docs/src/content/docs/admin-api/reports.mdx                                                                           |     4 +
- fluxer_docs/src/content/docs/admin-api/shop.mdx                                                                              |   515 +
- fluxer_docs/src/content/docs/admin-api/users.mdx                                                                             |   333 +
+ fluxer_docs/src/content/docs/admin-api/shop.mdx                                                                              |   525 +
+ fluxer_docs/src/content/docs/admin-api/users.mdx                                                                             |   334 +
  fluxer_docs/src/content/docs/bots/hizli-baslangic.mdx                                                                        |    70 +
- fluxer_docs/src/content/docs/gateway/events.md                                                                               |    75 +
+ fluxer_docs/src/content/docs/gateway/event-filtering.md                                                                      |     2 +
+ fluxer_docs/src/content/docs/gateway/events.md                                                                               |   117 +
  fluxer_docs/src/content/docs/gateway/limits-and-rate-limits.md                                                               |     6 +-
  fluxer_docs/src/content/docs/gateway/opcodes-and-close-codes.md                                                              |     7 +-
  fluxer_docs/src/content/docs/gateway/overview.md                                                                             |     5 +
  fluxer_docs/src/content/docs/http-api/authentication.mdx                                                                     |     8 +-
- fluxer_docs/src/content/docs/http-api/channels.mdx                                                                           |     6 +-
+ fluxer_docs/src/content/docs/http-api/channels.mdx                                                                           |    32 +-
  fluxer_docs/src/content/docs/http-api/cosmetics.mdx                                                                          |   227 +
  fluxer_docs/src/content/docs/http-api/deployment-availability.md                                                             |     4 +
  fluxer_docs/src/content/docs/http-api/entrance-sounds.mdx                                                                    |    12 +-
- fluxer_docs/src/content/docs/http-api/errors.md                                                                              |   214 +-
+ fluxer_docs/src/content/docs/http-api/errors.md                                                                              |   238 +-
  fluxer_docs/src/content/docs/http-api/experiments.mdx                                                                        |    17 +-
  fluxer_docs/src/content/docs/http-api/feed.mdx                                                                               |  1052 ++
  fluxer_docs/src/content/docs/http-api/gifts.mdx                                                                              |    23 +-
- fluxer_docs/src/content/docs/http-api/guild-channels.mdx                                                                     |     5 +-
  fluxer_docs/src/content/docs/http-api/guild-micupbot.mdx                                                                     |   573 +
  fluxer_docs/src/content/docs/http-api/guild-roster-events.mdx                                                                |   290 +
- fluxer_docs/src/content/docs/http-api/guilds.mdx                                                                             |   210 +-
- fluxer_docs/src/content/docs/http-api/instance.mdx                                                                           |    52 +-
+ fluxer_docs/src/content/docs/http-api/guilds.mdx                                                                             |   322 +-
+ fluxer_docs/src/content/docs/http-api/instance.mdx                                                                           |    59 +-
  fluxer_docs/src/content/docs/http-api/messages.mdx                                                                           |   167 +
  fluxer_docs/src/content/docs/http-api/oauth2.mdx                                                                             |     1 +
+ fluxer_docs/src/content/docs/http-api/permissions.mdx                                                                        |    12 +-
  fluxer_docs/src/content/docs/http-api/premium.mdx                                                                            |    97 +-
  fluxer_docs/src/content/docs/http-api/referral.mdx                                                                           |   127 +
  fluxer_docs/src/content/docs/http-api/reports.mdx                                                                            |    99 +-
  fluxer_docs/src/content/docs/http-api/shop.mdx                                                                               |   479 +
- fluxer_docs/src/content/docs/http-api/table-games.mdx                                                                        |   777 +
- fluxer_docs/src/content/docs/http-api/users.mdx                                                                              |    77 +-
- fluxer_docs/src/content/docs/http-api/users/current-user.mdx                                                                 |    47 +
+ fluxer_docs/src/content/docs/http-api/table-games.mdx                                                                        |   777 ++
+ fluxer_docs/src/content/docs/http-api/users.mdx                                                                              |   116 +-
+ fluxer_docs/src/content/docs/http-api/users/current-user.mdx                                                                 |    77 +-
  fluxer_docs/src/content/docs/http-api/users/follows.mdx                                                                      |   196 +
- fluxer_docs/src/content/docs/http-api/users/settings.mdx                                                                     |    17 +-
+ fluxer_docs/src/content/docs/http-api/users/settings.mdx                                                                     |    20 +-
  fluxer_docs/src/content/docs/http-api/voice-seats.mdx                                                                        |   139 +
  fluxer_docs/src/content/docs/media-proxy/transformations.md                                                                  |     6 +-
- fluxer_docs/src/content/docs/operator/configuration.mdx                                                                      |   170 +-
+ fluxer_docs/src/content/docs/operator/configuration.mdx                                                                      |   196 +-
  fluxer_docs/src/content/docs/operator/reverse-proxy.mdx                                                                      |     2 +-
  fluxer_docs/src/content/docs/operator/sign-in.mdx                                                                            |     4 +
  fluxer_docs/src/content/docs/topics/captcha.md                                                                               |     1 +
- fluxer_docs/src/content/docs/topics/rate-limits.md                                                                           |     5 +-
+ fluxer_docs/src/content/docs/topics/rate-limits.md                                                                           |     7 +-
  fluxer_docs/src/content/docs/voice/index.md                                                                                  |     2 +-
  fluxer_docs/src/pages/micup-docs-icon.svg.ts                                                                                 |    12 +
  fluxer_docs/src/server/DocsConfig.ts                                                                                         |    14 +-
- fluxer_gateway/src/gateway/fluxer_gateway_app.erl                                                                            |     1 +
- fluxer_gateway/src/gateway/fluxer_gateway_config.erl                                                                         |    49 +
+ fluxer_gateway/config/vm.args.src                                                                                            |     4 +-
+ fluxer_gateway/src/gateway/fluxer_gateway_app.erl                                                                            |     2 +
+ fluxer_gateway/src/gateway/fluxer_gateway_config.erl                                                                         |    81 +
  fluxer_gateway/src/gateway/gateway_cluster_discovery.erl                                                                     |     3 +
- fluxer_gateway/src/gateway/gateway_cluster_membership.erl                                                                    |   192 +-
+ fluxer_gateway/src/gateway/gateway_cluster_membership.erl                                                                    |   227 +-
  fluxer_gateway/src/gateway/gateway_compress.erl                                                                              |   110 +-
- fluxer_gateway/src/gateway/gateway_connection_metrics.erl                                                                    |   266 +
+ fluxer_gateway/src/gateway/gateway_connection_metrics.erl                                                                    |   272 +
  fluxer_gateway/src/gateway/gateway_dispatch_relay.erl                                                                        |     5 +
  fluxer_gateway/src/gateway/gateway_dispatch_relay_batch.erl                                                                  |    37 +
  fluxer_gateway/src/gateway/gateway_errors.erl                                                                                |    33 +-
  fluxer_gateway/src/gateway/gateway_handler.erl                                                                               |    70 +-
  fluxer_gateway/src/gateway/gateway_handler_dispatch.erl                                                                      |    80 +-
- fluxer_gateway/src/gateway/gateway_handler_identify.erl                                                                      |     9 +-
+ fluxer_gateway/src/gateway/gateway_handler_identify.erl                                                                      |    18 +-
  fluxer_gateway/src/gateway/gateway_handler_resume.erl                                                                        |     1 +
- fluxer_gateway/src/gateway/gateway_ip_connections.erl                                                                        |   761 +-
+ fluxer_gateway/src/gateway/gateway_ip_connections.erl                                                                        |   906 +-
  fluxer_gateway/src/gateway/gateway_metrics_access.erl                                                                        |   127 +
- fluxer_gateway/src/gateway/gateway_nats_pool.erl                                                                             |   188 +-
- fluxer_gateway/src/gateway/gateway_nats_pool_conn.erl                                                                        |    84 +-
+ fluxer_gateway/src/gateway/gateway_nats_pool.erl                                                                             |   226 +-
+ fluxer_gateway/src/gateway/gateway_nats_pool_conn.erl                                                                        |   154 +-
  fluxer_gateway/src/gateway/gateway_nats_rpc.erl                                                                              |   194 +-
  fluxer_gateway/src/gateway/gateway_nats_rpc_handler.erl                                                                      |   107 +-
  fluxer_gateway/src/gateway/gateway_rollout_config.erl                                                                        |   287 +-
  fluxer_gateway/src/gateway/gateway_rollout_config_validate.erl                                                               |    17 +-
- fluxer_gateway/src/gateway/gateway_rpc_guild_voice.erl                                                                       |     3 +-
+ fluxer_gateway/src/gateway/gateway_rpc_guild.erl                                                                             |     1 +
+ fluxer_gateway/src/gateway/gateway_rpc_guild_voice.erl                                                                       |    30 +-
  fluxer_gateway/src/gateway/gateway_rpc_presence.erl                                                                          |   137 +-
  fluxer_gateway/src/gateway/gateway_rpc_voice.erl                                                                             |     3 +-
- fluxer_gateway/src/gateway/health_handler.erl                                                                                |    36 +-
- fluxer_gateway/src/gateway/metrics_handler.erl                                                                               |   205 +-
+ fluxer_gateway/src/gateway/health_handler.erl                                                                                |    89 +-
+ fluxer_gateway/src/gateway/metrics_handler.erl                                                                               |   393 +-
+ fluxer_gateway/src/guild/guild.erl                                                                                           |    33 +-
+ fluxer_gateway/src/guild/guild_broadcaster.erl                                                                               |    18 +
+ fluxer_gateway/src/guild/guild_data_normalize.erl                                                                            |    42 +-
+ fluxer_gateway/src/guild/guild_dm_partners.erl                                                                               |    21 +-
+ fluxer_gateway/src/guild/guild_game_activity.erl                                                                             |   543 +
+ fluxer_gateway/src/guild/guild_maintenance.erl                                                                               |     3 +-
  fluxer_gateway/src/guild/guild_member_list_common.erl                                                                        |     2 +-
- fluxer_gateway/src/guild/guild_presence.erl                                                                                  |     4 +-
- fluxer_gateway/src/guild/guild_user_data.erl                                                                                 |    41 +-
+ fluxer_gateway/src/guild/guild_presence.erl                                                                                  |    24 +-
+ fluxer_gateway/src/guild/guild_state.erl                                                                                     |     3 +-
+ fluxer_gateway/src/guild/guild_subscription_handler.erl                                                                      |     3 +-
+ fluxer_gateway/src/guild/guild_user_data.erl                                                                                 |    57 +-
  fluxer_gateway/src/guild/voice/dm_voice_token.erl                                                                            |    11 +-
- fluxer_gateway/src/guild/voice/guild_voice_connection_join.erl                                                               |    29 +-
+ fluxer_gateway/src/guild/voice/guild_voice_connection_confirm.erl                                                            |    10 +-
+ fluxer_gateway/src/guild/voice/guild_voice_connection_join.erl                                                               |    33 +-
  fluxer_gateway/src/guild/voice/guild_voice_connection_move.erl                                                               |    29 +-
+ fluxer_gateway/src/guild/voice/guild_voice_connection_pending.erl                                                            |     5 +-
  fluxer_gateway/src/guild/voice/guild_voice_connection_token.erl                                                              |     5 +-
  fluxer_gateway/src/guild/voice/guild_voice_disconnect_channel.erl                                                            |    51 +-
  fluxer_gateway/src/guild/voice/guild_voice_disconnect_user.erl                                                               |     7 +-
- fluxer_gateway/src/presence/presence.erl                                                                                     |   114 +-
+ fluxer_gateway/src/guild/voice/guild_voice_server.erl                                                                        |    28 +-
+ fluxer_gateway/src/guild/voice/guild_voice_server_state.erl                                                                  |     3 +-
+ fluxer_gateway/src/guild/voice/guild_voice_soundboard.erl                                                                    |   241 +
+ fluxer_gateway/src/guild/voice/guild_voice_state.erl                                                                         |     4 +-
+ fluxer_gateway/src/presence/presence.erl                                                                                     |   235 +-
  fluxer_gateway/src/presence/presence_broadcast.erl                                                                           |     4 +-
  fluxer_gateway/src/presence/presence_cache_shard.erl                                                                         |    30 +-
- fluxer_gateway/src/presence/presence_connect.erl                                                                             |    30 +-
- fluxer_gateway/src/presence/presence_game_activity.erl                                                                       |   610 +
- fluxer_gateway/src/presence/presence_game_activity_policy.erl                                                                |   531 +
+ fluxer_gateway/src/presence/presence_connect.erl                                                                             |    34 +-
+ fluxer_gateway/src/presence/presence_game_activity.erl                                                                       |  1211 ++
+ fluxer_gateway/src/presence/presence_game_activity_policy.erl                                                                |   568 +
  fluxer_gateway/src/presence/presence_manager.erl                                                                             |     9 +
  fluxer_gateway/src/presence/presence_manager_game_activity.erl                                                               |   174 +
  fluxer_gateway/src/presence/presence_manager_shard.erl                                                                       |   251 +-
  fluxer_gateway/src/presence/presence_session.erl                                                                             |    11 +-
- fluxer_gateway/src/presence/presence_update.erl                                                                              |     7 +-
+ fluxer_gateway/src/presence/presence_update.erl                                                                              |    11 +-
  fluxer_gateway/src/session/session.erl                                                                                       |    65 +-
- fluxer_gateway/src/session/session_connection_presence.erl                                                                   |    10 +-
+ fluxer_gateway/src/session/session_connection_presence.erl                                                                   |    11 +-
  fluxer_gateway/src/session/session_dispatch.erl                                                                              |    27 +-
- fluxer_gateway/src/session/session_dispatch_presence.erl                                                                     |    19 +-
- fluxer_gateway/src/session/session_game_activity.erl                                                                         |   671 +
+ fluxer_gateway/src/session/session_dispatch_presence.erl                                                                     |    20 +-
+ fluxer_gateway/src/session/session_game_activity.erl                                                                         |   790 ++
  fluxer_gateway/src/session/session_game_activity_rollout.erl                                                                 |    54 +
  fluxer_gateway/src/session/session_init.erl                                                                                  |     2 +
  fluxer_gateway/src/session/session_lifecycle.erl                                                                             |    16 +-
  fluxer_gateway/src/session/session_manager.erl                                                                               |     1 +
  fluxer_gateway/src/session/session_manager_shard.erl                                                                         |   105 +-
- fluxer_gateway/src/session/session_manager_shard_drain.erl                                                                   |    34 +-
+ fluxer_gateway/src/session/session_manager_shard_drain.erl                                                                   |    39 +-
+ fluxer_gateway/src/session/session_manager_shard_lifecycle.erl                                                               |    13 +
  fluxer_gateway/src/session/session_manager_shard_lookup.erl                                                                  |    74 +-
  fluxer_gateway/src/session/session_manager_shard_rollout.erl                                                                 |    88 +
+ fluxer_gateway/src/session/session_manager_shard_start.erl                                                                   |    13 +-
  fluxer_gateway/src/session/session_ready_dispatch.erl                                                                        |    73 +-
  fluxer_gateway/src/session/session_state_transfer.erl                                                                        |   123 +-
- fluxer_gateway/src/utils/event_atoms.erl                                                                                     |    15 +
- fluxer_gateway/src/utils/user_utils.erl                                                                                      |   159 +-
- fluxer_gateway/src/utils/utils.erl                                                                                           |    40 +-
- fluxer_gateway/test/fluxer_gateway_app_tests.erl                                                                             |    26 +
- fluxer_gateway/test/fluxer_gateway_config_tests.erl                                                                          |   161 +-
+ fluxer_gateway/src/utils/event_atoms.erl                                                                                     |    17 +
+ fluxer_gateway/src/utils/user_utils.erl                                                                                      |   173 +-
+ fluxer_gateway/src/utils/utils.erl                                                                                           |    54 +-
+ fluxer_gateway/test/fluxer_gateway_app_tests.erl                                                                             |    41 +
+ fluxer_gateway/test/fluxer_gateway_config_tests.erl                                                                          |   220 +-
  fluxer_gateway/test/game_activity_disabled_session_tests.erl                                                                 |   178 +
+ fluxer_gateway/test/game_activity_guild_e2e_tests.erl                                                                        |  1033 ++
+ fluxer_gateway/test/game_activity_guild_owner_tests.erl                                                                      |   765 ++
  fluxer_gateway/test/game_activity_input_tests.erl                                                                            |   450 +
  fluxer_gateway/test/game_activity_lease_tests.erl                                                                            |   117 +
  fluxer_gateway/test/game_activity_projection_tests.erl                                                                       |   756 +
  fluxer_gateway/test/game_activity_rate_limit_tests.erl                                                                       |    74 +
  fluxer_gateway/test/game_activity_recovery_tests.erl                                                                         |   515 +
- fluxer_gateway/test/game_activity_resume_contract_tests.erl                                                                  |   164 +
+ fluxer_gateway/test/game_activity_resume_contract_tests.erl                                                                  |   225 +
  fluxer_gateway/test/game_activity_retry_tests.erl                                                                            |   351 +
  fluxer_gateway/test/game_activity_revocation_tests.erl                                                                       |   826 ++
  fluxer_gateway/test/game_activity_rollout_contract_tests.erl                                                                 |   429 +
  fluxer_gateway/test/game_activity_rollout_tests.erl                                                                          |   268 +
- fluxer_gateway/test/gateway_cluster_membership_tests.erl                                                                     |   146 +
+ fluxer_gateway/test/gateway_cluster_membership_tests.erl                                                                     |   210 +
  fluxer_gateway/test/gateway_cluster_rpc_tests.erl                                                                            |  1138 ++
  fluxer_gateway/test/gateway_handler_tests.erl                                                                                |   288 +
+ fluxer_gateway/test/gateway_nats_pool_reconnect_tests.erl                                                                    |   393 +
  fluxer_gateway/test/gateway_resume_timings_tests.erl                                                                         |    71 +
  fluxer_gateway/test/gateway_rollout_config_tests.erl                                                                         |   378 +-
  fluxer_gateway/test/gateway_rpc_voice_tests.erl                                                                              |    38 +
+ fluxer_gateway/test/guild_game_activity_tests.erl                                                                            |   849 ++
+ fluxer_gateway/test/guild_voice_broadcast_tests.erl                                                                          |    16 +-
  fluxer_gateway/test/guild_voice_move_tests.erl                                                                               |   196 +-
+ fluxer_gateway/test/guild_voice_soundboard_tests.erl                                                                         |   361 +
  fluxer_gateway/test/presence_connect_tests.erl                                                                               |    50 +
  fluxer_gateway/test/push_read_dm_tests.erl                                                                                   |    19 +-
- fluxer_gateway/test/session_manager_shard_drain_tests.erl                                                                    |    44 +
+ fluxer_gateway/test/session_game_activity_guild_tests.erl                                                                    |   370 +
+ fluxer_gateway/test/session_manager_shard_drain_tests.erl                                                                    |    61 +
+ fluxer_gateway/test/session_manager_shard_lifecycle_tests.erl                                                                |    71 +
  fluxer_gateway/test/session_manager_shard_lookup_tests.erl                                                                   |   188 +
  fluxer_gateway/test/session_manager_shard_rollout_tests.erl                                                                  |   338 +
  fluxer_gateway/test/session_manager_shard_session_count_tests.erl                                                            |    86 +
@@ -3411,7 +3674,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_gateway/test/username_private_session_tests.erl                                                                       |    58 +
  fluxer_gateway/test/username_voice_error_tests.erl                                                                           |    81 +
  fluxer_gifs/src/klipy.rs                                                                                                     |     2 +-
- fluxer_media_proxy/fuzz/Cargo.lock                                                                                           |     4 +-
+ fluxer_media_proxy/fuzz/Cargo.lock                                                                                           |     8 +-
  fluxer_media_proxy/src/constants.rs                                                                                          |     3 +-
  fluxer_media_proxy/src/media_limits.rs                                                                                       |     8 +
  fluxer_media_proxy/src/media_process/animated_transform.rs                                                                   |    14 +
@@ -3419,16 +3682,19 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_media_proxy/src/media_process/tests/animated_gif.rs                                                                   |   145 +-
  fluxer_media_proxy/src/media_process/transform.rs                                                                            |    19 +-
  fluxer_media_proxy/src/server/format_policy.rs                                                                               |    90 +-
+ fluxer_media_proxy/src/server/mod.rs                                                                                         |     1 +
+ fluxer_media_proxy/src/server/routes/dispatch.rs                                                                             |    67 +
  fluxer_media_proxy/src/server/routes/ops.rs                                                                                  |   148 +-
  fluxer_media_proxy/src/server/runtime.rs                                                                                     |    51 +-
+ fluxer_media_proxy/src/server/soundboard_path.rs                                                                             |    68 +
  fluxer_media_proxy/src/server/stored/mod.rs                                                                                  |   110 +-
  fluxer_media_proxy/src/server/stored/tests.rs                                                                                |   109 +
  fluxer_media_proxy/src/server/transform/execution.rs                                                                         |    11 +-
  fluxer_media_proxy/src/test_fixtures/images.rs                                                                               |    98 +
  fluxer_media_proxy/src/test_fixtures/mod.rs                                                                                  |     8 +-
- fluxer_messages/benches/message_response.rs                                                                                  |     4 +
- fluxer_messages/src/shard_impl.rs                                                                                            |   299 +-
- fluxer_messages/src/types.rs                                                                                                 |   248 +
+ fluxer_messages/benches/message_response.rs                                                                                  |     5 +
+ fluxer_messages/src/shard_impl.rs                                                                                            |   358 +-
+ fluxer_messages/src/types.rs                                                                                                 |   257 +
  fluxer_messages/src/udt.rs                                                                                                   |    85 +
  fluxer_nsfw/Dockerfile                                                                                                       |    73 +
  fluxer_nsfw/README.md                                                                                                        |    87 +
@@ -3444,6 +3710,8 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_push/src/payload.rs                                                                                                   |    15 +-
  fluxer_push/src/providers/web_push.rs                                                                                        |    27 +
  fluxer_push/src/server.rs                                                                                                    |    64 +-
+ fluxer_snowflakes/src/main.rs                                                                                                |     8 +-
+ fluxer_snowflakes/src/shard_impl.rs                                                                                          |    60 +
  fluxer_static/Dockerfile                                                                                                     |   Bin 1672 -> 1880 bytes
  fluxer_static/avatars/0.png                                                                                                  |   Bin 9439 -> 29011 bytes
  fluxer_static/avatars/1.png                                                                                                  |   Bin 8922 -> 31622 bytes
@@ -3469,9 +3737,9 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  fluxer_svc/src/scylla.rs                                                                                                     |    80 +-
  fluxer_svc/src/server.rs                                                                                                     |   161 +-
  fluxer_unfurl/src/shard_impl.rs                                                                                              |     2 +-
- fluxer_users/src/shard_impl.rs                                                                                               |   224 +-
- fluxer_users/src/types.rs                                                                                                    |   162 +-
- knip.json                                                                                                                    |    22 +-
+ fluxer_users/src/shard_impl.rs                                                                                               |   310 +-
+ fluxer_users/src/types.rs                                                                                                    |   211 +-
+ knip.json                                                                                                                    |    23 +-
  package.json                                                                                                                 |     9 +-
  packages/config/src/ConfigLoader.ts                                                                                          |   203 +-
  packages/config/src/MasterConfig.ts                                                                                          |    79 +-
@@ -3486,22 +3754,27 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  packages/constants/src/ApplicationCommandGatewayEvents.test.ts                                                               |    13 +
  packages/constants/src/AssetFormatPolicy.test.ts                                                                             |    20 +
  packages/constants/src/AssetFormatPolicy.ts                                                                                  |    23 +
+ packages/constants/src/ColorContrast.test.ts                                                                                 |   188 +
+ packages/constants/src/ColorContrast.ts                                                                                      |   154 +
  packages/constants/src/Core.ts                                                                                               |     2 +-
  packages/constants/src/GatewayConstants.ts                                                                                   |     6 +
- packages/constants/src/GuildBoostConstants.test.ts                                                                           |    14 +
- packages/constants/src/GuildBoostConstants.ts                                                                                |    17 +
- packages/constants/src/GuildConstants.ts                                                                                     |     4 +
- packages/constants/src/LimitConfigMetadata.ts                                                                                |   222 +
+ packages/constants/src/GuildBoostConstants.test.ts                                                                           |    19 +
+ packages/constants/src/GuildBoostConstants.ts                                                                                |    75 +
+ packages/constants/src/GuildConstants.ts                                                                                     |     7 +
+ packages/constants/src/LimitConfigMetadata.ts                                                                                |   301 +
  packages/constants/src/MessageComponentConstants.ts                                                                          |    19 +
+ packages/constants/src/NameStyleConstants.test.ts                                                                            |    36 +
+ packages/constants/src/NameStyleConstants.ts                                                                                 |    27 +
  packages/constants/src/RegionalMinimumAge.test.ts                                                                            |    53 +
  packages/constants/src/RegionalMinimumAge.ts                                                                                 |     1 +
  packages/constants/src/SchemaUsernameConstants.test.ts                                                                       |    38 +
+ packages/constants/src/SoundboardConstants.ts                                                                                |     3 +
  packages/constants/src/TableGameConstants.test.ts                                                                            |    95 +
  packages/constants/src/TableGameConstants.ts                                                                                 |    74 +
  packages/constants/src/UserConstants.test.ts                                                                                 |    34 +
- packages/constants/src/UserConstants.ts                                                                                      |    53 +-
+ packages/constants/src/UserConstants.ts                                                                                      |    56 +-
  packages/constants/src/UserFlagsCompatibility.test.ts                                                                        |    21 +
- packages/constants/src/ValidationErrorCodes.ts                                                                               |     4 +
+ packages/constants/src/ValidationErrorCodes.ts                                                                               |    10 +
  packages/constants/src/VoiceRoomPartsManifest.ts                                                                             |     9 +
  packages/constants/src/VoiceRoomThemeManifest.ts                                                                             |   103 +
  packages/constants/src/VoiceRoomThemes.test.ts                                                                               |    97 +
@@ -3548,78 +3821,116 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  packages/errors/src/domains/voice/VoiceSeatTakenError.ts                                                                     |    10 +
  packages/errors/src/domains/voice/VoiceSeatUnknownError.ts                                                                   |    11 +
  packages/errors/src/error_handling/RequestLogRedaction.ts                                                                    |    15 +
- packages/errors/src/i18n/ErrorCodeMappings.ts                                                                                |    52 +
- packages/errors/src/i18n/ErrorI18n.test.ts                                                                                   |    71 +
- packages/errors/src/i18n/ErrorI18nMessages.ts                                                                                |    80 +-
+ packages/errors/src/i18n/ErrorCodeMappings.ts                                                                                |    59 +
+ packages/errors/src/i18n/ErrorI18n.test.ts                                                                                   |    96 +
+ packages/errors/src/i18n/ErrorI18nMessages.ts                                                                                |    89 +-
  packages/errors/src/i18n/MicupErrorBrand.test.ts                                                                             |    40 +
  packages/errors/src/i18n/SchemaErrorMappings.test.ts                                                                         |    29 +
- packages/errors/src/i18n/locales/ar.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/bg.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/cs.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/da.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/de.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/el.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/en-GB.ts                                                                                    |    69 +-
- packages/errors/src/i18n/locales/es-419.ts                                                                                   |    69 +-
- packages/errors/src/i18n/locales/es-ES.ts                                                                                    |    69 +-
- packages/errors/src/i18n/locales/fi.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/fr.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/he.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/hi.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/hr.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/hu.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/id.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/it.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/ja.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/ko.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/lt.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/nl.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/no.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/pl.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/pt-BR.ts                                                                                    |    69 +-
- packages/errors/src/i18n/locales/ro.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/ru.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/sv-SE.ts                                                                                    |    69 +-
- packages/errors/src/i18n/locales/th.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/tr.ts                                                                                       |    71 +-
- packages/errors/src/i18n/locales/uk.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/vi.ts                                                                                       |    69 +-
- packages/errors/src/i18n/locales/zh-CN.ts                                                                                    |    69 +-
- packages/errors/src/i18n/locales/zh-TW.ts                                                                                    |    69 +-
- packages/errors/src/i18n/weblate/locales/ar.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/bg.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/cs.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/da.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/de.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/el.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/en-GB.json                                                                          |    71 +-
- packages/errors/src/i18n/weblate/locales/es-419.json                                                                         |    71 +-
- packages/errors/src/i18n/weblate/locales/es-ES.json                                                                          |    71 +-
- packages/errors/src/i18n/weblate/locales/fi.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/fr.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/he.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/hi.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/hr.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/hu.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/id.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/it.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/ja.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/ko.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/lt.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/nl.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/no.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/pl.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/pt-BR.json                                                                          |    71 +-
- packages/errors/src/i18n/weblate/locales/ro.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/ru.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/sv-SE.json                                                                          |    71 +-
- packages/errors/src/i18n/weblate/locales/th.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/tr.json                                                                             |    73 +-
- packages/errors/src/i18n/weblate/locales/uk.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/vi.json                                                                             |    71 +-
- packages/errors/src/i18n/weblate/locales/zh-CN.json                                                                          |    71 +-
- packages/errors/src/i18n/weblate/locales/zh-TW.json                                                                          |    71 +-
- packages/errors/src/i18n/weblate/messages.json                                                                               |    71 +-
+ packages/errors/src/i18n/locales/ar.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/bg.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/cs.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/da.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/de.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/el.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/en-GB.ts                                                                                    |    75 +-
+ packages/errors/src/i18n/locales/es-419.ts                                                                                   |    75 +-
+ packages/errors/src/i18n/locales/es-ES.ts                                                                                    |    75 +-
+ packages/errors/src/i18n/locales/fi.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/fr.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/he.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/hi.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/hr.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/hu.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/id.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/it.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/ja.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/ko.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/lt.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/nl.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/no.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/pl.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/pt-BR.ts                                                                                    |    75 +-
+ packages/errors/src/i18n/locales/ro.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/ru.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/sv-SE.ts                                                                                    |    75 +-
+ packages/errors/src/i18n/locales/th.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/tr.ts                                                                                       |    77 +-
+ packages/errors/src/i18n/locales/uk.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/vi.ts                                                                                       |    75 +-
+ packages/errors/src/i18n/locales/zh-CN.ts                                                                                    |    75 +-
+ packages/errors/src/i18n/locales/zh-TW.ts                                                                                    |    75 +-
+ packages/errors/src/i18n/weblate/locales/ar.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/bg.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/cs.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/da.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/de.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/el.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/en-GB.json                                                                          |    75 +-
+ packages/errors/src/i18n/weblate/locales/es-419.json                                                                         |    75 +-
+ packages/errors/src/i18n/weblate/locales/es-ES.json                                                                          |    75 +-
+ packages/errors/src/i18n/weblate/locales/fi.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/fr.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/he.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/hi.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/hr.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/hu.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/id.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/it.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/ja.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/ko.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/lt.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/nl.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/no.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/pl.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/pt-BR.json                                                                          |    75 +-
+ packages/errors/src/i18n/weblate/locales/ro.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/ru.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/sv-SE.json                                                                          |    75 +-
+ packages/errors/src/i18n/weblate/locales/th.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/tr.json                                                                             |    77 +-
+ packages/errors/src/i18n/weblate/locales/uk.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/vi.json                                                                             |    75 +-
+ packages/errors/src/i18n/weblate/locales/zh-CN.json                                                                          |    75 +-
+ packages/errors/src/i18n/weblate/locales/zh-TW.json                                                                          |    75 +-
+ packages/errors/src/i18n/weblate/messages.json                                                                               |    75 +-
+ packages/fonts/NOTICE-NAME-STYLES.md                                                                                         |    22 +
+ packages/fonts/css/name-styles/audiowide.css                                                                                 |    14 +
+ packages/fonts/css/name-styles/baloo.css                                                                                     |    14 +
+ packages/fonts/css/name-styles/bungee.css                                                                                    |    14 +
+ packages/fonts/css/name-styles/caveat.css                                                                                    |    14 +
+ packages/fonts/css/name-styles/grenze.css                                                                                    |    14 +
+ packages/fonts/css/name-styles/newrocker.css                                                                                 |    14 +
+ packages/fonts/css/name-styles/pacifico.css                                                                                  |    14 +
+ packages/fonts/css/name-styles/pixelify.css                                                                                  |    14 +
+ packages/fonts/css/name-styles/playpen.css                                                                                   |    14 +
+ packages/fonts/css/name-styles/pressstart.css                                                                                |    14 +
+ packages/fonts/css/name-styles/righteous.css                                                                                 |    14 +
+ packages/fonts/css/name-styles/vt323.css                                                                                     |    14 +
+ packages/fonts/files/NameStyle/MicupName-audiowide.woff2                                                                     |   Bin 0 -> 17064 bytes
+ packages/fonts/files/NameStyle/MicupName-baloo.woff2                                                                         |   Bin 0 -> 23236 bytes
+ packages/fonts/files/NameStyle/MicupName-bungee.woff2                                                                        |   Bin 0 -> 15852 bytes
+ packages/fonts/files/NameStyle/MicupName-caveat.woff2                                                                        |   Bin 0 -> 52880 bytes
+ packages/fonts/files/NameStyle/MicupName-grenze.woff2                                                                        |   Bin 0 -> 17008 bytes
+ packages/fonts/files/NameStyle/MicupName-newrocker.woff2                                                                     |   Bin 0 -> 24996 bytes
+ packages/fonts/files/NameStyle/MicupName-pacifico.woff2                                                                      |   Bin 0 -> 24992 bytes
+ packages/fonts/files/NameStyle/MicupName-pixelify.woff2                                                                      |   Bin 0 -> 9172 bytes
+ packages/fonts/files/NameStyle/MicupName-playpen.woff2                                                                       |   Bin 0 -> 87992 bytes
+ packages/fonts/files/NameStyle/MicupName-pressstart.woff2                                                                    |   Bin 0 -> 6056 bytes
+ packages/fonts/files/NameStyle/MicupName-righteous.woff2                                                                     |   Bin 0 -> 14236 bytes
+ packages/fonts/files/NameStyle/MicupName-vt323.woff2                                                                         |   Bin 0 -> 7796 bytes
+ packages/fonts/licenses/name-styles/audiowide-OFL.txt                                                                        |    93 +
+ packages/fonts/licenses/name-styles/baloo-OFL.txt                                                                            |    93 +
+ packages/fonts/licenses/name-styles/bungee-OFL.txt                                                                           |    93 +
+ packages/fonts/licenses/name-styles/caveat-OFL.txt                                                                           |    93 +
+ packages/fonts/licenses/name-styles/grenze-OFL.txt                                                                           |    93 +
+ packages/fonts/licenses/name-styles/newrocker-OFL.txt                                                                        |    96 +
+ packages/fonts/licenses/name-styles/pacifico-OFL.txt                                                                         |    93 +
+ packages/fonts/licenses/name-styles/pixelify-OFL.txt                                                                         |    93 +
+ packages/fonts/licenses/name-styles/playpen-OFL.txt                                                                          |    93 +
+ packages/fonts/licenses/name-styles/pressstart-OFL.txt                                                                       |    93 +
+ packages/fonts/licenses/name-styles/righteous-OFL.txt                                                                        |    94 +
+ packages/fonts/licenses/name-styles/vt323-OFL.txt                                                                            |    93 +
+ packages/fonts/name-styles.json                                                                                              |    21 +
  packages/game_catalog/README.md                                                                                              |   200 +
  packages/game_catalog/package.json                                                                                           |    19 +
  packages/game_catalog/src/GameCatalog.test.ts                                                                                |   136 +
@@ -3635,9 +3946,9 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  packages/instance_bootstrap/src/ClientRuntimeDiscovery.test.ts                                                               |   108 +
  packages/instance_bootstrap/src/ClientRuntimeDiscovery.ts                                                                    |    11 +-
  packages/instance_bootstrap/src/Discovery.ts                                                                                 |    38 +
- packages/limits/src/LimitDefaults.ts                                                                                         |    25 +
+ packages/limits/src/LimitDefaults.ts                                                                                         |    34 +
  packages/limits/src/__tests__/ApplicationCommandLimits.test.ts                                                               |    48 +
- packages/limits/src/__tests__/MicupLimitDefaults.test.ts                                                                     |    98 +
+ packages/limits/src/__tests__/MicupLimitDefaults.test.ts                                                                     |   123 +
  packages/openapi/src/converters/__tests__/GameActivitySettingsComponents.test.ts                                             |    28 +
  packages/openapi/src/converters/__tests__/ProfilePrivacyLevelComponents.test.ts                                              |    34 +
  packages/openapi/src/extractors/RouteExtractor.ts                                                                            |     2 +-
@@ -3645,6 +3956,7 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  packages/openapi/src/generator/__tests__/OpenAPIOperationSecurity.test.ts                                                    |    41 +
  packages/schema/proto/buf.gen.yaml                                                                                           |     2 +-
  packages/schema/proto/fluxer/user/preferences/v1/preferences.proto                                                           |     3 +
+ packages/schema/src/domains/admin/AdminBulkSchemas.ts                                                                        |     6 +
  packages/schema/src/domains/admin/AdminSchemas.ts                                                                            |   112 +-
  packages/schema/src/domains/admin/AdminThreadSchemas.ts                                                                      |    17 +-
  packages/schema/src/domains/admin/AdminUserSchemas.ts                                                                        |     4 +-
@@ -3678,8 +3990,11 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  packages/schema/src/domains/follow/FollowRequestSchemas.ts                                                                   |    35 +
  packages/schema/src/domains/follow/FollowResponseSchemas.ts                                                                  |    20 +
  packages/schema/src/domains/follow/FollowSchemas.test.ts                                                                     |    18 +
- packages/schema/src/domains/guild/GuildRequestSchemas.ts                                                                     |    12 +-
+ packages/schema/src/domains/gateway/GatewaySchemas.ts                                                                        |     7 +
+ packages/schema/src/domains/guild/GuildRequestSchemas.ts                                                                     |    63 +-
  packages/schema/src/domains/guild/GuildResponseSchemas.ts                                                                    |     4 +
+ packages/schema/src/domains/guild/GuildRoleSchemas.ts                                                                        |     4 +-
+ packages/schema/src/domains/guild/GuildSoundboardSchemas.ts                                                                  |    47 +
  packages/schema/src/domains/instance/InstanceSchemas.ts                                                                      |    72 +-
  packages/schema/src/domains/message/MessageComponentSchemas.test.ts                                                          |    51 +
  packages/schema/src/domains/message/MessageComponentSchemas.ts                                                               |    45 +
@@ -3697,20 +4012,23 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  packages/schema/src/domains/roster/GuildRosterRequestSchemas.ts                                                              |    52 +
  packages/schema/src/domains/roster/GuildRosterResponseSchemas.ts                                                             |    36 +
  packages/schema/src/domains/roster/GuildRosterSchemas.test.ts                                                                |    74 +
- packages/schema/src/domains/rpc/RpcSchemas.ts                                                                                |   123 +
- packages/schema/src/domains/shop/ShopAdminSchemas.ts                                                                         |   208 +
+ packages/schema/src/domains/rpc/RpcSchemas.ts                                                                                |   133 +
+ packages/schema/src/domains/shop/ShopAdminSchemas.ts                                                                         |   222 +
  packages/schema/src/domains/shop/ShopPriceFormatting.ts                                                                      |    22 +
  packages/schema/src/domains/shop/ShopRequestSchemas.ts                                                                       |    45 +
  packages/schema/src/domains/shop/ShopResponseSchemas.ts                                                                      |   169 +
  packages/schema/src/domains/shop/ShopSchemas.test.ts                                                                         |   102 +
  packages/schema/src/domains/table_game/TableGameSchemas.test.ts                                                              |   297 +
  packages/schema/src/domains/table_game/TableGameSchemas.ts                                                                   |   281 +
- packages/schema/src/domains/tests/GameActivitySchemas.test.ts                                                                |    69 +
+ packages/schema/src/domains/tests/GameActivitySchemas.test.ts                                                                |    91 +
  packages/schema/src/domains/tests/GatewayRolloutSchemas.test.ts                                                              |    35 +
  packages/schema/src/domains/tests/GuildRequestSchemas.test.ts                                                                |    15 +
+ packages/schema/src/domains/tests/GuildRoleAppearanceSchemas.test.ts                                                         |    59 +
  packages/schema/src/domains/user/GameActivitySchemas.ts                                                                      |    31 +
- packages/schema/src/domains/user/UserRequestSchemas.ts                                                                       |    15 +-
- packages/schema/src/domains/user/UserResponseSchemas.ts                                                                      |    68 +-
+ packages/schema/src/domains/user/PlusAppearanceSchemas.test.ts                                                               |    90 +
+ packages/schema/src/domains/user/PlusAppearanceSchemas.ts                                                                    |    26 +
+ packages/schema/src/domains/user/UserRequestSchemas.ts                                                                       |    21 +-
+ packages/schema/src/domains/user/UserResponseSchemas.ts                                                                      |    95 +-
  packages/schema/src/domains/voice_seat/VoiceSeatSchemas.test.ts                                                              |    30 +
  packages/schema/src/domains/voice_seat/VoiceSeatSchemas.ts                                                                   |    23 +
  packages/schema/src/gen/fluxer/user/preferences/v1/preferences_pb.ts                                                         |    14 +-
@@ -3734,10 +4052,13 @@ Kaynak kodu teklifi / Source code offer: https://micup.gg/yasal/kaynak
  tools/ci/src/desktop.rs                                                                                                      |   395 +-
  tools/ci/src/release.rs                                                                                                      |     4 +-
  tools/ci/test-entrypoints.test.mjs                                                                                           |    22 +
- tools/dev/cassandra_target_schema.json                                                                                       | 11368 +++++++++-----
+ tools/dev/cassandra_target_schema.json                                                                                       | 11458 +++++++++------
  tools/dev/src/cassandra.rs                                                                                                   |   359 +-
  tools/dev/src/main.rs                                                                                                        |    34 +-
+ tools/fonts/build_fonts.py                                                                                                   |     8 +-
+ tools/fonts/build_name_style_fonts.py                                                                                        |   321 +
+ tools/fonts/name_style_fonts.lock.json                                                                                       |    29 +
  tools/i18n_auto/src/runner.rs                                                                                                |     2 +-
  tools/room_themes/build_manifest.mjs                                                                                         |   454 +
- 3705 files changed, 555288 insertions(+), 67008 deletions(-)
+ 4026 files changed, 616285 insertions(+), 76208 deletions(-)
 ```

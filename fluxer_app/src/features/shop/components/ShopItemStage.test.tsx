@@ -390,12 +390,31 @@ describe('ShopItemStage', () => {
 		expect(slots()).toHaveLength(10);
 	});
 
-	it('a bundle card draws ultra wings at their natural size, as in chat: no scale of their own', () => {
+	it('a bundle card draws ultra wings from an avatar 30% larger than chat, with no scale of their own', () => {
 		composed(item('5', 'avatar_ultra'), item('2', 'nameplate'));
-		expect(seen.avatar).toMatchObject({size: 40, decorationSurface: 'compact'});
+		expect(seen.avatar).toMatchObject({size: 52, decorationSurface: 'compact'});
 		const ultra = container.querySelector('[data-flx="shop.shop-item-stage.composition-ultra"]');
-		expect(ultra).not.toBeNull();
+		expect((ultra as HTMLElement | null)?.style.getPropertyValue('--ultra-avatar-size')).toBe('3.25rem');
 		expect(container.querySelector('[data-flx="shop.shop-item-stage.composition-avatar"]')).toBeNull();
+	});
+
+	it('a set showcase draws the bundle half again as large, the wings from a larger avatar so they stay sharp', () => {
+		seen.all = [];
+		act(() =>
+			root.render(
+				createElement(ShopItemStage, {
+					items: [item('5', 'avatar_ultra'), item('2', 'nameplate')],
+					size: 'grid',
+					composed: true,
+					showcase: true,
+					animateNameplate: false,
+				}),
+			),
+		);
+		expect(seen.avatar).toMatchObject({size: 78, decorationSurface: 'compact'});
+		expect(container.querySelector('[data-flx="shop.shop-item-stage.stage"]')?.hasAttribute('data-showcase')).toBe(
+			true,
+		);
 	});
 
 	it('a composed stage draws only the parts its bundle has', () => {

@@ -181,6 +181,10 @@ export type ThemeVariableName =
 	| "--count-indicator-gap"
 	| "--discovery-card-description-min-height"
 	| "--dm-sidebar-mobile-header-height"
+	| "--duration-hover"
+	| "--duration-popout"
+	| "--duration-press"
+	| "--ease-out-quart"
 	| "--emoji-size-emoji"
 	| "--emoji-size-jumbo-emoji"
 	| "--floating-surface-ring-color"
@@ -461,6 +465,8 @@ export type ThemeVariableName =
 	| "--user-area-padding-x"
 	| "--user-area-padding-y"
 	| "--user-select"
+	| "--verified-badge-check"
+	| "--verified-badge-fill"
 	| "--voice-connection-padding-x"
 	| "--voice-connection-padding-y"
 	| "--z-index-base"
@@ -647,6 +653,10 @@ export const THEME_VARIABLES: ReadonlyArray<ThemeVariableDefinition> = [
 	{name: "--count-indicator-gap", kind: "dimension", groupId: "layout", groupLabel: "Layout", source: "globals"},
 	{name: "--discovery-card-description-min-height", kind: "dimension", groupId: "layout", groupLabel: "Layout", source: "globals"},
 	{name: "--dm-sidebar-mobile-header-height", kind: "dimension", groupId: "layout", groupLabel: "Layout", source: "globals"},
+	{name: "--duration-hover", kind: "transition", groupId: "other", groupLabel: "Other", source: "globals"},
+	{name: "--duration-popout", kind: "transition", groupId: "other", groupLabel: "Other", source: "globals"},
+	{name: "--duration-press", kind: "transition", groupId: "other", groupLabel: "Other", source: "globals"},
+	{name: "--ease-out-quart", kind: "other", groupId: "other", groupLabel: "Other", source: "globals"},
 	{name: "--emoji-size-emoji", kind: "dimension", groupId: "emoji", groupLabel: "Emoji", source: "globals"},
 	{name: "--emoji-size-jumbo-emoji", kind: "dimension", groupId: "emoji", groupLabel: "Emoji", source: "globals"},
 	{name: "--floating-surface-ring-color", kind: "color", groupId: "surfaces", groupLabel: "Surfaces", source: "globals"},
@@ -927,6 +937,8 @@ export const THEME_VARIABLES: ReadonlyArray<ThemeVariableDefinition> = [
 	{name: "--user-area-padding-x", kind: "dimension", groupId: "layout", groupLabel: "Layout", source: "globals"},
 	{name: "--user-area-padding-y", kind: "dimension", groupId: "layout", groupLabel: "Layout", source: "globals"},
 	{name: "--user-select", kind: "other", groupId: "other", groupLabel: "Other", source: "globals"},
+	{name: "--verified-badge-check", kind: "color", groupId: "other", groupLabel: "Other", source: "color-system"},
+	{name: "--verified-badge-fill", kind: "color", groupId: "other", groupLabel: "Other", source: "color-system"},
 	{name: "--voice-connection-padding-x", kind: "dimension", groupId: "layout", groupLabel: "Layout", source: "globals"},
 	{name: "--voice-connection-padding-y", kind: "dimension", groupId: "layout", groupLabel: "Layout", source: "globals"},
 	{name: "--z-index-base", kind: "number", groupId: "layering", groupLabel: "Layering", source: "globals"},
@@ -1114,6 +1126,10 @@ export const THEME_VARIABLE_NAMES: ReadonlyArray<string> = [
 	"--count-indicator-gap",
 	"--discovery-card-description-min-height",
 	"--dm-sidebar-mobile-header-height",
+	"--duration-hover",
+	"--duration-popout",
+	"--duration-press",
+	"--ease-out-quart",
 	"--emoji-size-emoji",
 	"--emoji-size-jumbo-emoji",
 	"--floating-surface-ring-color",
@@ -1394,6 +1410,8 @@ export const THEME_VARIABLE_NAMES: ReadonlyArray<string> = [
 	"--user-area-padding-x",
 	"--user-area-padding-y",
 	"--user-select",
+	"--verified-badge-check",
+	"--verified-badge-fill",
 	"--voice-connection-padding-x",
 	"--voice-connection-padding-y",
 	"--z-index-base",
@@ -1595,6 +1613,8 @@ export const THEME_COLOR_VARIABLES: ReadonlyArray<string> = [
 	"--text-warning",
 	"--theme-border",
 	"--user-area-divider-color",
+	"--verified-badge-check",
+	"--verified-badge-fill",
 ];
 
 export const THEME_FONT_VARIABLES: ReadonlyArray<string> = [
@@ -1772,6 +1792,10 @@ export const THEME_STUDIO_DARK_DEFAULT_VARIABLE_VALUES: Readonly<Record<string, 
 	"--count-indicator-gap": "0.25rem",
 	"--discovery-card-description-min-height": "5.25rem",
 	"--dm-sidebar-mobile-header-height": "3.5rem",
+	"--duration-hover": "120ms",
+	"--duration-popout": "160ms",
+	"--duration-press": "100ms",
+	"--ease-out-quart": "cubic-bezier(0.23, 1, 0.32, 1)",
 	"--emoji-size-emoji": "1.5em",
 	"--emoji-size-jumbo-emoji": "3rem",
 	"--floating-surface-ring-color": "color-mix(in srgb, hsla(258, calc(13% * var(--saturation-factor)), 80%, 0.15) 20%, transparent)",
@@ -2052,6 +2076,8 @@ export const THEME_STUDIO_DARK_DEFAULT_VARIABLE_VALUES: Readonly<Record<string, 
 	"--user-area-padding-x": "0.5rem",
 	"--user-area-padding-y": "max(0rem, calc((3.625rem - 2rem) / 2))",
 	"--user-select": "auto",
+	"--verified-badge-check": "#ffffff",
+	"--verified-badge-fill": "#0095f6",
 	"--voice-connection-padding-x": "0.5rem",
 	"--voice-connection-padding-y": "0.5rem",
 	"--z-index-base": "0",
@@ -2239,6 +2265,10 @@ export const THEME_STUDIO_LIGHT_DEFAULT_VARIABLE_VALUES: Readonly<Record<string,
 	"--count-indicator-gap": "0.25rem",
 	"--discovery-card-description-min-height": "5.25rem",
 	"--dm-sidebar-mobile-header-height": "3.5rem",
+	"--duration-hover": "120ms",
+	"--duration-popout": "160ms",
+	"--duration-press": "100ms",
+	"--ease-out-quart": "cubic-bezier(0.23, 1, 0.32, 1)",
 	"--emoji-size-emoji": "1.5em",
 	"--emoji-size-jumbo-emoji": "3rem",
 	"--floating-surface-ring-color": "color-mix(in srgb, hsla(220, calc(10% * var(--saturation-factor)), 40%, 0.22) 20%, transparent)",
@@ -2519,6 +2549,8 @@ export const THEME_STUDIO_LIGHT_DEFAULT_VARIABLE_VALUES: Readonly<Record<string,
 	"--user-area-padding-x": "0.5rem",
 	"--user-area-padding-y": "max(0rem, calc((3.625rem - 2rem) / 2))",
 	"--user-select": "auto",
+	"--verified-badge-check": "#ffffff",
+	"--verified-badge-fill": "#0095f6",
 	"--voice-connection-padding-x": "0.5rem",
 	"--voice-connection-padding-y": "0.5rem",
 	"--z-index-base": "0",

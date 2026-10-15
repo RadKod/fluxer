@@ -183,3 +183,13 @@
 	width: calc(100% + var(--menu-slider-track-padding) * 2);
 	margin-inline: calc(var(--menu-slider-track-padding) * -1);
 }
+
+/* Micup: on a hovered menu row in the coal and dark themes the secondary texts take --text-tertiary, so they keep AA
+   contrast on the row hover color. */
+:global(html:is(.theme-coal, .theme-dark))
+	.menuItem:not(.danger):is(:hover, [data-hovered], [data-focus-visible], [data-open]):not([data-disabled]):not(
+		.disabled
+	)
+	:is(.hint, .subtext, .shortcut) {
+	color: var(--text-tertiary);
+}

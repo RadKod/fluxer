@@ -17,6 +17,11 @@
 	min-width: 0;
 }
 
+/* Micup: the coal and dark themes drop the lavender wash: the shelf cards stand on the plain raised surface. */
+:global(html:is(.theme-coal, .theme-dark)) .page {
+	--shop-card-wash: var(--background-secondary-alt);
+}
+
 .content {
 	display: flex;
 	flex-direction: column;
@@ -232,6 +237,22 @@
 		drop-shadow(0 0 1.25rem color-mix(in srgb, var(--premium-lavender, var(--brand-primary)) 35%, transparent));
 }
 
+/* Micup: solid shop headings in the coal and dark themes; on the art only the dark shadow stays. */
+:global(html:is(.theme-coal, .theme-dark)) .sectionTitle {
+	background: none;
+	color: var(--text-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .sectionHead[data-hero] .sectionTitle,
+:global(html:is(.theme-coal, .theme-dark)) .section[data-hero] .sectionTitle {
+	filter: drop-shadow(0 0.125rem 0.375rem color-mix(in srgb, var(--background-tertiary) 80%, transparent));
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .skeletonCard {
+	border-color: var(--background-modifier-accent);
+	border-radius: var(--radius-xl);
+}
+
 /* A set page's heading takes the focus when the page opens; it is not a control, so it draws no ring. */
 .sectionTitle:focus {
 	outline: none;
@@ -345,4 +366,23 @@
 	.itemGrid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
+}
+
+/* Micup: the hero art's lighting in the coal and dark themes: a shade from the top and from the left under the heading,
+   one from the foot into the page, and a soft brand glow over the art's middle. Still, painted once with the art. */
+:global(html:is(.theme-coal, .theme-dark)) :is(.catalog, .setPage) > .backdrop::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(
+			180deg,
+			color-mix(in srgb, var(--background-secondary) 45%, transparent),
+			transparent 40%,
+			transparent 65%,
+			color-mix(in srgb, var(--background-secondary) 55%, transparent)
+		),
+		linear-gradient(90deg, color-mix(in srgb, var(--background-secondary) 50%, transparent), transparent 55%),
+		radial-gradient(45% 60% at 68% 45%, color-mix(in srgb, var(--brand-primary) 18%, transparent), transparent 70%);
+	pointer-events: none;
 }

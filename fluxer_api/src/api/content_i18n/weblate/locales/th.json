@@ -14,8 +14,6 @@
 	"feed.video_gone": "โพสต์ในฟีดของคุณถูกนำออก เนื่องจากวิดีโอนั้นไม่พร้อมใช้งานแล้ว",
 	"feed.video_rejected": "วิดีโอของคุณไม่ผ่านการตรวจสอบเนื้อหาของเรา จึงไม่แสดงในฟีด",
 	"feed.video_too_large": "วิดีโอของคุณไม่ได้เผยแพร่ในฟีด เนื่องจากมีขนาดเกิน 500 MB",
-	"guild.bulk_create.emoji_limit": "จำนวนอีโมจิถึงขีดจำกัดแล้ว ({limit})",
-	"guild.bulk_create.sticker_limit": "จำนวนสติกเกอร์ถึงขีดจำกัดแล้ว ({limit})",
 	"guild.bulk_create.unknown_error": "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ",
 	"guild.default_category_text": "ช่องข้อความ",
 	"guild.default_category_voice": "ช่องเสียง",

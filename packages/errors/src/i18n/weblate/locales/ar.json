@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "لاختيار اسم المستخدم، حدّث التطبيق أو استخدم تطبيق الويب أو سطح المكتب.",
 	"account.communication_disabled": "المراسلة معطلة.",
 	"account.email_verification_required": "يلزم التحقق من بريدك الإلكتروني لهذا الإجراء.",
 	"account.guild_verification_required": "يلزم استيفاء متطلبات التحقق في هذا المجتمع.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "حسابك جديد جدًا لإرسال الرسائل في هذا المجتمع.",
 	"account.trusted_domains_wildcard_conflict": "لا يمكن دمج حرف البدل (*) مع نطاقات محددة.",
 	"account.unauthorized": "غير مصرّح به.",
+	"account.username_selection_required": "لاختيار اسم المستخدم، حدّث التطبيق أو استخدم تطبيق الويب أو سطح المكتب.",
 	"admin_and_system.acls_must_be_non_empty": "لا يمكن أن تكون قوائم التحكم بالوصول فارغة.",
 	"admin_and_system.admin_api_key_not_found": "لم يتم العثور على مفتاح API الإداري.",
 	"admin_and_system.deletion_failed": "لم نتمكن من حذف المورد. حاول مجددًا.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "فشل التحقق من الاستجابة: {errors}.",
 	"admin_and_system.test_harness_disabled": "أداة الاختبار معطلة.",
 	"admin_and_system.test_harness_forbidden": "أداة الاختبار محظورة.",
+	"admin_and_system.unknown_suspicious_flag": "إشارة اشتباه غير معروفة.",
 	"admin_and_system.update_failed": "لم نتمكن من تحديث المورد. حاول مجددًا.",
 	"age_verification.already_verified": "لقد أكملت التحقق من العمر بالفعل.",
 	"application_command.bot_unavailable": "بوت التطبيق غير متاح.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "يجب أن تكون قناة AFK قناة صوتية.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "يجب أن تكون جميع القنوات تابعة لهذا المجتمع.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "تتطلب لافتة المجتمع المتحركة ميزة ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "تتطلب أيقونات المجتمع المتحركة ميزة ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "هذا الإجراء متاح فقط في قنوات الإعلانات.",
 	"channels_and_guilds.bots_cannot_create_guilds": "لا يمكن للبوتات إنشاء مجتمعات.",
 	"channels_and_guilds.cannot_execute_on_dm": "لا يمكن تنفيذ هذا الإجراء في رسالة مباشرة.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "التحقق من رقم الهاتف مطلوب.",
 	"premium_and_plans.animated_avatars_require_premium": "الصور الرمزية المتحركة تتطلب Plus.",
 	"premium_and_plans.banners_require_premium": "اللافتات تتطلب Plus.",
+	"premium_and_plans.name_styles_require_premium": "أنماط الأسماء تتطلب Plus.",
+	"premium_and_plans.profile_themes_require_premium": "سمات الملف الشخصي تتطلب Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "السيرة الذاتية التي تزيد عن {maxLength} حرفًا تتطلب Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "لا يمكنك استرداد {premium_tier_name} مع Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "لديك هذا العنصر بالفعل.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "الفترة التجريبية المجانية من Plus غير متاحة حاليًا.",
 	"premium_and_plans.visionary_required_for_discriminator": "يجب أن تكون مشتركًا في خطة Visionary مدى الحياة لاستخدام هذا المميّز.",
 	"rate_limits.accent_color_changed_too_often": "لقد غيّرت لون التمييز الخاص بك مرات كثيرة مؤخرًا. حاول مجددًا بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+	"rate_limits.name_style_changed_too_often": "لقد غيّرت نمط اسمك مرات كثيرة مؤخرًا. حاول مجددًا بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+	"rate_limits.theme_colors_changed_too_often": "لقد غيّرت سمة ملفك الشخصي مرات كثيرة مؤخرًا. حاول مجددًا بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
 	"rate_limits.avatar_changed_too_often": "لقد غيّرت صورتك الرمزية مرات كثيرة مؤخرًا. حاول مجددًا بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
 	"rate_limits.banner_changed_too_often": "لقد غيّرت اللافتة الخاصة بك مرات كثيرة مؤخرًا. حاول مجددًا بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
 	"rate_limits.bio_changed_too_often": "لقد غيّرت سيرتك الذاتية مرات كثيرة مؤخرًا. حاول مجددًا بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "لا يمكن أن يكون اسم العرض \"everyone\" أو \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "يجب أن يكون الاسم العام بين {min} و{max} حرفًا.",
 	"usernames_and_tags.global_name_reserved_value": "لا يمكن أن يكون الاسم العام \"everyone\" أو \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "ألوان الاسم هذه داكنة جدًا ولا يمكن قراءتها على خلفية داكنة. اختر لونًا أفتح.",
 	"usernames_and_tags.tag_already_taken": "هذه العلامة مستخدمة بالفعل.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "الوسوم متاحة فقط عندما يسجّل الأشخاص الدخول بالبريد الإلكتروني.",
 	"usernames_and_tags.too_many_users_with_this_username": "يوجد عدد كبير جدًا من المستخدمين باسم المستخدم هذا.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "لا يمكن لخدمة خطاف الويب هذه النشر في قناة منتدى أو قناة وسائط دون `thread_id`.",
 	"webhooks.thread_name_requires_forum": "لا يعمل `thread_name` و`applied_tags` إلا في قنوات المنتدى والوسائط.",
 	"webhooks.unknown_webhook": "ويب هوك غير معروف.",
-	"webhooks.webhook_name_length_invalid": "يجب أن يكون اسم الويب هوك بين {min} و{max} حرفًا.",
-	"admin_and_system.unknown_suspicious_flag": "إشارة اشتباه غير معروفة."
+	"webhooks.webhook_name_length_invalid": "يجب أن يكون اسم الويب هوك بين {min} و{max} حرفًا."
 }

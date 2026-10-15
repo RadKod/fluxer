@@ -2,8 +2,9 @@
 
 import {GenericErrorModal} from '@app/features/app/components/alerts/GenericErrorModal';
 import {ConfirmModal} from '@app/features/app/components/dialogs/ConfirmModal';
-import {Limits} from '@app/features/app/utils/UserLimits';
+import {LimitResolver} from '@app/features/app/utils/LimitResolverAdapter';
 import {CANCEL_DESCRIPTOR, GET_PREMIUM_DESCRIPTOR} from '@app/features/i18n/utils/CommonMessageDescriptors';
+import {getMaxAttachmentFileSize} from '@app/features/messaging/utils/AttachmentUtils';
 import {formatFileSize} from '@app/features/messaging/utils/FileUtils';
 import * as PremiumModalCommands from '@app/features/premium/commands/PremiumModalCommands';
 import {getPremiumProductName, shouldShowPremiumFeatures} from '@app/features/premium/utils/PremiumUtils';
@@ -47,16 +48,21 @@ const PREMIUM_FILE_SIZE_UPSELL_DESCRIPTOR = msg({
 });
 
 interface FileSizeTooLargeModalProps {
+	channelId?: string | null;
 	oversizedFileCount?: number;
 }
 
-export const FileSizeTooLargeModal = observer(({oversizedFileCount}: FileSizeTooLargeModalProps) => {
+export const FileSizeTooLargeModal = observer(({channelId = null, oversizedFileCount}: FileSizeTooLargeModalProps) => {
 	const {i18n} = useLingui();
 	const user = Users.currentUser;
 	const showPremium = shouldShowPremiumFeatures();
-	const maxAttachmentFileSize = user?.maxAttachmentFileSize ?? 25 * 1024 * 1024;
-	const premiumMaxAttachmentFileSize = Limits.getPremiumValue('max_attachment_file_size', ATTACHMENT_MAX_SIZE_PREMIUM);
-	const canUpgradeAttachmentLimit = maxAttachmentFileSize < premiumMaxAttachmentFileSize;
+	const maxAttachmentFileSize = getMaxAttachmentFileSize(channelId);
+	const premiumMaxAttachmentFileSize = LimitResolver.resolve({
+		key: 'max_attachment_file_size',
+		fallback: ATTACHMENT_MAX_SIZE_PREMIUM,
+		context: {guildId: null, traits: [...(user?.traits ?? []), 'premium']},
+	});
+	const canUpgradeAttachmentLimit = !user?.isPremium() && maxAttachmentFileSize < premiumMaxAttachmentFileSize;
 	const maxSizeFormatted = formatFileSize(i18n.locale, maxAttachmentFileSize);
 	const hasKnownOversizedFileCount = oversizedFileCount != null;
 	const hasMultipleOversizedFiles = (oversizedFileCount ?? 0) > 1;

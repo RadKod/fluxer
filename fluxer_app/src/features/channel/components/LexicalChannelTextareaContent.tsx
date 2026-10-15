@@ -653,6 +653,7 @@ export const LexicalChannelTextareaContent = observer(
 					ModalCommands.push(
 						modal(() => (
 							<FileSizeTooLargeModal
+								channelId={channel.id}
 								oversizedFileCount={result.oversizedFileCount}
 								data-flx="channel.lexical-channel-textarea-content.handle-file-button-click.file-size-too-large-modal"
 							/>
@@ -694,6 +695,7 @@ export const LexicalChannelTextareaContent = observer(
 					ModalCommands.push(
 						modal(() => (
 							<FileSizeTooLargeModal
+								channelId={channel.id}
 								oversizedFileCount={result.oversizedFileCount}
 								data-flx="channel.lexical-channel-textarea-content.handle-upload-message-as-file.file-size-too-large-modal"
 							/>

@@ -105,11 +105,12 @@
 	}
 }
 
-/* Micup: X look in the coal and dark themes (FeedPage.module.css). No column lines,
-   so the rail drops its own too; the card is X's side panel (the theme tokens already give it the black fill, the line and
-   the 16px corners), titled by the name at 20px over the muted handle. */
-:global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style))) .aside {
-	border-inline-start: none;
+/* Micup: X look in the coal and dark themes (FeedPage.module.css). No column lines in the feed; the rail keeps its
+   start line. The card takes the theme's card recipe (12px corners, the top light), titled by the name at 20px over the
+   muted handle. */
+:global(html:is(.theme-coal, .theme-dark)) .card {
+	border-radius: var(--radius-xl);
+	box-shadow: inset 0 0.0625rem 0 var(--surface-highlight);
 }
 
 :global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style))) .name {

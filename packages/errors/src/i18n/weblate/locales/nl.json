@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Werk de app bij of gebruik de web- of desktopapp om je gebruikersnaam te kiezen.",
 	"account.communication_disabled": "Communicatie is uitgeschakeld.",
 	"account.email_verification_required": "Voor deze actie is e-mailverificatie vereist.",
 	"account.guild_verification_required": "Voor deze community is verificatie vereist.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Je account is te nieuw om berichten te versturen in deze community.",
 	"account.trusted_domains_wildcard_conflict": "Het jokerteken (*) kan niet worden gecombineerd met specifieke domeinen.",
 	"account.unauthorized": "Niet geautoriseerd.",
+	"account.username_selection_required": "Werk de app bij of gebruik de web- of desktopapp om je gebruikersnaam te kiezen.",
 	"admin_and_system.acls_must_be_non_empty": "ACL's mogen niet leeg zijn.",
 	"admin_and_system.admin_api_key_not_found": "Admin-API-sleutel is niet gevonden.",
 	"admin_and_system.deletion_failed": "We konden het item niet verwijderen. Probeer het opnieuw.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Validatie van de respons mislukt: {errors}.",
 	"admin_and_system.test_harness_disabled": "Testfunctionaliteit is uitgeschakeld.",
 	"admin_and_system.test_harness_forbidden": "Testfunctionaliteit is verboden.",
+	"admin_and_system.unknown_suspicious_flag": "Onbekende markering voor verdachte activiteit.",
 	"admin_and_system.update_failed": "We konden het item niet bijwerken. Probeer het opnieuw.",
 	"age_verification.already_verified": "Je hebt de leeftijdsverificatie al voltooid.",
 	"application_command.bot_unavailable": "De bot van de applicatie is niet beschikbaar.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "Het AFK-kanaal moet een spraakkanaal zijn.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Alle kanalen moeten deel uitmaken van deze community.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Een geanimeerde communitybanner vereist de functie ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Geanimeerde communitypictogrammen vereisen de functie ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Deze actie is alleen beschikbaar in aankondigingskanalen.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Bots kunnen geen communities aanmaken.",
 	"channels_and_guilds.cannot_execute_on_dm": "Deze actie kan niet worden uitgevoerd in een DM.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Telefoonverificatie is nodig.",
 	"premium_and_plans.animated_avatars_require_premium": "Plus is vereist voor geanimeerde avatars.",
 	"premium_and_plans.banners_require_premium": "Plus is vereist voor banners.",
+	"premium_and_plans.name_styles_require_premium": "Plus is vereist voor naamstijlen.",
+	"premium_and_plans.profile_themes_require_premium": "Plus is vereist voor profielthema's.",
 	"premium_and_plans.bio_requires_premium_for_length": "Een bio langer dan {maxLength} tekens vereist Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Je kunt {premium_tier_name} niet inwisselen als je Visionary hebt.",
 	"premium_and_plans.cosmetic_already_owned": "Je hebt dit item al.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "De gratis Plus-proefperiode is nu niet beschikbaar.",
 	"premium_and_plans.visionary_required_for_discriminator": "Je hebt het levenslange Visionary-abonnement nodig om die discriminator te gebruiken.",
 	"rate_limits.accent_color_changed_too_often": "Je hebt je accentkleur de laatste tijd te vaak gewijzigd. Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.",
+	"rate_limits.name_style_changed_too_often": "Je hebt je naamstijl de laatste tijd te vaak gewijzigd. Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.",
+	"rate_limits.theme_colors_changed_too_often": "Je hebt je profielthema de laatste tijd te vaak gewijzigd. Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.",
 	"rate_limits.avatar_changed_too_often": "Je hebt je avatar de laatste tijd te vaak gewijzigd. Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.",
 	"rate_limits.banner_changed_too_often": "Je hebt je banner de laatste tijd te vaak gewijzigd. Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.",
 	"rate_limits.bio_changed_too_often": "Je hebt je bio de laatste tijd te vaak gewijzigd. Probeer het over {minutes, plural, one {# minuut} other {# minuten}} opnieuw.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "De weergavenaam mag niet \"everyone\" of \"here\" zijn.",
 	"usernames_and_tags.global_name_length_invalid": "Globale naam moet tussen {min} en {max} tekens lang zijn.",
 	"usernames_and_tags.global_name_reserved_value": "De globale naam mag niet \"everyone\" of \"here\" zijn.",
+	"usernames_and_tags.name_colors_not_readable": "Deze naamkleuren zijn te donker om op een donkere achtergrond te lezen. Kies een lichtere kleur.",
 	"usernames_and_tags.tag_already_taken": "Deze tag is al in gebruik.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Tags zijn alleen beschikbaar als mensen inloggen met een e-mailadres.",
 	"usernames_and_tags.too_many_users_with_this_username": "Er zijn te veel gebruikers met deze gebruikersnaam.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Deze webhookdienst kan zonder `thread_id` niet posten in een forum- of mediakanaal.",
 	"webhooks.thread_name_requires_forum": "`thread_name` en `applied_tags` werken alleen in forum- en mediakanalen.",
 	"webhooks.unknown_webhook": "Onbekende webhook.",
-	"webhooks.webhook_name_length_invalid": "Webhooknaam moet tussen {min} en {max} tekens lang zijn.",
-	"admin_and_system.unknown_suspicious_flag": "Onbekende markering voor verdachte activiteit."
+	"webhooks.webhook_name_length_invalid": "Webhooknaam moet tussen {min} en {max} tekens lang zijn."
 }

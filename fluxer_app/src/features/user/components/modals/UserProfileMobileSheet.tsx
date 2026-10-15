@@ -23,6 +23,7 @@ import {
 	OPEN_DM_DESCRIPTOR,
 } from '@app/features/i18n/utils/CommonMessageDescriptors';
 import GuildMembers from '@app/features/member/state/GuildMembers';
+import {NameStyleText} from '@app/features/name_style/components/NameStyleText';
 import SelectedChannel from '@app/features/navigation/state/SelectedChannel';
 import Permission from '@app/features/permissions/state/Permission';
 import {Logger} from '@app/features/platform/utils/AppLogger';
@@ -63,6 +64,7 @@ import {
 	UserProfileRoles,
 	UserProfileTimezoneInfo,
 } from '@app/features/user/components/popouts/UserProfileShared';
+import {profileGradientSurface} from '@app/features/user/components/profile/ProfileGradientSurface';
 import profileCardStyles from '@app/features/user/components/profile/profile_card/ProfileCardUserInfo.module.css';
 import {VerifiedUserBadge} from '@app/features/user/components/VerifiedUserBadge';
 import {useAutoplayExpandedProfileAnimations} from '@app/features/user/hooks/useAutoplayExpandedProfileAnimations';
@@ -75,6 +77,7 @@ import UserProfileMobile from '@app/features/user/state/UserProfileMobile';
 import Users from '@app/features/user/state/Users';
 import * as NicknameUtils from '@app/features/user/utils/NicknameUtils';
 import * as ProfileDisplayUtils from '@app/features/user/utils/ProfileDisplayUtils';
+import {nameReadsOnProfileTheme, profileThemeColors} from '@app/features/user/utils/ProfileGradient';
 import {
 	getProfileMembershipDisplayName,
 	resolveProfileGuildMembership,
@@ -107,6 +110,7 @@ import {
 	UserPlusIcon,
 	VideoCameraIcon,
 } from '@phosphor-icons/react';
+import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useEffect, useMemo, useRef, useState} from 'react';
@@ -232,7 +236,6 @@ export const UserProfileMobileSheet: React.FC = observer(function UserProfileMob
 			guildId={guildId}
 			autoFocusNote={autoFocusNote}
 			isLoading={shouldShowProfileLoading}
-			gameActivityProfileFull={!!activeProfile && !activeProfile.profileLimited}
 			onClose={handleClose}
 			data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content"
 		/>
@@ -246,7 +249,6 @@ interface UserProfileMobileSheetContentProps {
 	guildId?: string;
 	autoFocusNote?: boolean;
 	isLoading: boolean;
-	gameActivityProfileFull: boolean;
 	onClose: () => void;
 }
 
@@ -257,16 +259,7 @@ interface EmojiInfoState {
 }
 
 const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps> = observer(
-	function UserProfileMobileSheetContent({
-		user,
-		profile,
-		userNote,
-		guildId,
-		autoFocusNote,
-		isLoading,
-		gameActivityProfileFull,
-		onClose,
-	}) {
+	function UserProfileMobileSheetContent({user, profile, userNote, guildId, autoFocusNote, isLoading, onClose}) {
 		const {i18n} = useLingui();
 		const [noteSheetOpen, setNoteSheetOpen] = useState(false);
 		const [actionsSheetOpen, setActionsSheetOpen] = useState(false);
@@ -346,6 +339,8 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 				setNoteSheetOpen(true);
 			}
 		}, [autoFocusNote, hidePrivateDetails]);
+		const themeColors = profileThemeColors(user, profile);
+		const gradient = profileGradientSurface(themeColors);
 		const notchColor = useMemo(
 			() => getContrastingNotchColor(effectiveProfile?.banner_color ?? null, !!bannerUrl),
 			[effectiveProfile?.banner_color, bannerUrl],
@@ -557,7 +552,8 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 					data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.bottom-sheet"
 				>
 					<div
-						className={styles.container}
+						className={clsx(styles.container, gradient?.className)}
+						style={gradient?.style}
 						data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.container"
 					>
 						{isLoading ? (
@@ -593,7 +589,7 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 										) : (
 											<div
 												className={styles.bannerColor}
-												style={{backgroundColor: bannerColor}}
+												style={{backgroundColor: `var(--profile-gradient-banner, ${bannerColor})`}}
 												data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.banner-color"
 											/>
 										)}
@@ -666,13 +662,15 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 													className={styles.usernameRow}
 													data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.username-row"
 												>
-													<span
+													<NameStyleText
 														ref={bindNameRef}
+														nameStyle={user.nameStyle}
+														fontOnly={!nameReadsOnProfileTheme(user.nameStyle, themeColors)}
 														className={styles.username}
 														data-flx="user.user-profile-mobile-sheet.user-profile-mobile-sheet-content.username"
 													>
 														{displayName}
-													</span>
+													</NameStyleText>
 													<VerifiedUserBadge
 														user={user}
 														size={20}
@@ -738,7 +736,7 @@ const UserProfileMobileSheetContent: React.FC<UserProfileMobileSheetContentProps
 													/>
 												</div>
 											</div>
-											<GameActivityDisplay userId={user.id} fullProfile={gameActivityProfileFull} />
+											<GameActivityDisplay userId={user.id} />
 											{isCurrentUser ? (
 												!currentUserUnclaimed && (
 													<div

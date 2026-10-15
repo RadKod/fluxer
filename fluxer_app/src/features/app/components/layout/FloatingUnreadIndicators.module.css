@@ -48,3 +48,9 @@
 .indicatorMention {
 	background-color: var(--status-danger);
 }
+
+/* Micup: the floating unread pill takes the accent in the coal and dark themes. */
+:global(html:is(.theme-coal, .theme-dark)) .indicatorBrand {
+	background-color: var(--brand-primary);
+	color: var(--text-on-brand-primary);
+}

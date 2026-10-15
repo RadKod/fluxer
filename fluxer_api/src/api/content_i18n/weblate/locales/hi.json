@@ -14,8 +14,6 @@
 	"feed.video_gone": "आपकी फ़ीड पोस्ट हटा दी गई क्योंकि उसका वीडियो अब उपलब्ध नहीं है।",
 	"feed.video_rejected": "आपका फ़ीड वीडियो हमारी सामग्री जाँच में पास नहीं हुआ, इसलिए वह फ़ीड में नहीं दिखाया जाता।",
 	"feed.video_too_large": "आपका फ़ीड वीडियो पोस्ट नहीं हुआ क्योंकि उसका आकार 500 MB से अधिक है।",
-	"guild.bulk_create.emoji_limit": "इमोजी की अधिकतम सीमा तक पहुँच गए हैं ({limit})।",
-	"guild.bulk_create.sticker_limit": "स्टिकर की अधिकतम सीमा तक पहुँच गए हैं ({limit})।",
 	"guild.bulk_create.unknown_error": "अज्ञात त्रुटि।",
 	"guild.default_category_text": "टेक्स्ट चैनल",
 	"guild.default_category_voice": "वॉइस चैनल",

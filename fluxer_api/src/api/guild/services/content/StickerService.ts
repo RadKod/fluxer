@@ -2,6 +2,8 @@
 
 import {createStickerID, type GuildID, type StickerID, type UserID} from '@app/api/BrandedTypes';
 import {getContentMessage} from '@app/api/content_i18n/ContentI18n';
+import {GuildResourceWriteGuard} from '@app/api/guild/capacity/GuildResourceWriteGuard';
+import type {GuildResourceWriteToken} from '@app/api/guild/capacity/IGuildResourceWriteGuard';
 import {mapGuildStickersWithUsersToResponse, mapGuildStickerToResponse} from '@app/api/guild/GuildModel';
 import type {IGuildRepositoryAggregate} from '@app/api/guild/repositories/IGuildRepositoryAggregate';
 import type {ContentHelpers} from '@app/api/guild/services/content/ContentHelpers';
@@ -23,6 +25,7 @@ import type {LimitKey} from '@fluxer/constants/src/LimitConfigMetadata';
 import {MAX_GUILD_EXPRESSION_SLOTS_UNLIMITED, MAX_GUILD_STICKERS} from '@fluxer/constants/src/LimitConstants';
 import {MissingAccessError} from '@fluxer/errors/src/domains/core/MissingAccessError';
 import {MaxGuildStickersStaticError} from '@fluxer/errors/src/domains/guild/MaxGuildStickersStaticError';
+import {UnknownGuildError} from '@fluxer/errors/src/domains/guild/UnknownGuildError';
 import {UnknownGuildStickerError} from '@fluxer/errors/src/domains/guild/UnknownGuildStickerError';
 import {FluxerError} from '@fluxer/errors/src/FluxerError';
 import {getErrorMessageUnsafe} from '@fluxer/errors/src/i18n/ErrorI18n';
@@ -34,6 +37,7 @@ import type {
 import type {UserPartialResponse} from '@fluxer/schema/src/domains/user/UserResponseSchemas';
 
 export class StickerService {
+	private readonly resourceWriteGuard = new GuildResourceWriteGuard();
 	constructor(
 		private readonly guildRepository: IGuildRepositoryAggregate,
 		private readonly userCacheService: UserCacheService,
@@ -96,6 +100,7 @@ export class StickerService {
 		params: {
 			user: User;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			name: string;
 			description?: string | null;
 			tags: Array<string>;
@@ -116,53 +121,53 @@ export class StickerService {
 		contentModerationService.scanText(tags.join(' '), stickerModCtx);
 		const guildData = await this.contentHelpers.getGuildData({userId: user.id, guildId});
 		await this.contentHelpers.checkCreateExpressionsPermission({userId: user.id, guildId});
-		const allStickers = await this.guildRepository.listStickers(guildId);
-		const stickerCount = allStickers.length;
 		const guildFeatures = guildData.features;
-		const hasUnlimitedStickers = guildFeatures.includes(GuildFeatures.UNLIMITED_STICKERS);
-		const maxStickers = hasUnlimitedStickers
-			? MAX_GUILD_EXPRESSION_SLOTS_UNLIMITED
-			: this.resolveGuildLimit('max_guild_stickers', MAX_GUILD_STICKERS, guildFeatures);
-		if (stickerCount >= maxStickers) {
-			throw new MaxGuildStickersStaticError(maxStickers);
-		}
 		const {animated, imageBuffer} = await this.avatarService.processSticker({
 			errorPath: 'image',
 			base64Image: image,
 			guildFeatures,
 		});
 		const stickerId = createStickerID(await this.snowflakeService.generate());
-		await this.avatarService.uploadSticker({prefix: 'stickers', stickerId, imageBuffer});
-		const sticker = await this.guildRepository.upsertSticker({
-			guild_id: guildId,
-			sticker_id: stickerId,
-			name,
-			description: description ?? null,
-			animated,
-			tags,
-			creator_id: user.id,
-			version: 1,
-		});
-		const updatedStickers = [...allStickers, sticker];
-		await this.dispatchGuildStickersUpdate({guildId, stickers: updatedStickers});
-		await this.contentHelpers.recordAuditLog({
+		return this.resourceWriteGuard.withGuildResourceWriteGuard(
 			guildId,
-			userId: user.id,
-			action: AuditLogActionType.STICKER_CREATE,
-			targetId: sticker.id,
-			auditLogReason: auditLogReason ?? null,
-			changes: this.contentHelpers.guildAuditLogService.computeChanges(
-				null,
-				this.contentHelpers.serializeStickerForAudit(sticker),
-			),
-		});
-		return mapGuildStickerToResponse(sticker);
+			'sticker',
+			async () => {
+				const allStickers = await this.getAvailableStickers(user.id, guildId);
+				await this.avatarService.uploadSticker({prefix: 'stickers', stickerId, imageBuffer});
+				const sticker = await this.guildRepository.upsertSticker({
+					guild_id: guildId,
+					sticker_id: stickerId,
+					name,
+					description: description ?? null,
+					animated,
+					tags,
+					creator_id: user.id,
+					version: 1,
+				});
+				const updatedStickers = [...allStickers, sticker];
+				await this.dispatchGuildStickersUpdate({guildId, stickers: updatedStickers});
+				await this.contentHelpers.recordAuditLog({
+					guildId,
+					userId: user.id,
+					action: AuditLogActionType.STICKER_CREATE,
+					targetId: sticker.id,
+					auditLogReason: auditLogReason ?? null,
+					changes: this.contentHelpers.guildAuditLogService.computeChanges(
+						null,
+						this.contentHelpers.serializeStickerForAudit(sticker),
+					),
+				});
+				return mapGuildStickerToResponse(sticker);
+			},
+			params.writeGuardToken,
+		);
 	}
 
 	async cloneSticker(
 		params: {
 			user: User;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			sourceStickerId: StickerID;
 		},
 		auditLogReason?: string | null,
@@ -174,50 +179,49 @@ export class StickerService {
 		if (!sourceGuild?.features.has(GuildFeatures.CLONE_STICKER_ENABLED)) {
 			throw new MissingAccessError();
 		}
-		const guildData = await this.contentHelpers.getGuildData({userId: user.id, guildId});
+		await this.contentHelpers.getGuildData({userId: user.id, guildId});
 		await this.contentHelpers.checkCreateExpressionsPermission({userId: user.id, guildId});
-		const allStickers = await this.guildRepository.listStickers(guildId);
-		const stickerCount = allStickers.length;
-		const guildFeatures = guildData.features;
-		const hasUnlimitedStickers = guildFeatures.includes(GuildFeatures.UNLIMITED_STICKERS);
-		const maxStickers = hasUnlimitedStickers
-			? MAX_GUILD_EXPRESSION_SLOTS_UNLIMITED
-			: this.resolveGuildLimit('max_guild_stickers', MAX_GUILD_STICKERS, guildFeatures);
-		if (stickerCount >= maxStickers) {
-			throw new MaxGuildStickersStaticError(maxStickers);
-		}
 		const stickerId = createStickerID(await this.snowflakeService.generate());
-		await this.avatarService.cloneStickerImage({sourceStickerId, stickerId});
-		const sticker = await this.guildRepository.upsertSticker({
-			guild_id: guildId,
-			sticker_id: stickerId,
-			name: sourceSticker.name,
-			description: sourceSticker.description,
-			animated: sourceSticker.animated,
-			tags: sourceSticker.tags,
-			creator_id: user.id,
-			version: 1,
-		});
-		const updatedStickers = [...allStickers, sticker];
-		await this.dispatchGuildStickersUpdate({guildId, stickers: updatedStickers});
-		await this.contentHelpers.recordAuditLog({
+		return this.resourceWriteGuard.withGuildResourceWriteGuard(
 			guildId,
-			userId: user.id,
-			action: AuditLogActionType.STICKER_CREATE,
-			targetId: sticker.id,
-			auditLogReason: auditLogReason ?? null,
-			changes: this.contentHelpers.guildAuditLogService.computeChanges(
-				null,
-				this.contentHelpers.serializeStickerForAudit(sticker),
-			),
-		});
-		return mapGuildStickerToResponse(sticker);
+			'sticker',
+			async () => {
+				const allStickers = await this.getAvailableStickers(user.id, guildId);
+				await this.avatarService.cloneStickerImage({sourceStickerId, stickerId});
+				const sticker = await this.guildRepository.upsertSticker({
+					guild_id: guildId,
+					sticker_id: stickerId,
+					name: sourceSticker.name,
+					description: sourceSticker.description,
+					animated: sourceSticker.animated,
+					tags: sourceSticker.tags,
+					creator_id: user.id,
+					version: 1,
+				});
+				const updatedStickers = [...allStickers, sticker];
+				await this.dispatchGuildStickersUpdate({guildId, stickers: updatedStickers});
+				await this.contentHelpers.recordAuditLog({
+					guildId,
+					userId: user.id,
+					action: AuditLogActionType.STICKER_CREATE,
+					targetId: sticker.id,
+					auditLogReason: auditLogReason ?? null,
+					changes: this.contentHelpers.guildAuditLogService.computeChanges(
+						null,
+						this.contentHelpers.serializeStickerForAudit(sticker),
+					),
+				});
+				return mapGuildStickerToResponse(sticker);
+			},
+			params.writeGuardToken,
+		);
 	}
 
 	async bulkCreateStickers(
 		params: {
 			user: User;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			stickers: Array<{
 				name: string;
 				description?: string | null;
@@ -236,90 +240,111 @@ export class StickerService {
 		const {user, guildId, stickers} = params;
 		const guildData = await this.contentHelpers.getGuildData({userId: user.id, guildId});
 		await this.contentHelpers.checkCreateExpressionsPermission({userId: user.id, guildId});
-		const allStickers = await this.guildRepository.listStickers(guildId);
-		const guildFeatures = guildData.features;
-		const hasUnlimitedStickers = guildFeatures.includes(GuildFeatures.UNLIMITED_STICKERS);
-		const maxStickers = hasUnlimitedStickers
-			? MAX_GUILD_EXPRESSION_SLOTS_UNLIMITED
-			: this.resolveGuildLimit('max_guild_stickers', MAX_GUILD_STICKERS, guildFeatures);
-		let stickerCount = allStickers.length;
 		const success: Array<GuildStickerResponse> = [];
-		const failed: Array<{
-			name: string;
-			error: string;
+		const failed: Array<{index: number; name: string; error: string}> = [];
+		const prepared: Array<{
+			index: number;
+			data: (typeof stickers)[number];
+			id: StickerID;
+			animated: boolean;
 		}> = [];
-		const newStickers: Array<GuildSticker> = [];
-		for (const stickerData of stickers) {
+		const preliminary = await this.getStickerCapacity(guildId);
+		for (const [index, data] of stickers.entries()) {
 			try {
-				if (stickerCount >= maxStickers) {
-					failed.push({
-						name: stickerData.name,
-						error: getContentMessage('guild.bulk_create.sticker_limit', user.locale, {
-							limit: Math.floor(maxStickers),
-						}),
-					});
-					continue;
-				}
-				const bulkStickerModCtx = {
+				if (preliminary.count + prepared.length >= preliminary.maximum)
+					throw new MaxGuildStickersStaticError(preliminary.maximum);
+				const moderationContext = {
 					userId: user.id,
 					guildId,
 					channelId: null,
 					messageId: null,
 					surface: 'sticker' as const,
 				};
-				contentModerationService.scanText(stickerData.name, bulkStickerModCtx);
-				contentModerationService.scanText(stickerData.description, bulkStickerModCtx);
-				contentModerationService.scanText(stickerData.tags.join(' '), bulkStickerModCtx);
-				const {animated, imageBuffer} = await this.avatarService.processSticker({
-					errorPath: `stickers[${success.length + failed.length}].image`,
-					base64Image: stickerData.image,
-					guildFeatures,
+				contentModerationService.scanText(data.name, moderationContext);
+				contentModerationService.scanText(data.description, moderationContext);
+				contentModerationService.scanText(data.tags.join(' '), moderationContext);
+				const media = await this.avatarService.processSticker({
+					errorPath: `stickers[${index}].image`,
+					base64Image: data.image,
+					guildFeatures: guildData.features,
 				});
-				const stickerId = createStickerID(await this.snowflakeService.generate());
-				await this.avatarService.uploadSticker({prefix: 'stickers', stickerId, imageBuffer});
-				const sticker = await this.guildRepository.upsertSticker({
-					guild_id: guildId,
-					sticker_id: stickerId,
-					name: stickerData.name,
-					description: stickerData.description ?? null,
-					tags: stickerData.tags,
-					animated,
-					creator_id: user.id,
-					version: 1,
+				const id = createStickerID(await this.snowflakeService.generate());
+				await this.avatarService.uploadSticker({
+					prefix: 'stickers',
+					stickerId: id,
+					imageBuffer: media.imageBuffer,
 				});
-				stickerCount++;
-				newStickers.push(sticker);
-				success.push(mapGuildStickerToResponse(sticker));
+				prepared.push({index, data, id, animated: media.animated});
 			} catch (error) {
-				failed.push({name: stickerData.name, error: this.getLocalizedBulkCreateError(error, user.locale)});
+				failed.push({index, name: data.name, error: this.getLocalizedBulkCreateError(error, user.locale)});
 			}
 		}
-		if (newStickers.length > 0) {
-			const updatedStickers = [...allStickers, ...newStickers];
-			await this.dispatchGuildStickersUpdate({guildId, stickers: updatedStickers});
-			await Promise.all(
-				newStickers.map((sticker) =>
-					this.contentHelpers.recordAuditLog({
-						guildId,
-						userId: user.id,
-						action: AuditLogActionType.STICKER_CREATE,
-						targetId: sticker.id,
-						auditLogReason: auditLogReason ?? null,
-						changes: this.contentHelpers.guildAuditLogService.computeChanges(
-							null,
-							this.contentHelpers.serializeStickerForAudit(sticker),
-						),
-					}),
-				),
-			);
+		const newStickers: Array<GuildSticker> = [];
+		const uncommitted = new Set(prepared.map(({id}) => id));
+		try {
+			if (prepared.length > 0) {
+				await this.contentHelpers.checkCreateExpressionsPermission({userId: user.id, guildId});
+				await this.resourceWriteGuard.withGuildResourceWriteGuard(
+					guildId,
+					'sticker',
+					async () => {
+						const capacity = await this.getStickerCapacity(guildId);
+						for (const {index, data, id, animated} of prepared) {
+							try {
+								if (capacity.count >= capacity.maximum) throw new MaxGuildStickersStaticError(capacity.maximum);
+								// A timed-out write may still commit, so keep its asset.
+								uncommitted.delete(id);
+								capacity.count++;
+								const sticker = await this.guildRepository.upsertSticker({
+									guild_id: guildId,
+									sticker_id: id,
+									name: data.name,
+									description: data.description ?? null,
+									tags: data.tags,
+									animated,
+									creator_id: user.id,
+									version: 1,
+								});
+								newStickers.push(sticker);
+								success.push(mapGuildStickerToResponse(sticker));
+							} catch (error) {
+								failed.push({index, name: data.name, error: this.getLocalizedBulkCreateError(error, user.locale)});
+							}
+						}
+					},
+					params.writeGuardToken,
+				);
+			}
+		} finally {
+			await Promise.all([...uncommitted].map((id) => this.assetPurger.purgeSticker(id.toString())));
 		}
-		return {success, failed};
+		if (newStickers.length > 0) {
+			const updatedStickers = await this.guildRepository.listStickers(guildId);
+			await this.dispatchGuildStickersUpdate({guildId, stickers: updatedStickers});
+		}
+		await Promise.all(
+			newStickers.map((sticker) =>
+				this.contentHelpers.recordAuditLog({
+					guildId,
+					userId: user.id,
+					action: AuditLogActionType.STICKER_CREATE,
+					targetId: sticker.id,
+					auditLogReason: auditLogReason ?? null,
+					changes: this.contentHelpers.guildAuditLogService.computeChanges(
+						null,
+						this.contentHelpers.serializeStickerForAudit(sticker),
+					),
+				}),
+			),
+		);
+		return {success, failed: failed.sort((a, b) => a.index - b.index).map(({name, error}) => ({name, error}))};
 	}
 
 	async updateSticker(
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			stickerId: StickerID;
 			name: string;
 			description?: string | null;
@@ -328,6 +353,7 @@ export class StickerService {
 		auditLogReason?: string | null,
 	): Promise<GuildStickerResponse> {
 		const {userId, guildId, stickerId, name, description, tags} = params;
+		await this.contentHelpers.getGuildData({userId, guildId});
 		const stickerModCtx = {
 			userId,
 			guildId,
@@ -369,6 +395,7 @@ export class StickerService {
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			stickerId: StickerID;
 			purge?: boolean;
 		},
@@ -398,6 +425,28 @@ export class StickerService {
 			auditLogReason: auditLogReason ?? null,
 			changes: this.contentHelpers.guildAuditLogService.computeChanges(previousSnapshot, null),
 		});
+	}
+
+	private async getStickerCapacity(guildId: GuildID): Promise<{count: number; maximum: number}> {
+		const [guild] = await this.guildRepository.listGuilds([guildId]);
+		if (!guild) throw new UnknownGuildError();
+		const stickers = await this.guildRepository.listStickers(guildId);
+		const maximum = guild.features.has(GuildFeatures.UNLIMITED_STICKERS)
+			? MAX_GUILD_EXPRESSION_SLOTS_UNLIMITED
+			: this.resolveGuildLimit('max_guild_stickers', MAX_GUILD_STICKERS, guild.features);
+		return {count: stickers.length, maximum};
+	}
+
+	private async getAvailableStickers(userId: UserID, guildId: GuildID): Promise<Array<GuildSticker>> {
+		await this.contentHelpers.checkCreateExpressionsPermission({userId, guildId});
+		const [guild] = await this.guildRepository.listGuilds([guildId]);
+		if (!guild) throw new UnknownGuildError();
+		const allStickers = await this.guildRepository.listStickers(guildId);
+		const maximum = guild.features.has(GuildFeatures.UNLIMITED_STICKERS)
+			? MAX_GUILD_EXPRESSION_SLOTS_UNLIMITED
+			: this.resolveGuildLimit('max_guild_stickers', MAX_GUILD_STICKERS, guild.features);
+		if (allStickers.length >= maximum) throw new MaxGuildStickersStaticError(maximum);
+		return allStickers;
 	}
 
 	private async dispatchGuildStickersUpdate(params: {guildId: GuildID; stickers: Array<GuildSticker>}): Promise<void> {

@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "ユーザー名を選ぶには、アプリを更新するか、Web版またはデスクトップ版を使用してください。",
 	"account.communication_disabled": "コミュニケーションが無効になっています。",
 	"account.email_verification_required": "この操作にはメールアドレスの確認が必要です。",
 	"account.guild_verification_required": "コミュニティの認証が必要です。",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "アカウントを作成してから日が浅いため、このコミュニティではメッセージを送信できません。",
 	"account.trusted_domains_wildcard_conflict": "ワイルドカード（*）は、特定のドメインと組み合わせることはできません。",
 	"account.unauthorized": "認証されていません。",
+	"account.username_selection_required": "ユーザー名を選ぶには、アプリを更新するか、Web版またはデスクトップ版を使用してください。",
 	"admin_and_system.acls_must_be_non_empty": "ACLは空にできません。",
 	"admin_and_system.admin_api_key_not_found": "管理者APIキーが見つかりませんでした。",
 	"admin_and_system.deletion_failed": "リソースを削除できませんでした。もう一度お試しください。",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "レスポンスの検証に失敗しました：{errors}。",
 	"admin_and_system.test_harness_disabled": "テストハーネスは無効です。",
 	"admin_and_system.test_harness_forbidden": "テストハーネスは禁止されています。",
+	"admin_and_system.unknown_suspicious_flag": "不明な不審フラグです。",
 	"admin_and_system.update_failed": "リソースを更新できませんでした。もう一度お試しください。",
 	"age_verification.already_verified": "年齢確認はすでに完了しています。",
 	"application_command.bot_unavailable": "アプリケーションのボットを利用できません。",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFKチャンネルはボイスチャンネルである必要があります。",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "すべてのチャンネルはこのコミュニティに属している必要があります。",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "コミュニティのアニメーションバナーにはANIMATED_BANNER機能が必要です。",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "コミュニティのアニメーションアイコンにはANIMATED_ICON機能が必要です。",
 	"channels_and_guilds.announcement_channel_required": "この操作はアナウンスチャンネルでのみ利用できます。",
 	"channels_and_guilds.bots_cannot_create_guilds": "ボットはコミュニティを作成できません。",
 	"channels_and_guilds.cannot_execute_on_dm": "この操作はDMでは実行できません。",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "電話認証が必要です。",
 	"premium_and_plans.animated_avatars_require_premium": "アニメーションアバターにはMicup Plusが必要です。",
 	"premium_and_plans.banners_require_premium": "バナーにはMicup Plusが必要です。",
+	"premium_and_plans.name_styles_require_premium": "名前スタイルにはMicup Plusが必要です。",
+	"premium_and_plans.profile_themes_require_premium": "プロフィールテーマにはMicup Plusが必要です。",
 	"premium_and_plans.bio_requires_premium_for_length": "{maxLength}文字を超える自己紹介にはMicup Plusが必要です。",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Visionaryでは{premium_tier_name}を引き換えられません。",
 	"premium_and_plans.cosmetic_already_owned": "このアイテムはすでに所持しています。",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Plusの無料トライアルは現在ご利用いただけません。",
 	"premium_and_plans.visionary_required_for_discriminator": "その識別子を使うには、Visionaryライフタイムプランに加入している必要があります。",
 	"rate_limits.accent_color_changed_too_often": "アクセントカラーの変更回数が多すぎます。{minutes, plural, other {#分}}後にもう一度お試しください。",
+	"rate_limits.name_style_changed_too_often": "名前スタイルの変更回数が多すぎます。{minutes, plural, other {#分}}後にもう一度お試しください。",
+	"rate_limits.theme_colors_changed_too_often": "プロフィールテーマの変更回数が多すぎます。{minutes, plural, other {#分}}後にもう一度お試しください。",
 	"rate_limits.avatar_changed_too_often": "アバターの変更回数が多すぎます。{minutes, plural, other {#分}}後にもう一度お試しください。",
 	"rate_limits.banner_changed_too_often": "バナーの変更回数が多すぎます。{minutes, plural, other {#分}}後にもう一度お試しください。",
 	"rate_limits.bio_changed_too_often": "自己紹介の変更回数が多すぎます。{minutes, plural, other {#分}}後にもう一度お試しください。",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "表示名を「everyone」または「here」にすることはできません。",
 	"usernames_and_tags.global_name_length_invalid": "グローバル名は{min}～{max}文字である必要があります。",
 	"usernames_and_tags.global_name_reserved_value": "グローバル名を「everyone」または「here」にすることはできません。",
+	"usernames_and_tags.name_colors_not_readable": "この名前の色は暗すぎて、暗い背景では読めません。もっと明るい色を選んでください。",
 	"usernames_and_tags.tag_already_taken": "このタグはすでに使われています。",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "タグはメールアドレスでサインインする場合にのみ利用できます。",
 	"usernames_and_tags.too_many_users_with_this_username": "このユーザー名を持つユーザーが多すぎます。",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "このウェブフックサービスは `thread_id` なしではフォーラムチャンネルやメディアチャンネルに投稿できません。",
 	"webhooks.thread_name_requires_forum": "`thread_name` と `applied_tags` はフォーラムチャンネルとメディアチャンネルでのみ使えます。",
 	"webhooks.unknown_webhook": "不明なウェブフックです。",
-	"webhooks.webhook_name_length_invalid": "ウェブフック名は{min}～{max}文字である必要があります。",
-	"admin_and_system.unknown_suspicious_flag": "不明な不審フラグです。"
+	"webhooks.webhook_name_length_invalid": "ウェブフック名は{min}～{max}文字である必要があります。"
 }

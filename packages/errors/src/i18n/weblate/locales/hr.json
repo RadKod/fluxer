@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Za odabir korisničkog imena ažurirajte aplikaciju ili koristite web ili desktop aplikaciju.",
 	"account.communication_disabled": "Komunikacija je onemogućena.",
 	"account.email_verification_required": "Za ovu je radnju potrebna potvrda e-maila.",
 	"account.guild_verification_required": "Potrebna je provjera zajednice.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Tvoj je račun previše nov za slanje poruka u ovoj zajednici.",
 	"account.trusted_domains_wildcard_conflict": "Zamjenski znak (*) ne može se kombinirati s određenim domenama.",
 	"account.unauthorized": "Nemaš ovlaštenje.",
+	"account.username_selection_required": "Za odabir korisničkog imena ažurirajte aplikaciju ili koristite web ili desktop aplikaciju.",
 	"admin_and_system.acls_must_be_non_empty": "ACL-ovi ne smiju biti prazni.",
 	"admin_and_system.admin_api_key_not_found": "Administratorski API ključ nije pronađen.",
 	"admin_and_system.deletion_failed": "Nismo mogli obrisati resurs. Pokušaj ponovno.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Validacija odgovora nije uspjela: {errors}.",
 	"admin_and_system.test_harness_disabled": "Testni sustav je onemogućen.",
 	"admin_and_system.test_harness_forbidden": "Testni sustav je zabranjen.",
+	"admin_and_system.unknown_suspicious_flag": "Nepoznata sumnjiva zastavica.",
 	"admin_and_system.update_failed": "Nismo mogli ažurirati resurs. Pokušaj ponovno.",
 	"age_verification.already_verified": "Provjera dobi je već završena.",
 	"application_command.bot_unavailable": "Bot aplikacije nije dostupan.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFK kanal mora biti glasovni kanal.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Svi kanali moraju pripadati ovoj zajednici.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Animirani banner zajednice zahtijeva značajku ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Animirane ikone zajednice zahtijevaju značajku ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Ova radnja dostupna je samo u kanalima za obavijesti.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Botovi ne mogu stvarati zajednice.",
 	"channels_and_guilds.cannot_execute_on_dm": "Ova radnja ne može se izvesti u privatnoj poruci.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Potrebna je provjera telefona.",
 	"premium_and_plans.animated_avatars_require_premium": "Animirani avatari zahtijevaju pretplatu na Micup Plus.",
 	"premium_and_plans.banners_require_premium": "Banneri zahtijevaju pretplatu na Micup Plus.",
+	"premium_and_plans.name_styles_require_premium": "Stilovi imena zahtijevaju pretplatu na Micup Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Teme profila zahtijevaju pretplatu na Micup Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Opis profila duži od {maxLength} znakova zahtijeva pretplatu na Micup Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Ne možeš iskoristiti {premium_tier_name} uz Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Već imaš ovaj predmet.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Besplatno probno razdoblje Plusa trenutačno nije dostupno.",
 	"premium_and_plans.visionary_required_for_discriminator": "Za taj diskriminator moraš biti na doživotnom planu Visionary.",
 	"rate_limits.accent_color_changed_too_often": "U zadnje vrijeme prečesto mijenjaš boju naglaska. Pokušaj ponovno za {minutes, plural, one {# minutu} few {# minute} other {# minuta}}.",
+	"rate_limits.name_style_changed_too_often": "U zadnje vrijeme prečesto mijenjaš stil imena. Pokušaj ponovno za {minutes, plural, one {# minutu} few {# minute} other {# minuta}}.",
+	"rate_limits.theme_colors_changed_too_often": "U zadnje vrijeme prečesto mijenjaš temu profila. Pokušaj ponovno za {minutes, plural, one {# minutu} few {# minute} other {# minuta}}.",
 	"rate_limits.avatar_changed_too_often": "U zadnje vrijeme prečesto mijenjaš avatar. Pokušaj ponovno za {minutes, plural, one {# minutu} few {# minute} other {# minuta}}.",
 	"rate_limits.banner_changed_too_often": "U zadnje vrijeme prečesto mijenjaš banner. Pokušaj ponovno za {minutes, plural, one {# minutu} few {# minute} other {# minuta}}.",
 	"rate_limits.bio_changed_too_often": "U zadnje vrijeme prečesto mijenjaš opis profila. Pokušaj ponovno za {minutes, plural, one {# minutu} few {# minute} other {# minuta}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Prikazno ime ne smije biti \"everyone\" ni \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Globalno ime mora biti između {min} i {max} znakova.",
 	"usernames_and_tags.global_name_reserved_value": "Globalno ime ne smije biti \"everyone\" ni \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Ove boje imena pretamne su za čitanje na tamnoj pozadini. Odaberi svjetliju boju.",
 	"usernames_and_tags.tag_already_taken": "Ova je oznaka već zauzeta.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Oznake su dostupne samo kada se korisnici prijavljuju e-poštom.",
 	"usernames_and_tags.too_many_users_with_this_username": "Previše je korisnika s ovim korisničkim imenom.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Ova webhook usluga ne može objavljivati u forumskom ili medijskom kanalu bez `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` i `applied_tags` rade samo u forumskim i medijskim kanalima.",
 	"webhooks.unknown_webhook": "Nepoznat webhook.",
-	"webhooks.webhook_name_length_invalid": "Naziv webhooka mora biti između {min} i {max} znakova.",
-	"admin_and_system.unknown_suspicious_flag": "Nepoznata sumnjiva zastavica."
+	"webhooks.webhook_name_length_invalid": "Naziv webhooka mora biti između {min} i {max} znakova."
 }

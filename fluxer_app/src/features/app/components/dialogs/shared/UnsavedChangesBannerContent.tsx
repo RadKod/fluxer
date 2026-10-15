@@ -54,6 +54,7 @@ export const UnsavedChangesBannerContent: React.FC<UnsavedChangesBannerContentPr
 					small={smallActions}
 					onClick={tabData.onSave}
 					submitting={tabData.isSubmitting}
+					disabled={tabData.saveDisabled}
 					variant={tabData.saveVariant}
 					data-flx={dataFlx.saveButton}
 				>

@@ -35,10 +35,11 @@ export class UserAccountUpdatePropagator extends BaseUserUpdatePropagator {
 	}
 
 	async dispatchUserSettingsUpdate({userId, settings}: {userId: UserID; settings: UserSettings}): Promise<void> {
+		const user = await this.deps.userRepository.findUnique(userId);
 		await this.deps.gatewayService.dispatchPresence({
 			userId,
 			event: 'USER_SETTINGS_UPDATE',
-			data: mapUserSettingsToResponse({settings}),
+			data: mapUserSettingsToResponse({settings, user}),
 		});
 	}
 

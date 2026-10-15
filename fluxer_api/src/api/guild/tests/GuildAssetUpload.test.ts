@@ -3,11 +3,13 @@
 import {createTestAccount} from '@app/api/auth/tests/AuthTestUtils';
 import {getGifDataUrl, getPngDataUrl, getSvgDataUrl} from '@app/api/emoji/tests/EmojiTestUtils';
 import {createGuild, updateGuild} from '@app/api/guild/tests/GuildTestUtils';
+import {EntityAssetService} from '@app/api/infrastructure/EntityAssetService';
 import {ensureSessionStarted} from '@app/api/message/tests/MessageTestUtils';
 import {type ApiTestHarness, createApiTestHarness} from '@app/api/test/ApiTestHarness';
 import {HTTP_STATUS} from '@app/api/test/TestConstants';
 import {createBuilder} from '@app/api/test/TestRequestBuilder';
-import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
+import {GuildFeatures} from '@fluxer/constants/src/GuildConstants';
+import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 
 const AVATAR_MAX_SIZE = 10 * 1024 * 1024;
 
@@ -37,11 +39,54 @@ describe('Guild Asset Upload', () => {
 	afterAll(async () => {
 		await harness?.shutdown();
 	});
+	afterEach(() => vi.restoreAllMocks());
 	describe('Guild Icon', () => {
-		it('allows uploading valid GIF icon', async () => {
+		it('rejects animated icons on new guild creation and rolls back the prepared asset', async () => {
+			const account = await createTestAccount(harness);
+			const rollback = vi.spyOn(EntityAssetService.prototype, 'rollbackAssetUpload');
+			const json = await createBuilder<{errors?: Array<{code?: string}>}>(harness, account.token)
+				.post('/guilds')
+				.body({name: 'Animated Creation', icon: getGifDataUrl()})
+				.expect(HTTP_STATUS.BAD_REQUEST)
+				.execute();
+			expect(json.errors?.[0]?.code).toBe('ANIMATED_GUILD_ICON_REQUIRES_FEATURE');
+			expect(rollback).toHaveBeenCalledTimes(1);
+		});
+		it('new guilds keep static assets but have no animation grants', async () => {
+			const account = await createTestAccount(harness);
+			const guild = await createGuild(harness, account.token, 'Static Assets');
+			expect(guild.features).toContain(GuildFeatures.BANNER);
+			expect(guild.features).toContain(GuildFeatures.INVITE_SPLASH);
+			expect(guild.features).not.toContain(GuildFeatures.ANIMATED_ICON);
+			expect(guild.features).not.toContain(GuildFeatures.ANIMATED_BANNER);
+		});
+
+		it.each(['icon', 'banner'] as const)(
+			'rejects decoded animated %s without its grant and rolls back',
+			async (field) => {
+				const account = await createTestAccount(harness);
+				const guild = await createGuild(harness, account.token, 'No Animation');
+				await createBuilder(harness, '')
+					.post(`/test/guilds/${guild.id}/features`)
+					.body({remove_features: [GuildFeatures.ANIMATED_ICON, GuildFeatures.ANIMATED_BANNER]})
+					.execute();
+				const rollback = vi.spyOn(EntityAssetService.prototype, 'rollbackAssetUpload');
+				// Decoded metadata, rather than the submitted MIME type, determines animation.
+				const json = await createBuilder<{errors?: Array<{code?: string}>}>(harness, account.token)
+					.patch(`/guilds/${guild.id}`)
+					.body({[field]: getGifDataUrl().replace('image/gif', 'image/png')})
+					.expect(HTTP_STATUS.BAD_REQUEST)
+					.execute();
+				expect(json.errors?.[0]?.code).toBe(`ANIMATED_GUILD_${field.toUpperCase()}_REQUIRES_FEATURE`);
+				expect(rollback).toHaveBeenCalledTimes(1);
+			},
+		);
+
+		it('allows uploading valid GIF icon with an independent grant', async () => {
 			const account = await createTestAccount(harness);
 			await ensureSessionStarted(harness, account.token);
 			const guild = await createGuild(harness, account.token, 'Icon GIF Test Guild');
+			await grantGuildFeature(harness, guild.id, GuildFeatures.ANIMATED_ICON);
 			const updated = await updateGuild(harness, account.token, guild.id, {
 				icon: getGifDataUrl(),
 			});

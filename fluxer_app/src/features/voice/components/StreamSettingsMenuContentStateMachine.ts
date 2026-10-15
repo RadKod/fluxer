@@ -10,6 +10,7 @@ import {
 	normaliseResolutionForContext,
 	normaliseStreamingModeForContext,
 	resolveScreenShareQualityPick,
+	resolveScreenShareTarget,
 	type ScreenShareContext,
 	type ScreenShareQualityInput,
 	type ScreenShareQualityPatch,
@@ -221,11 +222,30 @@ export interface StreamSettingsQualitySignals {
 }
 
 export function selectStreamSettingsQualityWrite(signals: StreamSettingsQualitySignals): StreamSettingsQualityWrite {
-	if (signals.premiumOption && !signals.quality.entitled) {
+	if (signals.premiumOption && !allowsStreamSettingsQualityPick(signals.quality, signals.pick)) {
 		return signals.showPremiumFeatures ? {kind: 'premium'} : {kind: 'none'};
 	}
 	const patch = resolveScreenShareQualityPick(signals.quality, signals.pick);
 	return patch === null ? {kind: 'none'} : {kind: 'write', patch};
+}
+
+function allowsStreamSettingsQualityPick(quality: ScreenShareQualityInput, pick: ScreenShareQualityPick): boolean {
+	if (pick.axis === 'resolution') {
+		return (
+			normaliseResolutionForContext(pick.resolution, quality.context, quality.entitled, quality.profile) ===
+			pick.resolution
+		);
+	}
+	const current = resolveScreenShareTarget({...quality, sourceDimensions: null, hintSetting: 'auto'});
+	const requested = resolveScreenShareTarget({
+		...quality,
+		mode: 'custom',
+		storedResolution: current.resolution,
+		storedFrameRate: pick.frameRate,
+		sourceDimensions: null,
+		hintSetting: 'auto',
+	});
+	return requested.resolution === current.resolution && requested.frameRate === pick.frameRate;
 }
 
 export const OFFERED_SCREEN_SHARE_RESOLUTIONS = [
@@ -275,7 +295,6 @@ export function contextAllowsScreenShareResolution(
 export function selectStreamSettingsQualityMenuState(
 	signals: StreamSettingsQualityMenuSignals,
 ): StreamSettingsQualityMenuViewState {
-	const offersPremium = signals.quality.entitled || signals.showPremiumFeatures;
 	const selectedResolution = offeredScreenShareResolution(signals.target.resolution);
 	const buildOption = <T>(
 		value: T,
@@ -298,25 +317,38 @@ export function selectStreamSettingsQualityMenuState(
 			(value) =>
 				value === selectedResolution ||
 				STREAM_SETTINGS_FREE_RESOLUTIONS.includes(value) ||
-				(offersPremium &&
+				allowsStreamSettingsQualityPick(signals.quality, {axis: 'resolution', resolution: value}) ||
+				(signals.showPremiumFeatures &&
 					STREAM_SETTINGS_PREMIUM_RESOLUTIONS.includes(value) &&
 					contextAllowsScreenShareResolution(value, signals.quality.context)),
 		).map((value) =>
-			buildOption(value, STREAM_SETTINGS_PREMIUM_RESOLUTIONS.includes(value), value === selectedResolution, {
-				axis: 'resolution',
-				resolution: value,
-			}),
+			buildOption(
+				value,
+				!allowsStreamSettingsQualityPick(signals.quality, {axis: 'resolution', resolution: value}),
+				value === selectedResolution,
+				{
+					axis: 'resolution',
+					resolution: value,
+				},
+			),
 		),
 		frameRates: SUPPORTED_SCREEN_SHARE_FRAME_RATES.filter(
 			(value) =>
 				value === signals.target.frameRate ||
 				STREAM_SETTINGS_FREE_FRAME_RATES.includes(value) ||
-				(offersPremium && STREAM_SETTINGS_PREMIUM_FRAME_RATES.includes(value)),
+				(STREAM_SETTINGS_PREMIUM_FRAME_RATES.includes(value) &&
+					(signals.showPremiumFeatures ||
+						allowsStreamSettingsQualityPick(signals.quality, {axis: 'frameRate', frameRate: value}))),
 		).map((value) =>
-			buildOption(value, !STREAM_SETTINGS_FREE_FRAME_RATES.includes(value), value === signals.target.frameRate, {
-				axis: 'frameRate',
-				frameRate: value,
-			}),
+			buildOption(
+				value,
+				!allowsStreamSettingsQualityPick(signals.quality, {axis: 'frameRate', frameRate: value}),
+				value === signals.target.frameRate,
+				{
+					axis: 'frameRate',
+					frameRate: value,
+				},
+			),
 		),
 	};
 }

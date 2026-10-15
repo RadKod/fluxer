@@ -16,3 +16,8 @@
 	opacity: 0.85;
 	pointer-events: none;
 }
+
+/* Micup: matches the 60% black modal backdrop of the coal and dark themes. */
+:global(html:is(.theme-coal, .theme-dark)) .backdrop {
+	opacity: 0.6;
+}

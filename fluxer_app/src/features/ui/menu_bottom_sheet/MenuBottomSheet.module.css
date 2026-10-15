@@ -202,3 +202,40 @@
 	outline: none;
 	-webkit-tap-highlight-color: transparent;
 }
+
+/* Micup: in the coal and dark themes menu groups are raised cards on the sheet (the sheet moves the raised surface one
+   step above itself) with an edge hairline and the inner top highlight, rows hover one more step up, and checked
+   controls use the signal fill with an ink mark. */
+:global(html:is(.theme-coal, .theme-dark)) .groupContainer {
+	border: 0.0625rem solid var(--background-modifier-accent);
+	border-radius: var(--radius-xl);
+	box-shadow: inset 0 1px 0 var(--surface-highlight);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .divider {
+	background-color: var(--background-modifier-accent-focus);
+	opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(html:is(.theme-coal, .theme-dark)) .menuItem:hover {
+		background-color: var(--background-header-primary-hover);
+	}
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .checkbox.checked {
+	border-color: var(--accent-signal);
+	background-color: var(--accent-signal);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .checkIcon {
+	color: var(--accent-signal-text);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .radio.radioSelected {
+	border-color: var(--accent-signal);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .radioInner {
+	background-color: var(--accent-signal);
+}

@@ -20,6 +20,8 @@ import {
 	type ThreadViewer,
 	viewerActive,
 } from '@app/api/experiment/ChannelThreadsGate';
+import {GuildResourceWriteGuard} from '@app/api/guild/capacity/GuildResourceWriteGuard';
+import type {GuildResourceWriteToken} from '@app/api/guild/capacity/IGuildResourceWriteGuard';
 import type {GuildAuditLogService} from '@app/api/guild/GuildAuditLogService';
 import type {GuildAuditLogChange} from '@app/api/guild/GuildAuditLogTypes';
 import type {IGuildRepositoryAggregate} from '@app/api/guild/repositories/IGuildRepositoryAggregate';
@@ -53,6 +55,7 @@ import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidat
 import {MissingPermissionsError} from '@fluxer/errors/src/domains/core/MissingPermissionsError';
 import {ResourceLockedError} from '@fluxer/errors/src/domains/core/ResourceLockedError';
 import {MaxGuildChannelsError} from '@fluxer/errors/src/domains/guild/MaxGuildChannelsError';
+import {UnknownGuildError} from '@fluxer/errors/src/domains/guild/UnknownGuildError';
 import type {ChannelCreateRequest} from '@fluxer/schema/src/domains/channel/ChannelRequestSchemas';
 import type {ChannelResponse} from '@fluxer/schema/src/domains/channel/ChannelSchemas';
 import {
@@ -65,6 +68,7 @@ import {ChannelNameType} from '@fluxer/schema/src/primitives/ChannelValidators';
 import type {ICacheService} from '@pkgs/cache/src/ICacheService';
 
 export class ChannelOperationsService {
+	private readonly resourceWriteGuard = new GuildResourceWriteGuard();
 	constructor(
 		private readonly channelRepository: IChannelRepository,
 		private readonly guildRepository: IGuildRepositoryAggregate,
@@ -81,6 +85,7 @@ export class ChannelOperationsService {
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			data: ChannelCreateRequest;
 			requestCache: RequestCache;
 			clientFeatures?: ReadonlySet<string>;
@@ -88,224 +93,238 @@ export class ChannelOperationsService {
 		},
 		auditLogReason?: string | null,
 	): Promise<ChannelResponse> {
-		await this.ensureGuildHasCapacity(params.guildId);
-		const channels = await this.channelRepository.listGuildChannels(params.guildId, 'enrolled');
-		const parentId = params.data.parent_id ? createChannelID(params.data.parent_id) : null;
-		const parentChannel = this.validateParentCategory({
-			parentId,
-			channelType: params.data.type,
-			channels,
-		});
-		if (parentId) {
-			await this.ensureCategoryHasCapacity({guildId: params.guildId, categoryId: parentId});
-		}
-		const newPosition = ChannelHelpers.getNextGlobalChannelPosition(params.data.type, parentId, channels);
-		let permissionOverwrites: Map<RoleID | UserID, PermissionOverwrite> | null = null;
-		// TEMPORARY (Micup deviation from Fluxer): older Micup mobile builds send permission_overwrites: [] on create, which
-		// upstream treats as given, so a channel in a private category came out public. An empty list is read as omitted.
-		// Trigger: the old mobile builds are closed by a forced update. Path: back to upstream `?? null` semantics.
-		const requestedOverwrites = params.data.permission_overwrites?.length ? params.data.permission_overwrites : null;
-		if (requestedOverwrites) {
-			const canManageRoles = await this.gatewayService.checkPermission({
-				guildId: params.guildId,
-				userId: params.userId,
-				permission: Permissions.MANAGE_ROLES,
-			});
-			if (!canManageRoles) throw new MissingPermissionsError();
-			const basePermissions = await this.gatewayService.getUserPermissions({
-				guildId: params.guildId,
-				userId: params.userId,
-				channelId: parentId ?? undefined,
-			});
-			const actor = await resolveProtectedBitActor({
-				guildId: params.guildId,
-				userId: params.userId,
-				clientFeatures: params.clientFeatures ?? new Set(),
-				viewer: params.viewer,
-				isBot: async () => (params.viewer?.kind === 'user' ? params.viewer.bot : false),
-			});
-			if (!actor.threadBits) {
-				for (const overwrite of requestedOverwrites) {
-					const allowPerms = (overwrite.allow ? BigInt(overwrite.allow) : 0n) & ALL_PERMISSIONS;
-					if ((allowPerms & ~basePermissions) !== 0n) {
-						throw new MissingPermissionsError();
-					}
-				}
-				permissionOverwrites = new Map(
-					requestedOverwrites.map((overwrite) => {
-						const targetId = overwrite.type === 0 ? createRoleID(overwrite.id) : createUserID(overwrite.id);
-						return [
-							targetId,
-							new ChannelPermissionOverwrite({
-								type: overwrite.type,
-								allow_: overwrite.allow ? BigInt(overwrite.allow) : 0n,
-								deny_: overwrite.deny ? BigInt(overwrite.deny) : 0n,
-							}).toPermissionOverwrite(),
-						];
-					}),
-				);
-			} else {
-				const writeMask = permissionWriteMask(actor) & ~protectedThreadBits(actor);
-				const effectiveBase = withImplicitThreadBits(basePermissions);
-				for (const overwrite of requestedOverwrites) {
-					const allowPerms = (overwrite.allow ? BigInt(overwrite.allow) : 0n) & writeMask;
-					if ((allowPerms & ~effectiveBase) !== 0n) {
-						throw new MissingPermissionsError();
-					}
-				}
-				permissionOverwrites = new Map(
-					requestedOverwrites.map((overwrite) => {
-						const targetId = overwrite.type === 0 ? createRoleID(overwrite.id) : createUserID(overwrite.id);
-						return [
-							targetId,
-							new ChannelPermissionOverwrite({
-								type: overwrite.type,
-								allow_: (overwrite.allow ? BigInt(overwrite.allow) : 0n) & writeMask,
-								deny_: (overwrite.deny ? BigInt(overwrite.deny) : 0n) & writeMask,
-							}).toPermissionOverwrite(),
-						];
-					}),
-				);
-			}
-		} else if (parentChannel?.permissionOverwrites) {
-			permissionOverwrites = new Map(
-				Array.from(parentChannel.permissionOverwrites.entries()).map(([targetId, overwrite]) => [
-					targetId,
-					overwrite.toPermissionOverwrite(),
-				]),
-			);
-		}
-		let channelName = params.data.name;
-		let guildFeatures: Array<string> | null = null;
-		const textNamed =
-			params.data.type === ChannelTypes.GUILD_TEXT ||
-			params.data.type === ChannelTypes.GUILD_ANNOUNCEMENT ||
-			THREAD_ONLY_CHANNEL_TYPES.has(params.data.type);
-		if (textNamed || params.data.type === ChannelTypes.GUILD_VOICE) {
-			const guildData = await this.gatewayService.getGuildData({
-				guildId: params.guildId,
-				userId: params.userId,
-			});
-			guildFeatures = guildData.features;
-		}
-		const parentSettings = pickThreadParentSettings(params.data.type, params.data);
-		const parentPatch =
-			parentSettings && guildActive(params.guildId)
-				? await buildThreadParentPatch({
-						channelType: params.data.type,
+		return this.resourceWriteGuard.withGuildResourceWriteGuard(
+			params.guildId,
+			'channel',
+			async () => {
+				if (
+					!(await this.gatewayService.checkPermission({
 						guildId: params.guildId,
-						input: parentSettings,
-						current: null,
-						guildRepository: this.guildRepository,
-						generateId: () => this.snowflakeService.generate(),
-					})
-				: null;
-		if (THREAD_ONLY_CHANNEL_TYPES.has(params.data.type)) await ensureActiveGuildTainted(params.guildId);
-		if (textNamed) {
-			const hasFlexibleNamesEnabled = (guildFeatures ?? []).includes(GuildFeatures.TEXT_CHANNEL_FLEXIBLE_NAMES);
-			if (!hasFlexibleNamesEnabled) {
-				channelName = ChannelNameType.parse(channelName);
-			}
-		}
-		const requestedNsfwOverride =
-			params.data.nsfw_override !== undefined ? params.data.nsfw_override : params.data.nsfw === true ? true : null;
-		const requestedContentWarningLevel =
-			params.data.content_warning_level === ContentWarningLevel.CONTENT_WARNING
-				? ContentWarningLevel.CONTENT_WARNING
-				: ContentWarningLevel.INHERIT;
-		const trimmedContentWarningText =
-			params.data.content_warning_text == null ? null : params.data.content_warning_text.trim();
-		const requestedContentWarningText =
-			trimmedContentWarningText && trimmedContentWarningText.length > 0 ? trimmedContentWarningText : null;
-		await assertMatureContentSettingsWrite({
-			limitConfigService: this.limitConfigService,
-			userRepository: this.userRepository,
-			userId: params.userId,
-			current: {nsfw: null, contentWarningLevel: ContentWarningLevel.INHERIT, contentWarningText: null},
-			next: {
-				nsfw: requestedNsfwOverride,
-				contentWarningLevel: requestedContentWarningLevel,
-				contentWarningText: requestedContentWarningText,
+						userId: params.userId,
+						permission: Permissions.MANAGE_CHANNELS,
+					}))
+				)
+					throw new MissingPermissionsError();
+				await this.ensureGuildHasCapacity(params.guildId);
+				const channels = await this.channelRepository.listGuildChannels(params.guildId, 'enrolled');
+				const parentId = params.data.parent_id ? createChannelID(params.data.parent_id) : null;
+				const parentChannel = this.validateParentCategory({
+					parentId,
+					channelType: params.data.type,
+					channels,
+				});
+				if (parentId) {
+					await this.ensureCategoryHasCapacity({guildId: params.guildId, categoryId: parentId});
+				}
+				const newPosition = ChannelHelpers.getNextGlobalChannelPosition(params.data.type, parentId, channels);
+				let permissionOverwrites: Map<RoleID | UserID, PermissionOverwrite> | null = null;
+				const requestedOverwrites = params.data.permission_overwrites ?? null;
+				if (requestedOverwrites) {
+					const canManageRoles = await this.gatewayService.checkPermission({
+						guildId: params.guildId,
+						userId: params.userId,
+						permission: Permissions.MANAGE_ROLES,
+					});
+					if (!canManageRoles) throw new MissingPermissionsError();
+					const basePermissions = await this.gatewayService.getUserPermissions({
+						guildId: params.guildId,
+						userId: params.userId,
+						channelId: parentId ?? undefined,
+					});
+					const actor = await resolveProtectedBitActor({
+						guildId: params.guildId,
+						userId: params.userId,
+						clientFeatures: params.clientFeatures ?? new Set(),
+						viewer: params.viewer,
+						isBot: async () => (params.viewer?.kind === 'user' ? params.viewer.bot : false),
+					});
+					if (!actor.threadBits) {
+						for (const overwrite of requestedOverwrites) {
+							const allowPerms = (overwrite.allow ? BigInt(overwrite.allow) : 0n) & ALL_PERMISSIONS;
+							if ((allowPerms & ~basePermissions) !== 0n) {
+								throw new MissingPermissionsError();
+							}
+						}
+						permissionOverwrites = new Map(
+							requestedOverwrites.map((overwrite) => {
+								const targetId = overwrite.type === 0 ? createRoleID(overwrite.id) : createUserID(overwrite.id);
+								return [
+									targetId,
+									new ChannelPermissionOverwrite({
+										type: overwrite.type,
+										allow_: overwrite.allow ? BigInt(overwrite.allow) : 0n,
+										deny_: overwrite.deny ? BigInt(overwrite.deny) : 0n,
+									}).toPermissionOverwrite(),
+								];
+							}),
+						);
+					} else {
+						const writeMask = permissionWriteMask(actor) & ~protectedThreadBits(actor);
+						const effectiveBase = withImplicitThreadBits(basePermissions);
+						for (const overwrite of requestedOverwrites) {
+							const allowPerms = (overwrite.allow ? BigInt(overwrite.allow) : 0n) & writeMask;
+							if ((allowPerms & ~effectiveBase) !== 0n) {
+								throw new MissingPermissionsError();
+							}
+						}
+						permissionOverwrites = new Map(
+							requestedOverwrites.map((overwrite) => {
+								const targetId = overwrite.type === 0 ? createRoleID(overwrite.id) : createUserID(overwrite.id);
+								return [
+									targetId,
+									new ChannelPermissionOverwrite({
+										type: overwrite.type,
+										allow_: (overwrite.allow ? BigInt(overwrite.allow) : 0n) & writeMask,
+										deny_: (overwrite.deny ? BigInt(overwrite.deny) : 0n) & writeMask,
+									}).toPermissionOverwrite(),
+								];
+							}),
+						);
+					}
+				} else if (parentChannel?.permissionOverwrites) {
+					permissionOverwrites = new Map(
+						Array.from(parentChannel.permissionOverwrites.entries()).map(([targetId, overwrite]) => [
+							targetId,
+							overwrite.toPermissionOverwrite(),
+						]),
+					);
+				}
+				let channelName = params.data.name;
+				let guildFeatures: Array<string> | null = null;
+				const textNamed =
+					params.data.type === ChannelTypes.GUILD_TEXT ||
+					params.data.type === ChannelTypes.GUILD_ANNOUNCEMENT ||
+					THREAD_ONLY_CHANNEL_TYPES.has(params.data.type);
+				if (textNamed || params.data.type === ChannelTypes.GUILD_VOICE) {
+					const guildData = await this.gatewayService.getGuildData({
+						guildId: params.guildId,
+						userId: params.userId,
+					});
+					guildFeatures = guildData.features;
+				}
+				const parentSettings = pickThreadParentSettings(params.data.type, params.data);
+				const parentPatch =
+					parentSettings && guildActive(params.guildId)
+						? await buildThreadParentPatch({
+								channelType: params.data.type,
+								guildId: params.guildId,
+								input: parentSettings,
+								current: null,
+								guildRepository: this.guildRepository,
+								generateId: () => this.snowflakeService.generate(),
+							})
+						: null;
+				if (THREAD_ONLY_CHANNEL_TYPES.has(params.data.type)) await ensureActiveGuildTainted(params.guildId);
+				if (textNamed) {
+					const hasFlexibleNamesEnabled = (guildFeatures ?? []).includes(GuildFeatures.TEXT_CHANNEL_FLEXIBLE_NAMES);
+					if (!hasFlexibleNamesEnabled) {
+						channelName = ChannelNameType.parse(channelName);
+					}
+				}
+				const requestedNsfwOverride =
+					params.data.nsfw_override !== undefined ? params.data.nsfw_override : params.data.nsfw === true ? true : null;
+				const requestedContentWarningLevel =
+					params.data.content_warning_level === ContentWarningLevel.CONTENT_WARNING
+						? ContentWarningLevel.CONTENT_WARNING
+						: ContentWarningLevel.INHERIT;
+				const trimmedContentWarningText =
+					params.data.content_warning_text == null ? null : params.data.content_warning_text.trim();
+				const requestedContentWarningText =
+					trimmedContentWarningText && trimmedContentWarningText.length > 0 ? trimmedContentWarningText : null;
+				await assertMatureContentSettingsWrite({
+					limitConfigService: this.limitConfigService,
+					userRepository: this.userRepository,
+					userId: params.userId,
+					current: {nsfw: null, contentWarningLevel: ContentWarningLevel.INHERIT, contentWarningText: null},
+					next: {
+						nsfw: requestedNsfwOverride,
+						contentWarningLevel: requestedContentWarningLevel,
+						contentWarningText: requestedContentWarningText,
+					},
+				});
+				const channelId = createChannelID(await this.snowflakeService.generate());
+				const channel = await this.channelRepository.upsert({
+					channel_id: channelId,
+					guild_id: params.guildId,
+					type: params.data.type,
+					name: channelName,
+					topic: params.data.topic ?? null,
+					icon_hash: null,
+					url: params.data.url ?? null,
+					parent_id: parentId,
+					position: newPosition,
+					owner_id: null,
+					recipient_ids: null,
+					nsfw: requestedNsfwOverride,
+					content_warning_level: requestedContentWarningLevel,
+					content_warning_text: requestedContentWarningText,
+					rate_limit_per_user: params.data.rate_limit_per_user ?? 0,
+					bitrate:
+						params.data.type === ChannelTypes.GUILD_VOICE
+							? resolveVoiceChannelBitrate(params.data.bitrate, guildFeatures)
+							: null,
+					user_limit: params.data.type === ChannelTypes.GUILD_VOICE ? (params.data.user_limit ?? 0) : null,
+					voice_connection_limit:
+						params.data.type === ChannelTypes.GUILD_VOICE
+							? (params.data.voice_connection_limit ?? VOICE_CHANNEL_CONNECTION_LIMIT_DEFAULT)
+							: null,
+					rtc_region: null,
+					last_message_id: null,
+					last_pin_timestamp: null,
+					permission_overwrites: permissionOverwrites,
+					nicks: null,
+					soft_deleted: false,
+					indexed_at: null,
+					version: 1,
+				});
+				if (parentPatch)
+					await this.channelRepository.threads.patchParentConfig(params.guildId, channel.id, parentPatch);
+				await this.dispatchChannelCreate({guildId: params.guildId, channel, requestCache: params.requestCache});
+				await this.recordAuditLog({
+					guildId: params.guildId,
+					userId: params.userId,
+					action: AuditLogActionType.CHANNEL_CREATE,
+					targetId: channel.id,
+					auditLogReason: auditLogReason ?? null,
+					metadata: {name: channel.name ?? '', type: channel.type.toString()},
+					changes: this.guildAuditLogService.computeChanges(null, {
+						...ChannelHelpers.serializeChannelForAudit(channel),
+						...serializeThreadParentForAudit(
+							channel.type,
+							await loadThreadParentConfig(this.channelRepository.threads, channel),
+						),
+					}),
+				});
+				if (channel.permissionOverwrites.size > 0) {
+					await this.guildAuditLogService.recordPermissionOverwriteDiff({
+						guildId: params.guildId,
+						userId: params.userId,
+						channelId: channel.id,
+						previous: null,
+						next: channel.permissionOverwrites,
+						reason: auditLogReason ?? null,
+					});
+				}
+				return await withThreadParentFields(
+					this.channelRepository.threads,
+					channel,
+					await mapChannelToResponse({
+						channel,
+						currentUserId: null,
+						userCacheService: this.userCacheService,
+						requestCache: params.requestCache,
+					}),
+					params.viewer,
+				);
 			},
-		});
-		const channelId = createChannelID(await this.snowflakeService.generate());
-		const channel = await this.channelRepository.upsert({
-			channel_id: channelId,
-			guild_id: params.guildId,
-			type: params.data.type,
-			name: channelName,
-			topic: params.data.topic ?? null,
-			icon_hash: null,
-			url: params.data.url ?? null,
-			parent_id: parentId,
-			position: newPosition,
-			owner_id: null,
-			recipient_ids: null,
-			nsfw: requestedNsfwOverride,
-			content_warning_level: requestedContentWarningLevel,
-			content_warning_text: requestedContentWarningText,
-			rate_limit_per_user: params.data.rate_limit_per_user ?? 0,
-			bitrate:
-				params.data.type === ChannelTypes.GUILD_VOICE
-					? resolveVoiceChannelBitrate(params.data.bitrate, guildFeatures)
-					: null,
-			user_limit: params.data.type === ChannelTypes.GUILD_VOICE ? (params.data.user_limit ?? 0) : null,
-			voice_connection_limit:
-				params.data.type === ChannelTypes.GUILD_VOICE
-					? (params.data.voice_connection_limit ?? VOICE_CHANNEL_CONNECTION_LIMIT_DEFAULT)
-					: null,
-			rtc_region: null,
-			last_message_id: null,
-			last_pin_timestamp: null,
-			permission_overwrites: permissionOverwrites,
-			nicks: null,
-			soft_deleted: false,
-			indexed_at: null,
-			version: 1,
-		});
-		if (parentPatch) await this.channelRepository.threads.patchParentConfig(params.guildId, channel.id, parentPatch);
-		await this.dispatchChannelCreate({guildId: params.guildId, channel, requestCache: params.requestCache});
-		await this.recordAuditLog({
-			guildId: params.guildId,
-			userId: params.userId,
-			action: AuditLogActionType.CHANNEL_CREATE,
-			targetId: channel.id,
-			auditLogReason: auditLogReason ?? null,
-			metadata: {name: channel.name ?? '', type: channel.type.toString()},
-			changes: this.guildAuditLogService.computeChanges(null, {
-				...ChannelHelpers.serializeChannelForAudit(channel),
-				...serializeThreadParentForAudit(
-					channel.type,
-					await loadThreadParentConfig(this.channelRepository.threads, channel),
-				),
-			}),
-		});
-		if (channel.permissionOverwrites.size > 0) {
-			await this.guildAuditLogService.recordPermissionOverwriteDiff({
-				guildId: params.guildId,
-				userId: params.userId,
-				channelId: channel.id,
-				previous: null,
-				next: channel.permissionOverwrites,
-				reason: auditLogReason ?? null,
-			});
-		}
-		return await withThreadParentFields(
-			this.channelRepository.threads,
-			channel,
-			await mapChannelToResponse({
-				channel,
-				currentUserId: null,
-				userCacheService: this.userCacheService,
-				requestCache: params.requestCache,
-			}),
-			params.viewer,
+			params.writeGuardToken,
 		);
 	}
 
 	async updateChannelPositionsLocked(params: {
 		userId: UserID;
 		guildId: GuildID;
+		writeGuardToken?: GuildResourceWriteToken;
 		operation: ChannelReorderOperation;
 		requestCache: RequestCache;
 	}): Promise<void> {
@@ -321,7 +340,11 @@ export class ChannelOperationsService {
 		}
 	}
 
-	async sanitizeTextChannelNames(params: {guildId: GuildID; requestCache: RequestCache}): Promise<void> {
+	async sanitizeTextChannelNames(params: {
+		guildId: GuildID;
+		writeGuardToken?: GuildResourceWriteToken;
+		requestCache: RequestCache;
+	}): Promise<void> {
 		const {guildId, requestCache} = params;
 		const channels = await this.channelRepository.listGuildChannels(guildId, 'enrolled');
 		let hasChanges = false;
@@ -354,6 +377,7 @@ export class ChannelOperationsService {
 	async updateChannelPositionsByList(params: {
 		userId: UserID;
 		guildId: GuildID;
+		writeGuardToken?: GuildResourceWriteToken;
 		updates: Array<{
 			channelId: ChannelID;
 			position?: number;
@@ -398,6 +422,7 @@ export class ChannelOperationsService {
 					clientFeatures: params.clientFeatures,
 					viewer: params.viewer,
 					hideThreadOnly,
+					writeGuardToken: params.writeGuardToken,
 				});
 			}
 		} finally {
@@ -413,6 +438,7 @@ export class ChannelOperationsService {
 	private async applySinglePositionUpdate(params: {
 		guildId: GuildID;
 		userId: UserID;
+		writeGuardToken?: GuildResourceWriteToken;
 		update: {
 			channelId: ChannelID;
 			position?: number;
@@ -468,6 +494,7 @@ export class ChannelOperationsService {
 		}
 		await this.executeChannelReorder({
 			guildId,
+			writeGuardToken: params.writeGuardToken,
 			operation: {
 				channelId: target.id,
 				parentId: desiredParent,
@@ -555,6 +582,7 @@ export class ChannelOperationsService {
 
 	private async executeChannelReorder(params: {
 		guildId: GuildID;
+		writeGuardToken?: GuildResourceWriteToken;
 		operation: ChannelReorderOperation;
 		requestCache: RequestCache;
 	}): Promise<void> {
@@ -575,9 +603,6 @@ export class ChannelOperationsService {
 		if (desiredParentId) {
 			parentIdsToValidate.add(desiredParentId);
 		}
-		if (desiredParentId && desiredParentId !== currentParentId) {
-			await this.ensureCategoryHasCapacity({guildId, categoryId: desiredParentId});
-		}
 		ChannelHelpers.validateChannelVoicePlacement(
 			plan.finalChannels,
 			plan.desiredParentById,
@@ -587,21 +612,37 @@ export class ChannelOperationsService {
 		if (plan.orderUnchanged) {
 			return;
 		}
-		const updatePromises: Array<Promise<void>> = [];
-		for (let index = 0; index < plan.finalChannels.length; index++) {
-			const channel = plan.finalChannels[index];
-			const desiredPosition = index + 1;
-			const desiredParent = plan.desiredParentById.get(channel.id) ?? null;
-			const currentParent = channel.parentId ?? null;
-			if (channel.position !== desiredPosition || currentParent !== desiredParent) {
-				updatePromises.push(
-					this.channelRepository
-						.upsert({...channel.toRow(), position: desiredPosition, parent_id: desiredParent})
-						.then(() => {}),
-				);
+		const writePositions = async () => {
+			const updatePromises: Array<Promise<void>> = [];
+			for (let index = 0; index < plan.finalChannels.length; index++) {
+				const channel = plan.finalChannels[index];
+				const desiredPosition = index + 1;
+				const desiredParent = plan.desiredParentById.get(channel.id) ?? null;
+				const currentParent = channel.parentId ?? null;
+				if (channel.position !== desiredPosition || currentParent !== desiredParent) {
+					updatePromises.push(
+						this.channelRepository
+							.upsert({...channel.toRow(), position: desiredPosition, parent_id: desiredParent})
+							.then(() => {}),
+					);
+				}
 			}
+			await Promise.all(updatePromises);
+		};
+		if (desiredParentId && desiredParentId !== currentParentId) {
+			// Category moves share capacity with creates; ordinary reorders only need the position lock.
+			await this.resourceWriteGuard.withGuildResourceWriteGuard(
+				guildId,
+				'channel',
+				async () => {
+					await this.ensureCategoryHasCapacity({guildId, categoryId: desiredParentId});
+					await writePositions();
+				},
+				params.writeGuardToken,
+			);
+		} else {
+			await writePositions();
 		}
-		await Promise.all(updatePromises);
 		const updatedChannels = await this.channelRepository.listGuildChannels(guildId, 'enrolled');
 		await this.dispatchChannelUpdateBulk({guildId, channels: updatedChannels, requestCache});
 	}
@@ -761,9 +802,11 @@ export class ChannelOperationsService {
 	}
 
 	private async ensureCategoryHasCapacity(params: {guildId: GuildID; categoryId: ChannelID}): Promise<void> {
-		const count = await this.gatewayService.getCategoryChannelCount(params);
+		const count = (await this.channelRepository.listGuildChannels(params.guildId, 'complete')).filter(
+			(channel) => channel.parentId === params.categoryId,
+		).length;
 		let maxChannels = MAX_CHANNELS_PER_CATEGORY;
-		const guild = await this.guildRepository.findUnique(params.guildId);
+		const [guild] = await this.guildRepository.listGuilds([params.guildId]);
 		const ctx = createLimitMatchContext({user: null, guildFeatures: guild?.features ?? null});
 		maxChannels = resolveLimitSafe(
 			this.limitConfigService.getConfigSnapshot(),
@@ -778,9 +821,10 @@ export class ChannelOperationsService {
 	}
 
 	private async ensureGuildHasCapacity(guildId: GuildID): Promise<void> {
-		const count = await this.gatewayService.getChannelCount({guildId});
+		const count = (await this.channelRepository.listGuildChannels(guildId, 'complete')).length;
 		let maxChannels = MAX_GUILD_CHANNELS;
-		const guild = await this.guildRepository.findUnique(guildId);
+		const [guild] = await this.guildRepository.listGuilds([guildId]);
+		if (!guild) throw new UnknownGuildError();
 		const ctx = createLimitMatchContext({user: null, guildFeatures: guild?.features ?? null});
 		maxChannels = resolveLimitSafe(
 			this.limitConfigService.getConfigSnapshot(),

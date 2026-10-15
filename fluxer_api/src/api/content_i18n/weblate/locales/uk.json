@@ -14,8 +14,6 @@
 	"feed.video_gone": "Ваш допис видалено зі стрічки, оскільки його відео більше недоступне.",
 	"feed.video_rejected": "Ваше відео не пройшло наші перевірки вмісту, тому не відображається у стрічці.",
 	"feed.video_too_large": "Ваше відео не опубліковано у стрічці, оскільки його розмір перевищує 500 MB.",
-	"guild.bulk_create.emoji_limit": "Досягнуто максимальної кількості емодзі ({limit}).",
-	"guild.bulk_create.sticker_limit": "Досягнуто максимальної кількості наліпок ({limit}).",
 	"guild.bulk_create.unknown_error": "Невідома помилка.",
 	"guild.default_category_text": "Текстові канали",
 	"guild.default_category_voice": "Голосові канали",

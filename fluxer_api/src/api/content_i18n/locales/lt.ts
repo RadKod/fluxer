@@ -18,8 +18,6 @@ const CONTENT_I18N_LT_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Jūsų srauto įrašas pašalintas, nes jo vaizdo įrašas nebepasiekiamas.",
 	"feed.video_rejected": "Jūsų vaizdo įrašas nepraėjo turinio patikrų, todėl sraute nerodomas.",
 	"feed.video_too_large": "Jūsų vaizdo įrašas nepaskelbtas sraute, nes yra didesnis nei 500 MB.",
-	"guild.bulk_create.emoji_limit": "Pasiektas didžiausias leistinas emodžių skaičius ({limit}).",
-	"guild.bulk_create.sticker_limit": "Pasiektas didžiausias leistinas lipdukų skaičius ({limit}).",
 	"guild.bulk_create.unknown_error": "Nežinoma klaida.",
 	"guild.default_category_text": "Teksto kanalai",
 	"guild.default_category_voice": "Balso kanalai",

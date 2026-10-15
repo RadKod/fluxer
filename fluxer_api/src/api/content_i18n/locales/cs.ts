@@ -18,8 +18,6 @@ const CONTENT_I18N_CS_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Váš příspěvek byl odstraněn, protože jeho video již není dostupné.",
 	"feed.video_rejected": "Vaše video neprošlo našimi kontrolami obsahu, a proto se v kanálu příspěvků nezobrazuje.",
 	"feed.video_too_large": "Vaše video nebylo zveřejněno, protože je větší než 500 MB.",
-	"guild.bulk_create.emoji_limit": "Byl dosažen maximální počet emoji ({limit}).",
-	"guild.bulk_create.sticker_limit": "Byl dosažen maximální počet nálepek ({limit}).",
 	"guild.bulk_create.unknown_error": "Nastala neznámá chyba.",
 	"guild.default_category_text": "Textové kanály",
 	"guild.default_category_voice": "Hlasové kanály",

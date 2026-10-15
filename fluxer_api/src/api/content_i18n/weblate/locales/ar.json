@@ -14,8 +14,6 @@
 	"feed.video_gone": "أُزيل منشورك من الموجز لأن الفيديو لم يعد متاحًا.",
 	"feed.video_rejected": "لم يجتز فيديو الموجز الخاص بك فحوصات المحتوى، لذا لا يظهر في الموجز.",
 	"feed.video_too_large": "لم يُنشر فيديو الموجز الخاص بك لأن حجمه يتجاوز 500 MB.",
-	"guild.bulk_create.emoji_limit": "تم الوصول إلى الحد الأقصى لعدد الرموز التعبيرية ({limit}).",
-	"guild.bulk_create.sticker_limit": "تم الوصول إلى الحد الأقصى لعدد الملصقات ({limit}).",
 	"guild.bulk_create.unknown_error": "حدث خطأ غير معروف.",
 	"guild.default_category_text": "القنوات النصية",
 	"guild.default_category_voice": "القنوات الصوتية",

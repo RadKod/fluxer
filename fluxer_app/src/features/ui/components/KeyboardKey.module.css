@@ -24,3 +24,10 @@
 .keyWide {
 	min-width: 3rem;
 }
+
+/* Micup: keycaps on the edge surface with an edge-strong border and the inner top highlight (coal and dark). */
+:global(html:is(.theme-coal, .theme-dark)) .key {
+	border-color: var(--background-modifier-accent-focus);
+	background-color: var(--background-modifier-accent);
+	box-shadow: inset 0 0.0625rem 0 var(--surface-highlight);
+}

@@ -34,3 +34,10 @@
 	color: var(--accent-success);
 	font-weight: 700;
 }
+
+/* Micup: in the coal and dark themes the quoted message is a raised box one step above the window surface. */
+:global(html:is(.theme-coal, .theme-dark)) .messagePreview {
+	--background-secondary: var(--background-secondary-alt);
+	border-color: var(--background-modifier-accent);
+	border-radius: var(--radius-lg);
+}

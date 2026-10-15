@@ -47,15 +47,26 @@ function toHex(value: string): string {
 const VIOLET_HEX = /#(?:7c3aed|c026d3|5865f2|4641d9|a99adf|9ba4dd|cd9ac9|a855f7)\b|rgb\(168, 85, 247\)/i;
 
 describe('Micup v1 surfaces in the coal and dark themes', () => {
-	it('paints windows with the v1 box color instead of the rail near-black', () => {
+	it('paints windows with the raised surface instead of the rail near-black', () => {
 		const css = read('features/app/components/dialogs/Modal.module.css');
+		// The wrapper re-scopes --background-secondary to the raised surface, so the window, its header and footer and every
+		// child painted with it follow. It has to happen one element up: the window itself moves --background-secondary-alt
+		// one step up (--control-button-hover-bg) for raised boxes and hovers inside, and a single rule would read that value.
+		expect(rule(css, `${COAL} .surface`).get('--background-secondary')).toBe('var(--background-secondary-alt)');
 		const inside = rule(css, `${COAL} .root`);
-		expect(inside.get('--background-secondary')).toBe('var(--background-primary)');
-		// The palette makes --background-primary and --background-secondary-alt the same color, so once the window surface
-		// is that color too, raised boxes and hovers on --background-secondary-alt (Add server tiles, sudo boxes) need a step up.
 		expect(inside.get('--background-secondary-alt')).toBe('var(--control-button-hover-bg)');
+		expect(inside.get('border-color')).toBe('var(--background-modifier-accent)');
+		expect(inside.get('border-radius')).toBe('var(--radius-2xl)');
+		expect(inside.get('box-shadow')).toBe('var(--shadow-xl), inset 0 1px 0 var(--surface-highlight)');
 		// The rail token itself is untouched; the window re-scopes it for everything inside.
 		expect(rule(css, '.root').get('background-color')).toBe('var(--background-secondary)');
+		// The backdrop rests at 0.85 opacity for every theme (ModalMotion.ts); in coal and dark its black is 0.706 alpha,
+		// so it reads as 60% black there while light keeps the upstream dim.
+		expect(rule(css, `${COAL} .modalBackdrop`).get('background')).toBe('hsl(0 0% 0% / 0.706)');
+		expect(rule(css, '.modalBackdrop').get('background')).toBe('hsl(0deg 0% 0%)');
+		const loader = read('features/app/components/dialogs/LoadableSettingsModals.module.css');
+		expect(rule(loader, '.backdrop').get('opacity')).toBe('0.85');
+		expect(rule(loader, `${COAL} .backdrop`).get('opacity')).toBe('0.6');
 	});
 
 	it.each([

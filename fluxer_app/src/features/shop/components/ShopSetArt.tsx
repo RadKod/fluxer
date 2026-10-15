@@ -112,6 +112,7 @@ export function ShopSetTile({entry}: {entry: ShopBundleEntry}) {
 				items={entry.bundle.items}
 				size="grid"
 				composed
+				showcase
 				animateNameplate={false}
 				data-flx="shop.shop-set-art.shop-item-stage"
 			/>

@@ -18,8 +18,6 @@ const CONTENT_I18N_RU_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Ваша публикация удалена из ленты, поскольку её видео больше недоступно.",
 	"feed.video_rejected": "Ваше видео не прошло наши проверки контента, поэтому не отображается в ленте.",
 	"feed.video_too_large": "Ваше видео не было опубликовано в ленте, поскольку его размер превышает 500 MB.",
-	"guild.bulk_create.emoji_limit": "Достигнуто максимальное количество эмодзи ({limit}).",
-	"guild.bulk_create.sticker_limit": "Достигнуто максимальное количество стикеров ({limit}).",
 	"guild.bulk_create.unknown_error": "Произошла неизвестная ошибка.",
 	"guild.default_category_text": "Текстовые каналы",
 	"guild.default_category_voice": "Голосовые каналы",

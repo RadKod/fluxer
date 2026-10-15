@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "To choose your username, update the app or use the web or desktop app.",
 	"account.communication_disabled": "Communication is disabled.",
 	"account.email_verification_required": "Email verification is required for this action.",
 	"account.guild_verification_required": "Community verification is required.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Your account is too new to send messages in this community.",
 	"account.trusted_domains_wildcard_conflict": "The wildcard (*) can't be combined with specific domains.",
 	"account.unauthorized": "Unauthorised.",
+	"account.username_selection_required": "To choose your username, update the app or use the web or desktop app.",
 	"admin_and_system.acls_must_be_non_empty": "ACLs must be non-empty.",
 	"admin_and_system.admin_api_key_not_found": "Admin API key wasn't found.",
 	"admin_and_system.deletion_failed": "We couldn't delete the resource. Please try again.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Response validation failed: {errors}.",
 	"admin_and_system.test_harness_disabled": "Test harness is disabled.",
 	"admin_and_system.test_harness_forbidden": "Test harness is forbidden.",
+	"admin_and_system.unknown_suspicious_flag": "Unknown suspicious flag.",
 	"admin_and_system.update_failed": "We couldn't update the resource. Please try again.",
 	"age_verification.already_verified": "You've already completed age verification.",
 	"application_command.bot_unavailable": "The application bot is unavailable.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFK channel must be a voice channel.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "All channels must belong to this community.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Animated community banner requires ANIMATED_BANNER feature.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Animated guild icons require the ANIMATED_ICON feature.",
 	"channels_and_guilds.announcement_channel_required": "This action is only available in announcement channels.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Bots can't create communities.",
 	"channels_and_guilds.cannot_execute_on_dm": "This action can't be performed in a DM.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Phone verification is required.",
 	"premium_and_plans.animated_avatars_require_premium": "Animated avatars require Plus.",
 	"premium_and_plans.banners_require_premium": "Banners require Plus.",
+	"premium_and_plans.name_styles_require_premium": "Name styles require Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Profile themes require Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "A bio longer than {maxLength} characters requires Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "You can't redeem {premium_tier_name} with Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "You already have this item.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "The free Plus trial isn't available right now.",
 	"premium_and_plans.visionary_required_for_discriminator": "You must be on the Visionary lifetime plan to use that discriminator.",
 	"rate_limits.accent_color_changed_too_often": "You've changed your accent colour too often recently. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
+	"rate_limits.name_style_changed_too_often": "You've changed your name style too often recently. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
+	"rate_limits.theme_colors_changed_too_often": "You've changed your profile theme too often recently. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
 	"rate_limits.avatar_changed_too_often": "You've changed your avatar too often recently. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
 	"rate_limits.banner_changed_too_often": "You've changed your banner too often recently. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
 	"rate_limits.bio_changed_too_often": "You've changed your bio too often recently. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Display name can't be \"everyone\" or \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Global name must be between {min} and {max} characters.",
 	"usernames_and_tags.global_name_reserved_value": "Global name can't be \"everyone\" or \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "These name colours are too dark to read on a dark background. Pick a lighter colour.",
 	"usernames_and_tags.tag_already_taken": "This tag is already taken.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Tags are only available when people sign in with email.",
 	"usernames_and_tags.too_many_users_with_this_username": "There are too many users with this username.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "This webhook service can't post to a forum or media channel without a `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` and `applied_tags` only work in forum and media channels.",
 	"webhooks.unknown_webhook": "Unknown webhook.",
-	"webhooks.webhook_name_length_invalid": "Webhook name must be between {min} and {max} characters.",
-	"admin_and_system.unknown_suspicious_flag": "Unknown suspicious flag."
+	"webhooks.webhook_name_length_invalid": "Webhook name must be between {min} and {max} characters."
 }

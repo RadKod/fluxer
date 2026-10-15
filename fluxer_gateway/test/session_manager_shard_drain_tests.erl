@@ -328,6 +328,23 @@ build_session_data_keeps_worn_cosmetics_test() ->
     ?assertEqual(Ultra, maps:get(<<"avatar_ultra_data">>, UserData)),
     ?assertEqual(null, maps:get(<<"nameplate_data">>, UserData)).
 
+build_session_data_keeps_the_name_style_test() ->
+    Style = #{<<"font_id">> => 6, <<"colors">> => [16#ffffff, 16#7b5cff]},
+    UserDataMap = #{
+        <<"id">> => <<"123">>,
+        <<"username">> => <<"tester">>,
+        <<"discriminator">> => <<"0001">>,
+        <<"avatar">> => null,
+        <<"avatar_color">> => null,
+        <<"flags">> => 0,
+        <<"name_style">> => Style
+    },
+    Data = #{<<"guilds">> => [], <<"user">> => UserDataMap, <<"user_settings">> => null},
+    IdentifyData = #{properties => #{}, token => <<"token">>, presence => null},
+    SessionData = build_test_session_data(Data, IdentifyData, UserDataMap),
+    UserData = maps:get(user_data, SessionData),
+    ?assertEqual(Style, maps:get(<<"name_style">>, UserData)).
+
 build_session_data_filters_guilds_for_identify_shard_test() ->
     Guild0 = guild_id_for_shard(0, 4, 0),
     Guild1 = guild_id_for_shard(1, 4, 0),

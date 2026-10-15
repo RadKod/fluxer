@@ -182,8 +182,26 @@
 	fill: GrayText;
 }
 
-/* Micup: the checked radio fills with the v1 white accent in the coal and dark themes, so its dot takes the on-accent
-   colour (it vanished white on white). The light theme keeps its own #fff above. */
+/* Micup: coal and dark radio. The empty ring has at least 3:1 against the surfaces it sits on, lighter on hover; the
+   checked radio fills with the signal color and an ink dot. The light theme keeps its own values above. */
 :global(html:is(.theme-coal, .theme-dark)) .group {
-	--radio-dot-fill: var(--text-on-brand-primary);
+	--radio-indicator-border: var(--text-tertiary-muted);
+	--radio-indicator-border-selected: var(--accent-signal);
+	--radio-dot-bg: var(--accent-signal);
+	--radio-dot-fill: var(--accent-signal-text);
+	--radio-transition: var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.radioGroupOption:not([data-disabled], [data-state='checked']):hover
+	.outerRadioBase {
+	stroke: var(--text-tertiary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .radioGroupOption[data-disabled] {
+	opacity: 0.5;
 }

@@ -5,11 +5,12 @@ import type {AdminAuditService} from '@app/api/admin/services/AdminAuditService'
 import type {AdminGuildUpdatePropagator} from '@app/api/admin/services/guild/AdminGuildUpdatePropagator';
 import {createGuildID, createUserID, type GuildID, type UserID} from '@app/api/BrandedTypes';
 import type {GuildRow} from '@app/api/database/types/GuildTypes';
+import {GUILD_BOOST_FEATURES} from '@app/api/guild/boost/GuildBoostLevels';
 import type {IGuildRepositoryAggregate} from '@app/api/guild/repositories/IGuildRepositoryAggregate';
 import {withGuildUpdateLock} from '@app/api/guild/services/GuildService';
 import type {EntityAssetService, PreparedAssetUpload} from '@app/api/infrastructure/EntityAssetService';
 import {Logger} from '@app/api/Logger';
-import {getCacheService} from '@app/api/middleware/ServiceSingletons';
+import {getCacheService, getGuildBoostService} from '@app/api/middleware/ServiceSingletons';
 import {UnknownGuildError} from '@fluxer/errors/src/domains/guild/UnknownGuildError';
 import type {
 	ClearGuildFieldsRequest,
@@ -42,22 +43,26 @@ export class AdminGuildUpdateService {
 		auditLogReason: string | null;
 	}) {
 		const {guildRepository, auditService, updatePropagator} = this.deps;
-		// under the guild update lock, so a boost recompute never writes the features set over this change.
-		const {newFeatures, updatedGuild} = await withGuildUpdateLock(getCacheService(), guildId, async () => {
-			const guild = await guildRepository.findUnique(guildId);
-			if (!guild) {
-				throw new UnknownGuildError();
-			}
-			const newFeatures = new Set(guild.features);
-			for (const feature of addFeatures) {
-				newFeatures.add(feature);
-			}
-			for (const feature of removeFeatures) {
-				newFeatures.delete(feature);
-			}
-			const updatedGuild = await guildRepository.upsertPartial(guildId, {features: newFeatures}, guild.toRow());
-			return {newFeatures, updatedGuild};
-		});
+		const changesBoostFeatures = [...addFeatures, ...removeFeatures].some((feature) =>
+			GUILD_BOOST_FEATURES.has(feature),
+		);
+		const updatedGuild = changesBoostFeatures
+			? await getGuildBoostService().applyAdminFeatureChanges(guildId, addFeatures, removeFeatures)
+			: await withGuildUpdateLock(getCacheService(), guildId, async () => {
+					const guild = await guildRepository.findUnique(guildId);
+					if (!guild) {
+						throw new UnknownGuildError();
+					}
+					const newFeatures = new Set(guild.features);
+					for (const feature of addFeatures) {
+						newFeatures.add(feature);
+					}
+					for (const feature of removeFeatures) {
+						newFeatures.delete(feature);
+					}
+					return guildRepository.upsertPartial(guildId, {features: newFeatures}, guild.toRow());
+				});
+		const newFeatures = updatedGuild.features;
 		await updatePropagator.dispatchGuildUpdate(guildId, updatedGuild, {
 			adminUserId,
 			reconcileDiscoveryFeature: true,

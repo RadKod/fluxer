@@ -85,6 +85,70 @@ nodeup_for_discovered_peer_adds_it_test() ->
         ?assert(lists:member('peer@a', maps:get(members, State1)))
     end).
 
+%% Discovery reports a list only when it changes, so a dropped static peer is dialled again here.
+reconnect_dials_only_discovered_peers_that_dropped_test() ->
+    with_clean_cluster_terms(fun() ->
+        State = base_state(#{
+            members => [node(), 'up@host'],
+            discovered => ['up@host', 'dropped@host'],
+            connect_fun => dial_recorder(self())
+        }),
+        ok = gateway_cluster_membership:reconnect_missing_peers(State),
+        ?assertEqual(['dropped@host'], collect_dialed()),
+        ok = gateway_cluster_membership:reconnect_missing_peers(State#{
+            discovered := ['up@host']
+        }),
+        ?assertEqual([], collect_dialed())
+    end).
+
+reconnect_tick_dials_and_schedules_the_next_test() ->
+    with_clean_cluster_terms(fun() ->
+        persistent_term:put(
+            {fluxer_gateway, runtime_config}, #{cluster_reconnect_interval_ms => 60000}
+        ),
+        State0 = base_state(#{
+            discovered => ['dropped@host'], connect_fun => dial_recorder(self())
+        }),
+        {noreply, State1} = gateway_cluster_membership:handle_info(reconnect_peers, State0),
+        ?assertEqual(['dropped@host'], collect_dialed()),
+        Timer = maps:get(peer_reconnect_timer, State1),
+        ?assert(is_reference(Timer)),
+        ?assert(is_integer(erlang:cancel_timer(Timer)))
+    end).
+
+reconnect_is_off_by_default_and_at_zero_test() ->
+    with_clean_cluster_terms(fun() ->
+        ?assertEqual(undefined, init_peer_reconnect_timer(#{})),
+        ?assert(
+            is_reference(init_peer_reconnect_timer(#{cluster_reconnect_interval_ms => 5000}))
+        ),
+        ?assertEqual(
+            undefined, init_peer_reconnect_timer(#{cluster_reconnect_interval_ms => 0})
+        )
+    end).
+
+init_peer_reconnect_timer(RuntimeConfig) ->
+    persistent_term:put({fluxer_gateway, runtime_config}, RuntimeConfig),
+    %% init/1 traps exits; keep the eunit process as it was.
+    {trap_exit, TrapExit} = process_info(self(), trap_exit),
+    {ok, State} = gateway_cluster_membership:init(#{auto_subscribe => false}),
+    process_flag(trap_exit, TrapExit),
+    Timer = maps:get(peer_reconnect_timer, State),
+    gateway_cluster_membership:terminate(normal, State),
+    Timer.
+
+dial_recorder(Parent) ->
+    fun(Node) ->
+        Parent ! {dialed, Node},
+        false
+    end.
+
+collect_dialed() ->
+    receive
+        {dialed, Node} -> lists:usort([Node | collect_dialed()])
+    after 300 -> []
+    end.
+
 update_members_skips_persistent_term_when_unchanged_test() ->
     with_clean_cluster_terms(fun() ->
         State0 = base_state(#{members => [node()]}),

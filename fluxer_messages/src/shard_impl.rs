@@ -8,7 +8,7 @@ use crate::types::{
     ApiEmbedFooterResponse, ApiEmbedMediaResponse, ApiEmbedProviderResponse,
     ApiMessageAttachmentResponse, ApiMessageCallResponse, ApiMessageEmbedChildResponse,
     ApiMessageEmbedResponse, ApiMessageReactionResponse, ApiMessageReferenceResponse,
-    ApiMessageResponse, ApiMessageSnapshotResponse, ApiMessageStickerResponse,
+    ApiMessageResponse, ApiMessageSnapshotResponse, ApiMessageStickerResponse, ApiNameStyle,
     ApiReactionEmojiResponse, ApiUserPartialResponse, Message, MessageActionRow, MessageAttachment,
     MessageCall, MessageComponent, MessageEmbed, MessageEmbedAuthor, MessageEmbedChild,
     MessageEmbedField, MessageEmbedFooter, MessageEmbedMedia, MessageEmbedProvider,
@@ -17,7 +17,7 @@ use crate::types::{
 use crate::udt;
 use base64::prelude::{BASE64_STANDARD, Engine};
 use chrono::{DateTime, Utc};
-use fluxer_common::user_flags::{USER_FLAG_STAFF, public_user_flags};
+use fluxer_common::user_flags::{USER_FLAG_STAFF, premium_perks_visible, public_user_flags};
 use fluxer_svc::shard::ShardService;
 use fluxer_svc::transport::Transport;
 use fluxer_svc::{postgres, postgres::BigIntBound, postgres::KeyPart};
@@ -328,6 +328,9 @@ struct UserPartialServiceResponse {
     avatar_ultra_asset: Option<String>,
     nameplate_id: Option<i64>,
     nameplate_asset: Option<String>,
+    name_font: Option<i32>,
+    name_color: Option<i32>,
+    name_color_2: Option<i32>,
     #[serde(default)]
     content_hidden_since: Option<i64>,
 }
@@ -1587,6 +1590,7 @@ impl<T: Transport> MessagesShard<T> {
                 avatar_decoration_data: None,
                 avatar_ultra_data: None,
                 nameplate_data: None,
+                name_style: None,
             };
         }
         deleted_user(0)
@@ -3190,6 +3194,13 @@ fn map_user_partial(partial: UserPartialServiceResponse) -> ApiUserPartialRespon
         return fluxer_system_user();
     }
     let flags = partial.flags.unwrap_or_default();
+    let bot = partial.bot.unwrap_or_default();
+    let name_style =
+        if premium_perks_visible(flags, bot, partial.premium_type, partial.premium_flags) {
+            name_style(partial.name_font, partial.name_color, partial.name_color_2)
+        } else {
+            None
+        };
     ApiUserPartialResponse {
         id: partial.user_id.to_string(),
         username: partial.username,
@@ -3201,7 +3212,7 @@ fn map_user_partial(partial: UserPartialServiceResponse) -> ApiUserPartialRespon
         system: partial.system.filter(|system| *system),
         flags: i64::from(public_user_flags(
             flags,
-            partial.bot.unwrap_or_default(),
+            bot,
             partial.premium_type,
             partial.premium_flags,
         )),
@@ -3212,7 +3223,20 @@ fn map_user_partial(partial: UserPartialServiceResponse) -> ApiUserPartialRespon
         ),
         avatar_ultra_data: cosmetic_asset_data(partial.avatar_ultra_id, partial.avatar_ultra_asset),
         nameplate_data: cosmetic_asset_data(partial.nameplate_id, partial.nameplate_asset),
+        name_style,
     }
+}
+
+// Micup: a font without its first colour is no name style.
+fn name_style(
+    font_id: Option<i32>,
+    color: Option<i32>,
+    color_2: Option<i32>,
+) -> Option<ApiNameStyle> {
+    Some(ApiNameStyle {
+        font_id: font_id?,
+        colors: std::iter::once(color?).chain(color_2).collect(),
+    })
 }
 
 // Micup: an item id without its image is not worn.
@@ -3241,6 +3265,7 @@ fn fluxer_system_user() -> ApiUserPartialResponse {
         avatar_decoration_data: None,
         avatar_ultra_data: None,
         nameplate_data: None,
+        name_style: None,
     }
 }
 
@@ -3262,6 +3287,7 @@ fn deleted_user(user_id: i64) -> ApiUserPartialResponse {
         avatar_decoration_data: None,
         avatar_ultra_data: None,
         nameplate_data: None,
+        name_style: None,
     }
 }
 
@@ -3827,6 +3853,9 @@ mod tests {
             avatar_ultra_asset: None,
             nameplate_id: None,
             nameplate_asset: None,
+            name_font: None,
+            name_color: None,
+            name_color_2: None,
             content_hidden_since: None,
         });
 
@@ -3853,6 +3882,31 @@ mod tests {
                 serde_json::from_value(vector["row"].clone()).unwrap();
             let mapped = serde_json::to_value(map_user_partial(partial)).unwrap();
             assert_eq!(mapped, vector["partial"], "{}", vector["name"]);
+        }
+    }
+
+    // Micup: the Plus name style read rule, as the users service sends a message author.
+    #[test]
+    fn message_author_name_style_follows_the_shared_vectors() {
+        let vectors: Vec<serde_json::Value> = serde_json::from_str(include_str!(
+            "../../fluxer_common/src/testdata/plus_appearance_vectors.json"
+        ))
+        .unwrap();
+        assert!(!vectors.is_empty());
+        for vector in vectors {
+            let mut row = json!({"user_id": 42, "username": "ada", "discriminator": 7});
+            row.as_object_mut()
+                .unwrap()
+                .extend(vector["row"].as_object().unwrap().clone());
+            let partial: UserPartialServiceResponse = serde_json::from_value(row).unwrap();
+            let mapped = serde_json::to_value(map_user_partial(partial)).unwrap();
+            assert_eq!(
+                mapped.get("name_style"),
+                Some(&vector["name_style"]),
+                "{}",
+                vector["name"]
+            );
+            assert!(mapped.get("theme_colors").is_none(), "{}", vector["name"]);
         }
     }
 
@@ -3951,6 +4005,9 @@ mod tests {
             avatar_ultra_asset: None,
             nameplate_id: None,
             nameplate_asset: None,
+            name_font: None,
+            name_color: None,
+            name_color_2: None,
             content_hidden_since: None,
         });
 

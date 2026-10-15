@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {GuildID, RoleID, UserID} from '@app/api/BrandedTypes';
-import {createRoleID, guildIdToRoleId} from '@app/api/BrandedTypes';
+import type {EmojiID, GuildID, RoleID, UserID} from '@app/api/BrandedTypes';
+import {createEmojiID, createRoleID, guildIdToRoleId} from '@app/api/BrandedTypes';
 import type {ThreadViewer} from '@app/api/experiment/ChannelThreadsGate';
+import {GuildResourceWriteGuard} from '@app/api/guild/capacity/GuildResourceWriteGuard';
+import type {GuildResourceWriteToken} from '@app/api/guild/capacity/IGuildResourceWriteGuard';
 import type {GuildAuditLogService} from '@app/api/guild/GuildAuditLogService';
 import type {GuildAuditLogChange} from '@app/api/guild/GuildAuditLogTypes';
 import {mapGuildRoleToResponse} from '@app/api/guild/GuildModel';
+import type {IGuildContentRepository} from '@app/api/guild/repositories/IGuildContentRepository';
+import type {IGuildDataRepository} from '@app/api/guild/repositories/IGuildDataRepository';
 import type {IGuildMemberRepository} from '@app/api/guild/repositories/IGuildMemberRepository';
 import type {IGuildRoleRepository} from '@app/api/guild/repositories/IGuildRoleRepository';
 import {createGuildMfaEnforcer} from '@app/api/guild/services/GuildMfaEnforcement';
@@ -36,6 +40,7 @@ import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidat
 import {MissingPermissionsError} from '@fluxer/errors/src/domains/core/MissingPermissionsError';
 import {ResourceLockedError} from '@fluxer/errors/src/domains/core/ResourceLockedError';
 import {MaxGuildRolesError} from '@fluxer/errors/src/domains/guild/MaxGuildRolesError';
+import {UnknownGuildError} from '@fluxer/errors/src/domains/guild/UnknownGuildError';
 import {UnknownGuildRoleError} from '@fluxer/errors/src/domains/guild/UnknownGuildRoleError';
 import type {
 	GuildRoleCreateRequest,
@@ -43,9 +48,14 @@ import type {
 } from '@fluxer/schema/src/domains/guild/GuildRequestSchemas';
 import type {GuildResponse} from '@fluxer/schema/src/domains/guild/GuildResponseSchemas';
 import type {GuildRoleResponse} from '@fluxer/schema/src/domains/guild/GuildRoleSchemas';
+import {isValidSingleUnicodeEmoji} from '@fluxer/schema/src/primitives/EmojiValidators';
 import type {ICacheService} from '@pkgs/cache/src/ICacheService';
 
-interface GuildRoleRepository extends IGuildRoleRepository, IGuildMemberRepository {}
+interface GuildRoleRepository
+	extends IGuildRoleRepository,
+		IGuildMemberRepository,
+		Pick<IGuildContentRepository, 'getEmoji'>,
+		Pick<IGuildDataRepository, 'findUnique'> {}
 
 interface GuildAuth {
 	guildData: GuildResponse;
@@ -56,16 +66,19 @@ interface GuildAuth {
 type RoleUpdateData = Partial<{
 	name: string;
 	color: number;
+	colorSecondary: number | null;
 	position: number;
 	hoistPosition: number | null;
 	permissions: bigint;
 	iconHash: string | null;
 	unicodeEmoji: string | null;
+	iconEmojiId: EmojiID | null;
 	hoist: boolean;
 	mentionable: boolean;
 }>;
 
 export class GuildRoleService {
+	private readonly resourceWriteGuard = new GuildResourceWriteGuard();
 	constructor(
 		private readonly guildRepository: GuildRoleRepository,
 		private readonly snowflakeService: ISnowflakeService,
@@ -79,99 +92,122 @@ export class GuildRoleService {
 	async systemCreateRole(params: {
 		initiatorId: UserID;
 		guildId: GuildID;
+		writeGuardToken?: GuildResourceWriteToken;
 		data: GuildRoleCreateRequest;
 	}): Promise<GuildRoleResponse> {
-		const {initiatorId, guildId, data} = params;
-		const guildData = await this.gatewayService.getGuildData({guildId, userId: initiatorId, skipMembershipCheck: true});
-		const currentRoleCount = await this.guildRepository.countRoles(guildId);
-		const roleLimit = this.resolveGuildLimit(guildData.features, 'max_guild_roles', MAX_GUILD_ROLES);
-		if (currentRoleCount >= roleLimit) throw new MaxGuildRolesError(roleLimit);
-		const permissionMask =
-			(await resolveThreadPermissionMode(guildId)) === 'active' ? THREAD_AWARE_ALL_PERMISSIONS : ALL_PERMISSIONS;
-		const permissions = data.permissions !== undefined ? data.permissions & permissionMask : DEFAULT_PERMISSIONS;
-		const roleId = createRoleID(await this.snowflakeService.generate());
-		const position = 1;
-		const role = await this.guildRepository.upsertRole({
-			guild_id: guildId,
-			role_id: roleId,
-			name: data.name,
-			permissions,
-			position,
-			hoist_position: null,
-			color: data.color || 0,
-			icon_hash: null,
-			unicode_emoji: null,
-			hoist: false,
-			mentionable: false,
-			version: 1,
-		});
-		await this.dispatchGuildRoleCreate({guildId, role});
-		await this.recordAuditLog({
-			guildId,
-			userId: initiatorId,
-			action: AuditLogActionType.ROLE_CREATE,
-			targetId: role.id,
-			auditLogReason: null,
-			changes: this.guildAuditLogService.computeChanges(null, this.serializeRoleForAudit(role)),
-		});
-		return mapGuildRoleToResponse(role);
+		return this.resourceWriteGuard.withGuildResourceWriteGuard(
+			params.guildId,
+			'role',
+			async () => {
+				const {initiatorId, guildId, data} = params;
+				await this.gatewayService.getGuildData({guildId, userId: initiatorId, skipMembershipCheck: true});
+				const guild = await this.getPersistedGuild(guildId);
+				await this.ensureRoleCapacity(guildId, guild.features);
+				const appearance = await this.buildRoleAppearance(guildId, guild.features, data);
+				const permissionMask =
+					(await resolveThreadPermissionMode(guildId)) === 'active' ? THREAD_AWARE_ALL_PERMISSIONS : ALL_PERMISSIONS;
+				const permissions = data.permissions !== undefined ? data.permissions & permissionMask : DEFAULT_PERMISSIONS;
+				const roleId = createRoleID(await this.snowflakeService.generate());
+				const position = 1;
+				const role = await this.guildRepository.upsertRole({
+					guild_id: guildId,
+					role_id: roleId,
+					name: data.name,
+					permissions,
+					position,
+					hoist_position: null,
+					color: data.color || 0,
+					color_secondary: appearance.colorSecondary ?? null,
+					icon_hash: null,
+					unicode_emoji: appearance.unicodeEmoji ?? null,
+					icon_emoji_id: appearance.iconEmojiId ?? null,
+					hoist: false,
+					mentionable: false,
+					version: 1,
+				});
+				await this.dispatchGuildRoleCreate({guildId, role});
+				await this.recordAuditLog({
+					guildId,
+					userId: initiatorId,
+					action: AuditLogActionType.ROLE_CREATE,
+					targetId: role.id,
+					auditLogReason: null,
+					changes: this.guildAuditLogService.computeChanges(null, this.serializeRoleForAudit(role)),
+				});
+				return mapGuildRoleToResponse(role);
+			},
+			params.writeGuardToken,
+		);
 	}
 
 	async createRole(
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			data: GuildRoleCreateRequest;
 			clientFeatures: ReadonlySet<string>;
 			viewer?: ThreadViewer;
 		},
 		auditLogReason?: string | null,
 	): Promise<GuildRoleResponse> {
-		const {userId, guildId, data, clientFeatures, viewer} = params;
-		const {checkPermission, getMyPermissions, guildData} = await this.getGuildAuthenticated({userId, guildId});
+		const {checkPermission} = await this.getGuildAuthenticated(params);
 		await checkPermission(Permissions.MANAGE_ROLES);
-		const currentRoleCount = await this.guildRepository.countRoles(guildId);
-		const roleLimit = this.resolveGuildLimit(guildData.features, 'max_guild_roles', MAX_GUILD_ROLES);
-		if (currentRoleCount >= roleLimit) throw new MaxGuildRolesError(roleLimit);
-		const permissions =
-			data.permissions !== undefined
-				? await this.resolveRequestedPermissions({
-						requestedPermissions: data.permissions,
-						existingPermissions: 0n,
-						clientFeatures,
-						guildId,
-						guildData,
-						userId,
-						viewer,
-						getMyPermissions,
-					})
-				: ((await this.guildRepository.getRole(guildIdToRoleId(guildId), guildId))?.permissions ?? DEFAULT_PERMISSIONS);
-		const roleId = createRoleID(await this.snowflakeService.generate());
-		const position = 1;
-		const role = await this.guildRepository.upsertRole({
-			guild_id: guildId,
-			role_id: roleId,
-			name: data.name,
-			permissions,
-			position,
-			hoist_position: null,
-			color: data.color || 0,
-			icon_hash: null,
-			unicode_emoji: null,
-			hoist: false,
-			mentionable: false,
-			version: 1,
-		});
-		await this.dispatchGuildRoleCreate({guildId, role});
-		await this.recordAuditLog({
-			guildId,
-			userId,
-			action: AuditLogActionType.ROLE_CREATE,
-			targetId: role.id,
-			auditLogReason: auditLogReason ?? null,
-			changes: this.guildAuditLogService.computeChanges(null, this.serializeRoleForAudit(role)),
-		});
-		return this.mapRoleForViewer(guildId, role, viewer);
+		return this.resourceWriteGuard.withGuildResourceWriteGuard(
+			params.guildId,
+			'role',
+			async () => {
+				const {userId, guildId, data, clientFeatures, viewer} = params;
+				const {checkPermission, getMyPermissions, guildData} = await this.getGuildAuthenticated({userId, guildId});
+				await checkPermission(Permissions.MANAGE_ROLES);
+				const guild = await this.getPersistedGuild(guildId);
+				await this.ensureRoleCapacity(guildId, guild.features);
+				const appearance = await this.buildRoleAppearance(guildId, guild.features, data);
+				const permissions =
+					data.permissions !== undefined
+						? await this.resolveRequestedPermissions({
+								requestedPermissions: data.permissions,
+								existingPermissions: 0n,
+								clientFeatures,
+								guildId,
+								guildData,
+								userId,
+								viewer,
+								getMyPermissions,
+							})
+						: ((await this.guildRepository.getRole(guildIdToRoleId(guildId), guildId))?.permissions ??
+							DEFAULT_PERMISSIONS);
+				const roleId = createRoleID(await this.snowflakeService.generate());
+				const position = 1;
+				const role = await this.guildRepository.upsertRole({
+					guild_id: guildId,
+					role_id: roleId,
+					name: data.name,
+					permissions,
+					position,
+					hoist_position: null,
+					color: data.color || 0,
+					color_secondary: appearance.colorSecondary ?? null,
+					icon_hash: null,
+					unicode_emoji: appearance.unicodeEmoji ?? null,
+					icon_emoji_id: appearance.iconEmojiId ?? null,
+					hoist: false,
+					mentionable: false,
+					version: 1,
+				});
+				await this.dispatchGuildRoleCreate({guildId, role});
+				await this.recordAuditLog({
+					guildId,
+					userId,
+					action: AuditLogActionType.ROLE_CREATE,
+					targetId: role.id,
+					auditLogReason: auditLogReason ?? null,
+					changes: this.guildAuditLogService.computeChanges(null, this.serializeRoleForAudit(role)),
+				});
+				return this.mapRoleForViewer(guildId, role, viewer);
+			},
+			params.writeGuardToken,
+		);
 	}
 
 	private async resolveRequestedPermissions(params: {
@@ -226,6 +262,7 @@ export class GuildRoleService {
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			roleId: RoleID;
 			data: GuildRoleUpdateRequest;
 			clientFeatures: ReadonlySet<string>;
@@ -262,11 +299,13 @@ export class GuildRoleService {
 			...role.toRow(),
 			name: updateData.name ?? role.name,
 			color: updateData.color ?? role.color,
+			color_secondary: updateData.colorSecondary !== undefined ? updateData.colorSecondary : role.colorSecondary,
 			position: updateData.position ?? role.position,
 			hoist_position: updateData.hoistPosition !== undefined ? updateData.hoistPosition : role.hoistPosition,
 			permissions: updateData.permissions ?? role.permissions,
-			icon_hash: updateData.iconHash ?? role.iconHash,
-			unicode_emoji: updateData.unicodeEmoji ?? role.unicodeEmoji,
+			icon_hash: updateData.iconHash !== undefined ? updateData.iconHash : role.iconHash,
+			unicode_emoji: updateData.unicodeEmoji !== undefined ? updateData.unicodeEmoji : role.unicodeEmoji,
+			icon_emoji_id: updateData.iconEmojiId !== undefined ? updateData.iconEmojiId : role.iconEmojiId,
 			hoist: updateData.hoist ?? role.isHoisted,
 			mentionable: updateData.mentionable ?? role.isMentionable,
 		};
@@ -295,6 +334,7 @@ export class GuildRoleService {
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			roleId: RoleID;
 		},
 		auditLogReason?: string | null,
@@ -344,6 +384,7 @@ export class GuildRoleService {
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			updates: Array<{
 				roleId: RoleID;
 				position?: number;
@@ -398,6 +439,7 @@ export class GuildRoleService {
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 			updates: Array<{
 				roleId: RoleID;
 				hoistPosition: number;
@@ -480,6 +522,7 @@ export class GuildRoleService {
 		params: {
 			userId: UserID;
 			guildId: GuildID;
+			writeGuardToken?: GuildResourceWriteToken;
 		},
 		auditLogReason?: string | null,
 	): Promise<void> {
@@ -604,7 +647,8 @@ export class GuildRoleService {
 		getMyPermissions: () => Promise<bigint>;
 	}): Promise<RoleUpdateData> {
 		const {role, guildId, guildData, userId, data, clientFeatures, viewer, getMyPermissions} = params;
-		const updateData: RoleUpdateData = {};
+		const guild = await this.getPersistedGuild(guildId);
+		const updateData: RoleUpdateData = await this.buildRoleAppearance(guildId, guild.features, data, role);
 		const isEveryoneRole = role.id === guildIdToRoleId(guildId);
 		if (data.name !== undefined && !isEveryoneRole) {
 			updateData.name = data.name;
@@ -852,8 +896,10 @@ export class GuildRoleService {
 			position: role.position,
 			hoist_position: role.hoistPosition,
 			color: role.color,
+			color_secondary: role.colorSecondary,
 			icon_hash: role.iconHash ?? null,
 			unicode_emoji: role.unicodeEmoji ?? null,
+			icon_emoji_id: role.iconEmojiId?.toString() ?? null,
 			hoist: role.isHoisted,
 			mentionable: role.isMentionable,
 		};
@@ -942,5 +988,75 @@ export class GuildRoleService {
 	private resolveGuildLimit(guildFeatures: Iterable<string> | null, key: LimitKey, fallback: number): number {
 		const ctx = createLimitMatchContext({guildFeatures});
 		return resolveLimitSafe(this.limitConfigService.getConfigSnapshot(), ctx, key, fallback, 'guild');
+	}
+
+	private async getPersistedGuild(guildId: GuildID) {
+		const guild = await this.guildRepository.findUnique(guildId);
+		if (!guild) throw new UnknownGuildError();
+		return guild;
+	}
+
+	private async ensureRoleCapacity(guildId: GuildID, features: Iterable<string>): Promise<void> {
+		const count = await this.guildRepository.countRoles(guildId);
+		const limit = this.resolveGuildLimit(features, 'max_guild_roles', MAX_GUILD_ROLES);
+		if (count >= limit) throw new MaxGuildRolesError(limit);
+	}
+
+	private async buildRoleAppearance(
+		guildId: GuildID,
+		features: Iterable<string>,
+		data: GuildRoleCreateRequest | GuildRoleUpdateRequest,
+		role?: GuildRole,
+	): Promise<RoleUpdateData> {
+		const result: RoleUpdateData = {};
+		const unicodeEmoji = data.unicode_emoji !== undefined ? data.unicode_emoji : (role?.unicodeEmoji ?? null);
+		const iconEmojiId = data.icon_emoji_id !== undefined ? data.icon_emoji_id : (role?.iconEmojiId ?? null);
+		if (unicodeEmoji !== null && iconEmojiId !== null) {
+			throw InputValidationError.fromCode('unicode_emoji', ValidationErrorCodes.INVALID_FORMAT);
+		}
+		if (data.unicode_emoji !== undefined) {
+			if (data.unicode_emoji !== null && data.unicode_emoji !== role?.unicodeEmoji) {
+				if (!isValidSingleUnicodeEmoji(data.unicode_emoji)) {
+					throw InputValidationError.fromCode('unicode_emoji', ValidationErrorCodes.NOT_A_VALID_UNICODE_EMOJI);
+				}
+				this.assertAppearanceEntitlement(features, 'feature_role_icons', 'unicode_emoji');
+			}
+			result.unicodeEmoji = data.unicode_emoji;
+		}
+		if (data.icon_emoji_id !== undefined) {
+			if (data.icon_emoji_id !== null && data.icon_emoji_id !== role?.iconEmojiId) {
+				this.assertAppearanceEntitlement(features, 'feature_role_icons', 'icon_emoji_id');
+				const emoji = await this.guildRepository.getEmoji(createEmojiID(data.icon_emoji_id), guildId);
+				if (!emoji || emoji.guildId !== guildId) {
+					throw InputValidationError.fromCode('icon_emoji_id', ValidationErrorCodes.CUSTOM_EMOJI_NOT_FOUND);
+				}
+			}
+			result.iconEmojiId = data.icon_emoji_id === null ? null : createEmojiID(data.icon_emoji_id);
+		}
+		if (data.color_secondary !== undefined) {
+			if (data.color_secondary !== null && data.color_secondary !== role?.colorSecondary) {
+				if (!Number.isInteger(data.color_secondary) || data.color_secondary < 0 || data.color_secondary > 0xffffff) {
+					throw InputValidationError.fromCode('color_secondary', ValidationErrorCodes.INVALID_FORMAT);
+				}
+				this.assertAppearanceEntitlement(features, 'feature_role_gradient', 'color_secondary');
+			}
+			result.colorSecondary = data.color_secondary;
+		}
+		return result;
+	}
+
+	private assertAppearanceEntitlement(
+		features: Iterable<string>,
+		key: 'feature_role_icons' | 'feature_role_gradient',
+		field: string,
+	): void {
+		if (this.resolveGuildLimit(features, key, 0) < 1) {
+			throw InputValidationError.create(
+				field,
+				key === 'feature_role_icons'
+					? 'Role icons require server boost level 1.'
+					: 'Role gradients require server boost level 2.',
+			);
+		}
 	}
 }

@@ -18,8 +18,6 @@ const CONTENT_I18N_KO_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "동영상을 더 이상 사용할 수 없어 피드 게시물이 삭제되었습니다.",
 	"feed.video_rejected": "동영상이 콘텐츠 검사를 통과하지 못해 피드에 표시되지 않습니다.",
 	"feed.video_too_large": "동영상 크기가 500 MB를 초과하여 피드에 게시되지 않았습니다.",
-	"guild.bulk_create.emoji_limit": "이모지 최대 개수에 도달했습니다({limit}).",
-	"guild.bulk_create.sticker_limit": "최대 스티커 개수에 도달했습니다({limit}).",
 	"guild.bulk_create.unknown_error": "알 수 없는 오류가 발생했습니다.",
 	"guild.default_category_text": "텍스트 채널",
 	"guild.default_category_voice": "음성 채널",

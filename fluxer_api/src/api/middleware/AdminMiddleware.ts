@@ -39,7 +39,7 @@ function ensureAdminCanAuthenticate(adminUser: User): void {
 	}
 }
 
-function hasAnyAdminACL(acls: Set<string>, requiredACLs: ReadonlyArray<string>): boolean {
+export function hasAnyAdminACL(acls: Set<string>, requiredACLs: ReadonlyArray<string>): boolean {
 	return acls.has(AdminACLs.WILDCARD) || requiredACLs.some((acl) => acls.has(acl));
 }
 

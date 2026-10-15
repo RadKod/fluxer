@@ -71,7 +71,7 @@ function openBundleCheckout(entry: ShopBundleEntry): void {
 
 interface ShopBundleCardProps {
 	entry: ShopBundleEntry;
-	// On its set's page the card opens the bundle's dialog; elsewhere it opens the set's page.
+	// On its set's page the card opens the bundle's dialog and shows the bundle large; elsewhere it opens the set's page.
 	opensDetails?: boolean;
 }
 
@@ -161,6 +161,7 @@ export const ShopBundleCard = observer(function ShopBundleCard({entry, opensDeta
 				items={bundle.items}
 				size="grid"
 				composed
+				showcase={opensDetails}
 				animateNameplate={hovering}
 				data-flx="shop.shop-bundle-card.shop-item-stage"
 			/>

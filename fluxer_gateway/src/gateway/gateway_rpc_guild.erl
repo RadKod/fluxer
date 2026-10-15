@@ -72,6 +72,7 @@ route(M, P) ->
     <<"guild.resolve_mention_sources">> => fun gateway_rpc_guild_mentions:handle/2,
     <<"guild.resolve_mention_sources_page">> => fun gateway_rpc_guild_mentions:handle/2,
     <<"guild.update_member_voice">> => fun gateway_rpc_guild_voice:handle/2,
+    <<"guild.play_soundboard_sound">> => fun gateway_rpc_guild_voice:handle/2,
     <<"guild.disconnect_voice_user">> => fun gateway_rpc_guild_voice:handle/2,
     <<"guild.disconnect_voice_user_if_in_channel">> => fun gateway_rpc_guild_voice:handle/2,
     <<"guild.disconnect_all_voice_users_in_channel">> => fun gateway_rpc_guild_voice:handle/2,

@@ -96,6 +96,11 @@ export interface UserRow {
 	avatar_ultra_asset?: Nullish<string>;
 	profile_effect_asset?: Nullish<string>;
 	nameplate_asset?: Nullish<string>;
+	name_font?: Nullish<number>;
+	name_color?: Nullish<number>;
+	name_color_2?: Nullish<number>;
+	theme_primary_color?: Nullish<number>;
+	theme_accent_color?: Nullish<number>;
 	version: number;
 }
 
@@ -173,6 +178,11 @@ export const USER_COLUMNS = [
 	'avatar_ultra_asset',
 	'profile_effect_asset',
 	'nameplate_asset',
+	'name_font',
+	'name_color',
+	'name_color_2',
+	'theme_primary_color',
+	'theme_accent_color',
 	'version',
 ] as const satisfies ReadonlyArray<keyof UserRow>;
 export const EMPTY_USER_ROW: UserRow = {
@@ -249,6 +259,11 @@ export const EMPTY_USER_ROW: UserRow = {
 	avatar_ultra_asset: null,
 	profile_effect_asset: null,
 	nameplate_asset: null,
+	name_font: null,
+	name_color: null,
+	name_color_2: null,
+	theme_primary_color: null,
+	theme_accent_color: null,
 	version: 1,
 };
 
@@ -309,8 +324,9 @@ export interface UserSettingsRow {
 	staff_dm_access_user_ids: Nullish<Set<UserID>>;
 	synced_preferences: Nullish<string>;
 	profile_privacy: Nullish<number>;
-	game_activity_visibility?: Nullish<'off' | 'friends'>;
+	game_activity_visibility?: Nullish<'off' | 'friends' | 'everyone'>;
 	game_activity_policy_revision?: Nullish<bigint>;
+	game_activity_visibility_source?: Nullish<'default' | 'user'>;
 	default_share_voice_activity: Nullish<boolean>;
 	version: number;
 }
@@ -552,6 +568,7 @@ export const USER_SETTINGS_COLUMNS = [
 	'profile_privacy',
 	'game_activity_visibility',
 	'game_activity_policy_revision',
+	'game_activity_visibility_source',
 	'default_share_voice_activity',
 	'version',
 ] as const satisfies ReadonlyArray<keyof UserSettingsRow>;

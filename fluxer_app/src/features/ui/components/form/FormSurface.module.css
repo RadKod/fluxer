@@ -4,3 +4,8 @@
 	background-color: var(--form-surface-background);
 	transition: background-color 0.15s ease;
 }
+
+/* Micup: inputs sit on the panel color in the coal and dark themes, one step below cards and modals. */
+:global(html:is(.theme-coal, .theme-dark)) .surface {
+	background-color: var(--side-panel-background);
+}

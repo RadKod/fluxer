@@ -784,7 +784,17 @@
 	width: 1rem;
 }
 
+.dmItemGameActivity {
+	composes: dmItemSubtext;
+	display: flex;
+}
+
 /* Micup: lighter side panels in the coal theme */
 :global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style))) .dmListContainer {
 	--background-secondary: var(--side-panel-background);
+}
+
+/* Micup: the unread bar of a DM takes the light tint of the accent in the coal and dark themes. */
+:global(html:is(.theme-coal, .theme-dark)) .dmItemUnreadIndicator {
+	background-color: var(--brand-primary-light);
 }

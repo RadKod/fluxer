@@ -30,15 +30,15 @@ export function getProfileAvatarLeft({
 	return Math.min(decorationAwareLeft, Math.max(edgePadding, containerWidth - size - border * 2 - edgePadding));
 }
 
+// Bounds relative to the avatar image, covering the avatar border and the frame only.
+export function getProfileAvatarFrameBounds(user: User, size: number, border: number) {
+	const overhang = Math.max(border, user.avatarDecoration ? ((DECORATION_SCALE - 1) * size) / 2 : 0);
+	return {left: -overhang, top: -overhang, right: size + overhang, bottom: size + overhang};
+}
+
 // Bounds relative to the avatar image, including the frame and both possible ultra placements.
 export function getProfileAvatarDecorationBounds(user: User, size: number, border: number) {
-	const frameOverhang = user.avatarDecoration ? ((DECORATION_SCALE - 1) * size) / 2 : 0;
-	const bounds = {
-		left: -Math.max(border, frameOverhang),
-		top: -Math.max(border, frameOverhang),
-		right: size + Math.max(border, frameOverhang),
-		bottom: size + Math.max(border, frameOverhang),
-	};
+	const bounds = getProfileAvatarFrameBounds(user, size, border);
 	if (!user.avatarUltra) return bounds;
 	const itemId = user.avatarUltra.item_id;
 	const front = UltraLayouts.frontFor(itemId);

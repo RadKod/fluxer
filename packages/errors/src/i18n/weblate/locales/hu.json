@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "A felhasználónév kiválasztásához frissítsd az alkalmazást, vagy használd a webes vagy asztali alkalmazást.",
 	"account.communication_disabled": "A kommunikáció letiltva.",
 	"account.email_verification_required": "Ehhez a művelethez meg kell erősítened az e-mail-címedet.",
 	"account.guild_verification_required": "Közösségi ellenőrzés szükséges.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Fiókod túl új ahhoz, hogy üzeneteket küldj ebben a közösségben.",
 	"account.trusted_domains_wildcard_conflict": "A helyettesítő karakter (*) nem kombinálható konkrét domainekkel.",
 	"account.unauthorized": "Nincs engedélyed.",
+	"account.username_selection_required": "A felhasználónév kiválasztásához frissítsd az alkalmazást, vagy használd a webes vagy asztali alkalmazást.",
 	"admin_and_system.acls_must_be_non_empty": "Az ACL-ek nem lehetnek üresek.",
 	"admin_and_system.admin_api_key_not_found": "Az adminisztrátori API-kulcs nem található.",
 	"admin_and_system.deletion_failed": "Nem sikerült törölni az erőforrást. Próbáld újra.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "A válasz érvényesítése sikertelen: {errors}.",
 	"admin_and_system.test_harness_disabled": "A tesztkeretrendszer ki van kapcsolva.",
 	"admin_and_system.test_harness_forbidden": "A tesztkeretrendszer használata nem engedélyezett.",
+	"admin_and_system.unknown_suspicious_flag": "Ismeretlen, gyanús tevékenységet jelölő jelző.",
 	"admin_and_system.update_failed": "Nem sikerült frissíteni az erőforrást. Próbáld újra.",
 	"age_verification.already_verified": "Már elvégezted a korhatár-ellenőrzést.",
 	"application_command.bot_unavailable": "Az alkalmazás botja nem érhető el.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "Az AFK-csatornának hangcsatornának kell lennie.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Minden csatornának ehhez a közösséghez kell tartoznia.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Az animált közösségi borítóképhez az ANIMATED_BANNER funkció szükséges.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Az animált közösségi ikonokhoz az ANIMATED_ICON funkció szükséges.",
 	"channels_and_guilds.announcement_channel_required": "Ez a művelet csak bejelentési csatornákon érhető el.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Botok nem hozhatnak létre közösségeket.",
 	"channels_and_guilds.cannot_execute_on_dm": "Ez a művelet nem végezhető el közvetlen beszélgetésben.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Telefonos ellenőrzés kötelező.",
 	"premium_and_plans.animated_avatars_require_premium": "Az animált profilképekhez Pluscsomag szükséges.",
 	"premium_and_plans.banners_require_premium": "A borítóképekhez Pluscsomag szükséges.",
+	"premium_and_plans.name_styles_require_premium": "A névstílusokhoz Pluscsomag szükséges.",
+	"premium_and_plans.profile_themes_require_premium": "A profiltémákhoz Pluscsomag szükséges.",
 	"premium_and_plans.bio_requires_premium_for_length": "A {maxLength} karakternél hosszabb bemutatkozáshoz Pluscsomag szükséges.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Visionary csomag mellett nem válthatod be a {premium_tier_name} csomagot.",
 	"premium_and_plans.cosmetic_already_owned": "Ez az elem már a tiéd.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Az ingyenes Plus-próbaidőszak jelenleg nem érhető el.",
 	"premium_and_plans.visionary_required_for_discriminator": "Ennek a számazonosítónak a használatához élethosszig tartó Visionary csomaggal kell rendelkezned.",
 	"rate_limits.accent_color_changed_too_often": "Mostanában túl gyakran változtattad meg a kiemelőszínedet. Próbáld újra {minutes, plural, one {# perc} other {# perc}} múlva.",
+	"rate_limits.name_style_changed_too_often": "Mostanában túl gyakran változtattad meg a névstílusodat. Próbáld újra {minutes, plural, one {# perc} other {# perc}} múlva.",
+	"rate_limits.theme_colors_changed_too_often": "Mostanában túl gyakran változtattad meg a profiltémádat. Próbáld újra {minutes, plural, one {# perc} other {# perc}} múlva.",
 	"rate_limits.avatar_changed_too_often": "Mostanában túl gyakran változtattad meg a profilképedet. Próbáld újra {minutes, plural, one {# perc} other {# perc}} múlva.",
 	"rate_limits.banner_changed_too_often": "Mostanában túl gyakran változtattad meg a borítóképedet. Próbáld újra {minutes, plural, one {# perc} other {# perc}} múlva.",
 	"rate_limits.bio_changed_too_often": "Mostanában túl gyakran változtattad meg a bemutatkozásodat. Próbáld újra {minutes, plural, one {# perc} other {# perc}} múlva.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "A megjelenítendő név nem lehet \"everyone\" vagy \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "A globális név {min}–{max} karakter hosszú lehet.",
 	"usernames_and_tags.global_name_reserved_value": "A globális név nem lehet \"everyone\" vagy \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Ezek a névszínek túl sötétek ahhoz, hogy sötét háttéren olvashatók legyenek. Válassz világosabb színt.",
 	"usernames_and_tags.tag_already_taken": "Ez a felhasználói címke már foglalt.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "A címkék csak akkor érhetők el, ha a felhasználók e-mail-címmel jelentkeznek be.",
 	"usernames_and_tags.too_many_users_with_this_username": "Túl sok felhasználó használja ezt a felhasználónevet.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Ez a webhookszolgáltatás `thread_id` nélkül nem tud fórum- vagy médiacsatornába posztolni.",
 	"webhooks.thread_name_requires_forum": "A `thread_name` és az `applied_tags` csak fórum- és médiacsatornákban működik.",
 	"webhooks.unknown_webhook": "Ismeretlen webhook.",
-	"webhooks.webhook_name_length_invalid": "A webhook neve {min}–{max} karakter hosszú lehet.",
-	"admin_and_system.unknown_suspicious_flag": "Ismeretlen, gyanús tevékenységet jelölő jelző."
+	"webhooks.webhook_name_length_invalid": "A webhook neve {min}–{max} karakter hosszú lehet."
 }

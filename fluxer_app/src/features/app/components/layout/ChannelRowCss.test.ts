@@ -155,10 +155,10 @@ describe('coal palette', () => {
 	const generator = readFileSync(`${SRC_ROOT}../scripts/GenerateColorSystem.ts`, 'utf8');
 	const coalTokens = /\n\t\tcoal: \[([\s\S]*?)\n\t\t\],/.exec(generator)?.[1] ?? '';
 
-	it('puts the rail, chat and side panels on their own v1 steps and drops the purple family', () => {
-		expect(coalTokens).toContain("{name: '--background-secondary', value: '#060608'},");
-		expect(coalTokens).toContain("{name: '--background-secondary-lighter', value: '#0c0c0f'},");
-		expect(coalTokens).toContain("{name: '--side-panel-background', value: '#0e0e12'},");
+	it('puts the rail, chat and side panels on their own charcoal steps and drops the purple family', () => {
+		expect(coalTokens).toContain("{name: '--background-secondary', value: '#08090c'},");
+		expect(coalTokens).toContain("{name: '--background-secondary-lighter', value: '#0d0e12'},");
+		expect(coalTokens).toContain("{name: '--side-panel-background', value: '#101117'},");
 		expect(coalTokens).not.toContain('neutralDark');
 		expect(coalTokens).not.toContain('hsl(258');
 	});

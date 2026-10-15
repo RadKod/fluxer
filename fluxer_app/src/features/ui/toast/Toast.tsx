@@ -5,7 +5,7 @@ import {isKeyboardActivationKey} from '@app/features/input/utils/KeyboardUtils';
 import type {ToastPropsExtended} from '@app/features/ui/toast';
 import styles from '@app/features/ui/toast/Toast.module.css';
 import {isMobileExperienceEnabled} from '@app/features/ui/utils/MobileExperience';
-import {getReducedMotionProps} from '@app/features/ui/utils/ReducedMotionAnimation';
+import {EASE_OUT_QUART, getReducedMotionProps} from '@app/features/ui/utils/ReducedMotionAnimation';
 import {CheckIcon, XIcon} from '@phosphor-icons/react';
 import {motion} from 'framer-motion';
 import {observer} from 'mobx-react-lite';
@@ -49,7 +49,7 @@ export const Toast = observer(
 				initial: {opacity: 0, y: -30},
 				animate: {opacity: 1, y: 0},
 				exit: {opacity: 0, y: -30},
-				transition: {duration: 0.2, ease: 'easeOut'},
+				transition: {duration: 0.2, ease: [...EASE_OUT_QUART]},
 			},
 			Accessibility.useReducedMotion,
 		);

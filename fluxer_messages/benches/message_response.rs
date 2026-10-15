@@ -42,6 +42,7 @@ fn sample_user(id: u64) -> ApiUserPartialResponse {
         avatar_decoration_data: None,
         avatar_ultra_data: None,
         nameplate_data: None,
+        name_style: None,
     }
 }
 

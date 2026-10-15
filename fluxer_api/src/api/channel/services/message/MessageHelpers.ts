@@ -25,7 +25,7 @@ import {MessageSnapshot as MessageSnapshotModel} from '@app/api/models/MessageSn
 import type {User} from '@app/api/models/User';
 import {S3ServiceException} from '@aws-sdk/client-s3';
 import {MessageFlags, SENDABLE_MESSAGE_FLAGS} from '@fluxer/constants/src/ChannelConstants';
-import {ATTACHMENT_MAX_SIZE_NON_PREMIUM} from '@fluxer/constants/src/LimitConstants';
+import {ATTACHMENT_MAX_SIZE_BOT, ATTACHMENT_MAX_SIZE_NON_PREMIUM} from '@fluxer/constants/src/LimitConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {UnknownMessageError} from '@fluxer/errors/src/domains/channel/UnknownMessageError';
 import {FileSizeTooLargeError} from '@fluxer/errors/src/domains/core/FileSizeTooLargeError';
@@ -109,27 +109,31 @@ export function validateAttachmentIds(
 	}
 }
 
-function validateTotalAttachmentSize(
-	attachments: Array<{
-		size: number | bigint;
-	}>,
+export function resolveAttachmentMaxFileSize(
 	user: User | null,
 	limitConfigService: LimitConfigService,
-): void {
-	const fallbackMaxSize = ATTACHMENT_MAX_SIZE_NON_PREMIUM;
-	const ctx = createLimitMatchContext({user});
-	const maxFileSize = Math.floor(
-		resolveLimitSafe(limitConfigService.getConfigSnapshot(), ctx, 'max_attachment_file_size', fallbackMaxSize, 'user'),
+	guildFeatures: Iterable<string> | null,
+): number {
+	const ctx = createLimitMatchContext({user: user?.isBot ? null : user, guildFeatures});
+	const resolved = Math.floor(
+		resolveLimitSafe(
+			limitConfigService.getConfigSnapshot(),
+			ctx,
+			'max_attachment_file_size',
+			ATTACHMENT_MAX_SIZE_NON_PREMIUM,
+			guildFeatures ? 'guild' : 'user',
+		),
 	);
-	assertAttachmentFileSizesWithinLimit(
-		attachments.map(({size}) => size),
-		maxFileSize,
-	);
+	return user?.isBot ? Math.max(ATTACHMENT_MAX_SIZE_BOT, resolved) : resolved;
 }
 
 export function assertAttachmentFileSizesWithinLimit(fileSizes: Iterable<number | bigint>, maxFileSize: number): void {
 	for (const fileSize of fileSizes) {
-		if (Number(fileSize) > maxFileSize) {
+		const size = typeof fileSize === 'bigint' ? Number(fileSize) : fileSize;
+		if (!Number.isSafeInteger(size) || size < 0) {
+			throw InputValidationError.fromCode('attachments', ValidationErrorCodes.SIZE_BYTES_MUST_BE_VALID_INTEGER);
+		}
+		if (size > maxFileSize) {
 			throw new FileSizeTooLargeError(maxFileSize);
 		}
 	}
@@ -193,15 +197,44 @@ async function copyCdnObject(
 	}
 }
 
+async function validateForwardAttachmentSizes(
+	attachments: ReadonlyArray<Attachment>,
+	embeds: Array<MessageEmbed>,
+	sourceChannelId: ChannelID,
+	storageService: IStorageService,
+	maxFileSize: number,
+): Promise<Map<string, number>> {
+	const keys = new Set(
+		attachments.map((attachment) => makeAttachmentCdnKey(sourceChannelId, attachment.id, attachment.filename)),
+	);
+	const mediaPrefix = `${Config.endpoints.media}/`;
+	const sourcePrefix = `${mediaPrefix}attachments/${sourceChannelId}/`;
+	forEachEmbedMedia(embeds, (media) => {
+		if (isOwnedEmbedAttachment(media) && media.url?.startsWith(sourcePrefix))
+			keys.add(media.url.slice(mediaPrefix.length));
+	});
+	const sizes = new Map<string, number>();
+	for (const key of keys) {
+		const metadata = await storageService.getObjectMetadata(Config.s3.buckets.cdn, key);
+		if (!metadata) continue;
+		assertAttachmentFileSizesWithinLimit([metadata.contentLength], maxFileSize);
+		sizes.set(key, metadata.contentLength);
+	}
+	return sizes;
+}
+
 async function cloneAttachments(
 	attachments: Array<Attachment>,
 	sourceChannelId: ChannelID,
 	destinationChannelId: ChannelID,
 	storageService: IStorageService,
 	snowflakeService: ISnowflakeService,
+	attachmentSizes: ReadonlyMap<string, number>,
 ): Promise<Array<MessageAttachment>> {
 	const clonedAttachments: Array<MessageAttachment> = [];
 	for (const attachment of attachments) {
+		const size = attachmentSizes.get(makeAttachmentCdnKey(sourceChannelId, attachment.id, attachment.filename));
+		if (size === undefined) continue;
 		const newAttachmentId = createAttachmentID(await snowflakeService.generate());
 		const copied = await copyCdnObject(
 			storageService,
@@ -215,7 +248,7 @@ async function cloneAttachments(
 		clonedAttachments.push({
 			attachment_id: newAttachmentId,
 			filename: attachment.filename,
-			size: BigInt(attachment.size),
+			size: BigInt(size),
 			title: attachment.title,
 			description: attachment.description,
 			width: attachment.width,
@@ -240,11 +273,14 @@ export async function createMessageSnapshotsForForward(
 	snowflakeService: ISnowflakeService,
 	limitConfigService: LimitConfigService,
 	selection?: ForwardMediaSelection,
+	destinationGuildFeatures: Iterable<string> | null = null,
 ): Promise<Array<MessageSnapshotModel>> {
 	if ((referencedMessage.flags & MessageFlags.SOURCE_MESSAGE_DELETED) !== 0) {
 		throw new UnknownMessageError();
 	}
 	const isMediaOnlyForward = hasForwardMediaSelection(selection);
+	const maxFileSize = resolveAttachmentMaxFileSize(user, limitConfigService, destinationGuildFeatures);
+	const sourceChannelId = attachmentStorageChannelId(referencedMessage);
 	if (referencedMessage.messageSnapshots && referencedMessage.messageSnapshots.length > 0) {
 		const snapshot = referencedMessage.messageSnapshots[0];
 		const snapshotAttachments = selectForwardAttachments(snapshot.attachments ?? [], selection);
@@ -257,23 +293,31 @@ export async function createMessageSnapshotsForForward(
 		if (isMediaOnlyForward && snapshotAttachments.length === 0 && snapshotEmbeds.length === 0) {
 			throw InputValidationError.fromCode('message_reference', ValidationErrorCodes.NO_VALID_MEDIA_IN_MESSAGE);
 		}
-		validateTotalAttachmentSize(snapshotAttachments, user, limitConfigService);
+		const attachmentSizes = await validateForwardAttachmentSizes(
+			snapshotAttachments,
+			snapshotEmbeds,
+			sourceChannelId,
+			storageService,
+			maxFileSize,
+		);
 		const attachmentsForClone = snapshotAttachments.map((att) =>
 			att instanceof Attachment ? att : new Attachment(att),
 		);
 		const clonedAttachments = await cloneAttachments(
 			attachmentsForClone,
-			attachmentStorageChannelId(referencedMessage),
+			sourceChannelId,
 			destinationChannelId,
 			storageService,
 			snowflakeService,
+			attachmentSizes,
 		);
 		await cloneOwnedEmbedAttachments(
 			snapshotEmbeds,
-			attachmentStorageChannelId(referencedMessage),
+			sourceChannelId,
 			destinationChannelId,
 			storageService,
 			snowflakeService,
+			attachmentSizes,
 		);
 		const snapshotData: CassandraMessageSnapshot = {
 			content: isMediaOnlyForward ? null : snapshot.content,
@@ -291,29 +335,37 @@ export async function createMessageSnapshotsForForward(
 		return [new MessageSnapshotModel(snapshotData)];
 	}
 	const selectedAttachments = selectForwardAttachments(referencedMessage.attachments, selection);
-	validateTotalAttachmentSize(selectedAttachments, user, limitConfigService);
-	const clonedAttachments = await cloneAttachments(
-		selectedAttachments,
-		attachmentStorageChannelId(referencedMessage),
-		destinationChannelId,
-		storageService,
-		snowflakeService,
-	);
 	const referencedMessageEmbeds = selectForwardEmbeds(
 		(referencedMessage.flags & MessageFlags.SUPPRESS_EMBEDS) === 0
 			? referencedMessage.embeds.map((embed) => embed.toMessageEmbed())
 			: [],
 		selection,
 	);
+	const attachmentSizes = await validateForwardAttachmentSizes(
+		selectedAttachments,
+		referencedMessageEmbeds,
+		sourceChannelId,
+		storageService,
+		maxFileSize,
+	);
+	const clonedAttachments = await cloneAttachments(
+		selectedAttachments,
+		sourceChannelId,
+		destinationChannelId,
+		storageService,
+		snowflakeService,
+		attachmentSizes,
+	);
 	if (isMediaOnlyForward && selectedAttachments.length === 0 && referencedMessageEmbeds.length === 0) {
 		throw InputValidationError.fromCode('message_reference', ValidationErrorCodes.NO_VALID_MEDIA_IN_MESSAGE);
 	}
 	await cloneOwnedEmbedAttachments(
 		referencedMessageEmbeds,
-		attachmentStorageChannelId(referencedMessage),
+		sourceChannelId,
 		destinationChannelId,
 		storageService,
 		snowflakeService,
+		attachmentSizes,
 	);
 	const snapshotData: CassandraMessageSnapshot = {
 		content: isMediaOnlyForward ? null : referencedMessage.content,
@@ -374,6 +426,7 @@ async function cloneOwnedEmbedAttachments(
 	destinationChannelId: ChannelID,
 	storageService: IStorageService,
 	snowflakeService: ISnowflakeService,
+	attachmentSizes: ReadonlyMap<string, number>,
 ): Promise<void> {
 	const mediaPrefix = `${Config.endpoints.media}/`;
 	const sourcePrefix = `${mediaPrefix}attachments/${sourceChannelId}/`;
@@ -387,6 +440,10 @@ async function cloneOwnedEmbedAttachments(
 		const url = media.url;
 		if (!url?.startsWith(sourcePrefix)) continue;
 		if (!clonedUrls.has(url)) {
+			if (!attachmentSizes.has(url.slice(mediaPrefix.length))) {
+				clonedUrls.set(url, null);
+				continue;
+			}
 			const filename = url.slice(sourcePrefix.length).split('/').slice(1).join('/');
 			const clonedId = createAttachmentID(await snowflakeService.generate());
 			const copied = await copyCdnObject(

@@ -18,8 +18,6 @@ const CONTENT_I18N_ZH_CN_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "您的动态已被移除，因为其中的视频已不可用。",
 	"feed.video_rejected": "您的视频未通过内容审核，因此不会在动态中显示。",
 	"feed.video_too_large": "您的视频超过 500 MB，因此未发布到动态中。",
-	"guild.bulk_create.emoji_limit": "已达到最大表情符号数量 ({limit})。",
-	"guild.bulk_create.sticker_limit": "已达到最大贴纸数量 ({limit})。",
 	"guild.bulk_create.unknown_error": "发生未知错误。",
 	"guild.default_category_text": "文字频道",
 	"guild.default_category_voice": "语音频道",

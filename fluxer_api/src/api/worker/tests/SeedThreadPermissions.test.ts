@@ -10,6 +10,7 @@ import {
 	clearChannelThreadsTaintCacheForTesting,
 	syncChannelThreadsConfig,
 } from '@app/api/experiment/ChannelThreadsGate';
+import {GuildResourceWriteGuard} from '@app/api/guild/capacity/GuildResourceWriteGuard';
 import {addMemberRole, createGuild, createRole} from '@app/api/guild/tests/GuildTestUtils';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
 import {
@@ -219,5 +220,18 @@ describe('seedThreadPermissions', () => {
 		expect((await getGuildRepository().getRole(createRoleID(BigInt(guild.id)), guildId))?.permissions).toBe(
 			DEFAULT_PERMISSIONS | DEFAULT_THREAD_PERMISSIONS,
 		);
+	});
+
+	it('seeds permissions while role creation admission is held', async () => {
+		const owner = await createTestAccount(harness);
+		const guild = await createGuild(harness, owner.token, 'Concurrent seed');
+		const guildId = createGuildID(BigInt(guild.id));
+		setConfig({...ALL_THREADS_ACTIVE, ever_enabled: true, enabled_guild_ids: [guild.id]});
+		await new GuildResourceWriteGuard().withGuildResourceWriteGuard(guildId, 'role', async () => {
+			await seedThreadPermissions({guildId: guild.id}, helpers());
+			expect((await getGuildRepository().getRole(createRoleID(BigInt(guild.id)), guildId))?.permissions).toBe(
+				DEFAULT_PERMISSIONS | DEFAULT_THREAD_PERMISSIONS,
+			);
+		});
 	});
 });

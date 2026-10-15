@@ -253,3 +253,30 @@
 	height: 1.25rem;
 	width: 1.25rem;
 }
+
+/* Micup: in the coal and dark themes the user area box sits on the panel color inside a hairline, and its rows and
+   buttons hover with the palette hover and control tokens */
+:global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style))) .userAreaInnerWrapper {
+	background-color: var(--side-panel-background);
+	box-shadow: inset 0 0 0 0.0625rem var(--user-area-divider-color);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .userInfo.active::before,
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.userInfo:hover::before {
+	background-color: var(--background-modifier-hover);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .controlButton.contextMenuHover:not(.active):not(.disabled),
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.controlButton:not(.active):not(.disabled):hover {
+	background-color: var(--control-button-hover-bg);
+}

@@ -18,8 +18,6 @@ const CONTENT_I18N_EN_GB_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Your feed post was removed because its video is no longer available.",
 	"feed.video_rejected": "Your feed video did not pass our content checks, so it is not shown in the feed.",
 	"feed.video_too_large": "Your feed video was not posted because it is larger than 500 MB.",
-	"guild.bulk_create.emoji_limit": "Maximum number of emojis reached ({limit}).",
-	"guild.bulk_create.sticker_limit": "Maximum number of stickers reached ({limit}).",
 	"guild.bulk_create.unknown_error": "Unknown error.",
 	"guild.default_category_text": "Text channels",
 	"guild.default_category_voice": "Voice channels",

@@ -41,6 +41,7 @@
 			}
 		},
 		"fluxer_api": {
+			"ignoreBinaries": ["ffmpeg", "ffprobe"],
 			"ignoreDependencies": [
 				"@elastic/elasticsearch",
 				"@messageformat/core",

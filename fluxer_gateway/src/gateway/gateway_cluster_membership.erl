@@ -32,7 +32,8 @@
     update_members/2,
     add_subscriber/2,
     role_members/1,
-    reconcile_against_connected_nodes/1
+    reconcile_against_connected_nodes/1,
+    reconnect_missing_peers/1
 ]).
 
 -define(MEMBERS_KEY, {gateway_cluster_membership, members}).
@@ -66,7 +67,8 @@
     subscribers := [{pid(), reference()}],
     role_refresh_timer := reference() | undefined,
     discovery_resubscribe_timer := reference() | undefined,
-    node_reconcile_timer := reference() | undefined
+    node_reconcile_timer := reference() | undefined,
+    peer_reconnect_timer => reference() | undefined
 }.
 
 -spec start_link() -> gen_server:start_ret().
@@ -169,7 +171,8 @@ init(Options) ->
         subscribers => [],
         role_refresh_timer => schedule_role_refresh(),
         discovery_resubscribe_timer => undefined,
-        node_reconcile_timer => schedule_node_reconcile()
+        node_reconcile_timer => schedule_node_reconcile(),
+        peer_reconnect_timer => schedule_peer_reconnect()
     },
     persistent_term:put(?MEMBERS_KEY, [node()]),
     persistent_term:put(?ROLE_MEMBERS_KEY, maps:get(members_by_role, State0)),
@@ -215,6 +218,9 @@ handle_info(refresh_roles, State) ->
 handle_info(reconcile_nodes, State) ->
     State1 = reconcile_against_connected_nodes(State),
     {noreply, State1#{node_reconcile_timer := schedule_node_reconcile()}};
+handle_info(reconnect_peers, State) ->
+    ok = reconnect_missing_peers(State),
+    {noreply, State#{peer_reconnect_timer => schedule_peer_reconnect()}};
 handle_info({timeout, Timer, rpc_stable}, #{rpc_stability_timer := Timer} = State) when
     is_reference(Timer)
 ->
@@ -246,6 +252,7 @@ terminate(_Reason, State) ->
     cancel_timer(maps:get(role_refresh_timer, State, undefined)),
     cancel_timer(maps:get(discovery_resubscribe_timer, State, undefined)),
     cancel_timer(maps:get(node_reconcile_timer, State, undefined)),
+    cancel_timer(maps:get(peer_reconnect_timer, State, undefined)),
     cancel_timer(maps:get(rpc_ready_timer, State, undefined)),
     cancel_timer(maps:get(rpc_stability_timer, State, undefined)),
     persistent_term:put(?RPC_READY_KEY, {self(), false}),
@@ -282,6 +289,18 @@ maybe_add_member(Node, #{members := Members, discovered := Discovered} = State) 
             request_discovery_refresh(),
             State
     end.
+
+%% Discovery reports its list only when the list changes, so a listed peer whose connection
+%% dropped (a network partition, a restart) would stay out until then. Each tick dials the
+%% listed peers that are not members, each in its own process because a dial to an unreachable
+%% node blocks for up to net_setuptime. A dial that connects comes back as nodeup and
+%% maybe_add_member/2 takes the peer in. Only peers discovery listed are dialled.
+-spec reconnect_missing_peers(state()) -> ok.
+reconnect_missing_peers(#{discovered := Discovered, members := Members, connect_fun := Connect}) ->
+    lists:foreach(
+        fun(Peer) -> _ = spawn(fun() -> Connect(Peer) end) end,
+        [Peer || Peer <- Discovered, not lists:member(Peer, Members)]
+    ).
 
 -spec request_discovery_refresh() -> ok.
 request_discovery_refresh() ->
@@ -650,6 +669,16 @@ schedule_discovery_resubscribe() ->
 -spec schedule_node_reconcile() -> reference().
 schedule_node_reconcile() ->
     erlang:send_after(?NODE_RECONCILE_MS, self(), reconcile_nodes).
+
+%% FLUXER_GATEWAY_CLUSTER_RECONNECT_INTERVAL_MS; 0 (the default) turns the redial off.
+-spec schedule_peer_reconnect() -> reference() | undefined.
+schedule_peer_reconnect() ->
+    case fluxer_gateway_env:get(cluster_reconnect_interval_ms) of
+        Interval when is_integer(Interval), Interval > 0 ->
+            erlang:send_after(Interval, self(), reconnect_peers);
+        _ ->
+            undefined
+    end.
 
 -spec reconcile_against_connected_nodes(state()) -> state().
 reconcile_against_connected_nodes(State) ->

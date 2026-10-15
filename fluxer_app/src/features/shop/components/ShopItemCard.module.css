@@ -60,6 +60,12 @@
 	height: 74%;
 }
 
+/* On its set's page the bundle shows large: its stage reaches a little lower, so the larger wings clear the card's top
+   edge and stop at the name. */
+.card[data-type='bundle'] > [data-size='grid'][data-showcase] {
+	height: 78%;
+}
+
 /* The profile card at the card's width, without the stage's margins; its lower part, under the name, is cut. */
 .card > [data-size='grid'][data-type='profile_effect']:not([data-composed]) {
 	--natural-w: 19.0625rem;
@@ -297,4 +303,100 @@
 :global(html.reduced-motion) .card:has(> .cardButton:active),
 :global(html.reduced-motion) .action > button:active:not(:disabled) {
 	transform: none;
+}
+
+/* Micup: the coal and dark themes give the shelf card the app's card recipe: the edge and a faint top light, a 1 px
+   lift with a stronger edge and a lighter surface on hover, and a solid name. The stage and its fade stay. */
+:global(html:is(.theme-coal, .theme-dark)) .card {
+	border-color: var(--background-modifier-accent);
+	border-radius: var(--radius-xl);
+	box-shadow: inset 0 0.0625rem 0 var(--surface-highlight);
+	transition:
+		background-color var(--duration-hover, 120ms) var(--ease-out-quart),
+		border-color var(--duration-hover, 120ms) var(--ease-out-quart),
+		transform var(--duration-hover, 120ms) var(--ease-out-quart);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .card:focus-within {
+	border-color: var(--background-modifier-accent-focus);
+}
+
+/* The violet buy button takes ink text: light text on the violet is 3.8:1. */
+:global(html:is(.theme-coal, .theme-dark)) .action {
+	--brand-primary-fill: var(--text-on-brand-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .name {
+	background: none;
+	color: var(--text-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(
+			html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+				.window-focus-activation-guard
+			)
+		)
+		.card:hover {
+		border-color: var(--background-modifier-accent-focus);
+		background: color-mix(in srgb, var(--background-secondary-alt) 96%, white 4%);
+		transform: translateY(-0.0625rem);
+	}
+}
+
+/* After the hover lift, which it wins over. */
+:global(html:is(.theme-coal, .theme-dark)) .card:has(> .cardButton:active) {
+	transform: scale(0.985);
+}
+
+:global(html.reduced-motion:is(.theme-coal, .theme-dark)) .card,
+:global(html.reduced-motion:is(.theme-coal, .theme-dark)) .card:hover,
+:global(html.reduced-motion:is(.theme-coal, .theme-dark)) .card:has(> .cardButton:active) {
+	transform: none;
+	transition-property: background-color, border-color;
+}
+
+/* Micup: the product stands in a soft light in the coal and dark themes: a glow behind the art, a darker rim and a
+   thin light along the card's top edge. Under the stage (tree order at the same layer) and over the card's surface;
+   the hovered card's light grows a little. No running animation. */
+:global(html:is(.theme-coal, .theme-dark)) .card {
+	--shop-glow: var(--brand-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .card::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	background:
+		linear-gradient(90deg, transparent 12%, color-mix(in srgb, var(--shop-glow) 55%, transparent), transparent 88%) top
+		/ 100% 0.0625rem no-repeat,
+		radial-gradient(60% 50% at 50% 35%, color-mix(in srgb, var(--shop-glow) 28%, transparent), transparent 70%),
+		radial-gradient(
+			120% 95% at 50% 30%,
+			transparent 55%,
+			color-mix(in srgb, var(--background-secondary) 65%, transparent)
+		);
+	opacity: 0.9;
+	pointer-events: none;
+	transition: opacity var(--duration-hover, 120ms) var(--ease-out-quart);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(
+			html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+				.window-focus-activation-guard
+			)
+		)
+		.card:hover::before {
+		opacity: 1;
+	}
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .card:focus-within::before {
+	opacity: 1;
+}
+
+:global(html.reduced-motion:is(.theme-coal, .theme-dark)) .card::before {
+	transition: none;
 }

@@ -27,4 +27,16 @@ describe('coal theme tooltip', () => {
 		expect(translation('en-US')).toBe(MESSAGE);
 		expect(translation('tr')).toBe('Kömür temasını kullan (siyaha yakın yüzeyler)');
 	});
+
+	// The swatches mirror the palette in GenerateColorSystem.ts: dark (and system in dark) shows the panel, coal the frame.
+	it('paints the dark and coal swatches with the current palette', () => {
+		const source = readFileSync(
+			`${SRC_ROOT}features/user/components/modals/tabs/appearance_tab/theme/ThemeTabContent.tsx`,
+			'utf8',
+		);
+		expect(source).not.toMatch(/#0c0c0f|#060608/i);
+		expect(source).toContain("backgroundColor: '#101117',");
+		expect(source).toContain("backgroundColor: '#08090c',");
+		expect(source).toContain("backgroundColor: systemPrefersDark ? '#101117' : 'hsl(220, 10%, 98.5%)',");
+	});
 });

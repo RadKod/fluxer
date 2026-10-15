@@ -14,8 +14,6 @@
 	"feed.video_gone": "A hírfolyambeli bejegyzésedet eltávolítottuk, mert a videója már nem érhető el.",
 	"feed.video_rejected": "A videód nem felelt meg a tartalomellenőrzéseinknek, ezért nem jelenik meg a hírfolyamban.",
 	"feed.video_too_large": "A videódat nem tettük közzé a hírfolyamban, mert nagyobb 500 MB-nál.",
-	"guild.bulk_create.emoji_limit": "Elérted az emojik maximális számát ({limit}).",
-	"guild.bulk_create.sticker_limit": "Elérted a matricák maximális számát ({limit}).",
 	"guild.bulk_create.unknown_error": "Ismeretlen hiba.",
 	"guild.default_category_text": "Szöveges csatornák",
 	"guild.default_category_voice": "Hangcsatornák",

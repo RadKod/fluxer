@@ -25,6 +25,8 @@ vi.mock('@app/features/app/state/RuntimeConfig', () => ({default: {localInstance
 vi.mock('@app/features/app/utils/LimitResolverAdapter', () => ({LimitResolver: {}}));
 vi.mock('@app/features/devtools/state/DeveloperOptions', () => ({default: {}}));
 
+const MODULE_CSS = readFileSync('src/features/user/components/VerifiedUserBadge.module.css', 'utf8');
+const {default: styles} = await import('@app/features/user/components/VerifiedUserBadge.module.css');
 const {VerifiedUserBadge} = await import('@app/features/user/components/VerifiedUserBadge');
 const {User} = await import('@app/features/user/models/User');
 
@@ -64,6 +66,17 @@ describe('VerifiedUserBadge', () => {
 		const badge = container.querySelector('[role="img"]');
 		expect(badge?.getAttribute('aria-label')).toBe('Doğrulanmış hesap');
 		expect(badge?.querySelector('svg')).not.toBeNull();
+	});
+
+	it('paints the seal with the verified blue and the tick white, whatever the theme', () => {
+		render(PublicUserFlags.VERIFIED);
+
+		const svg = container.querySelector('[role="img"] svg');
+		expect(svg?.getAttribute('class')).toContain(styles.badge);
+		const rule = MODULE_CSS.match(/\.badge \{[^}]*\}/)?.[0] ?? '';
+		expect(rule).toContain('--guild-badge-seal: var(--verified-badge-fill)');
+		expect(rule).toContain('--guild-badge-icon: var(--verified-badge-check)');
+		expect(MODULE_CSS).not.toMatch(/theme-/);
 	});
 
 	it('puts the caller data-flx on the badge', () => {

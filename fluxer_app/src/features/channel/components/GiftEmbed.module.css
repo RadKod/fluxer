@@ -159,3 +159,25 @@
 		opacity: 0.5;
 	}
 }
+
+/* Micup: no violet or pink in the coal and dark themes: an unredeemed gift takes the white action fill with an ink
+   icon, a redeemed one the quiet edge tone. */
+:global(html:is(.theme-coal, .theme-dark)) .iconCircleActive {
+	background: var(--brand-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .iconCircleActive .icon {
+	color: var(--text-on-brand-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .iconCircleInactive {
+	background: var(--background-modifier-accent);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .iconCircleInactive .icon {
+	color: var(--text-primary-muted);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .iconCircleDisabled {
+	background-color: var(--background-modifier-accent);
+}

@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {EmojiID, GuildID, StickerID} from '@app/api/BrandedTypes';
-import {BatchBuilder, fetchMany, fetchOne, upsertOne} from '@app/api/database/CassandraQueryExecution';
+import {
+	BatchBuilder,
+	executeConditional,
+	fetchMany,
+	fetchOne,
+	upsertOne,
+} from '@app/api/database/CassandraQueryExecution';
+import {Db, nextVersion} from '@app/api/database/CassandraTypes';
 import {buildPatchFromData, executeVersionedUpdate} from '@app/api/database/CassandraVersionedUpdate';
 import {
 	GUILD_EMOJI_COLUMNS,
@@ -148,6 +155,26 @@ export class GuildContentRepository extends IGuildContentRepository {
 		return new GuildSticker({...data, version: result.finalVersion ?? 1});
 	}
 
+	async updateStickerAnimated(sticker: GuildSticker, animated: boolean): Promise<GuildSticker | null> {
+		const applied = await executeConditional(
+			GuildStickers.conditionalPatchByPk(
+				{guild_id: sticker.guildId, sticker_id: sticker.id},
+				{animated: Db.set(animated), version: Db.set(nextVersion(sticker.version))},
+				{name: sticker.name, version: sticker.version},
+			),
+		);
+		if (applied) {
+			// The index has no version column; a missing or already migrated row must not be rewritten.
+			await executeConditional(
+				GuildStickersByStickerId.conditionalPatchByPk(
+					{sticker_id: sticker.id},
+					{animated: Db.set(animated)},
+					{guild_id: sticker.guildId, animated: sticker.animated},
+				),
+			);
+		}
+		return this.getSticker(sticker.id, sticker.guildId);
+	}
 	async deleteSticker(guildId: GuildID, stickerId: StickerID): Promise<void> {
 		const batch = new BatchBuilder();
 		batch.addPrepared(

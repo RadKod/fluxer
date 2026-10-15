@@ -17,6 +17,7 @@ export type VoiceEngineV2AppCameraTransitionOutcome = 'applied' | 'denied' | 'fa
 export interface VoiceEngineV2AppCameraTransitionArgs {
 	enabled: boolean;
 	sendUpdate: boolean;
+	isCurrent?: () => boolean;
 	publish: () => Promise<void>;
 	readActualEnabled: () => boolean;
 	onPermissionDenied: (() => void) | null;
@@ -50,12 +51,14 @@ export async function runCameraTransition(
 			onDenied: args.sendUpdate ? 'modal' : 'none',
 			deniedModalDataFlx: CAMERA_PERMISSION_DENIED_MODAL_DATA_FLX,
 		});
+		if (args.isCurrent?.() === false) return 'failed';
 		if (permissionResult === 'denied') {
 			args.onPermissionDenied?.();
 			return 'denied';
 		}
 	}
 	try {
+		if (args.isCurrent?.() === false) return 'failed';
 		const syncSettledState = args.sendUpdate;
 		if (!args.enabled) {
 			VoiceEngineV2AppMediaStateAdapter.applyCameraState(false, {
@@ -64,6 +67,7 @@ export async function runCameraTransition(
 			});
 		}
 		await args.publish();
+		if (args.isCurrent?.() === false) return 'failed';
 		if (args.enabled) {
 			MediaPermission.updateCameraPermissionGranted();
 			VoiceEngineV2AppMediaStateAdapter.applyCameraState(true, {
@@ -75,6 +79,7 @@ export async function runCameraTransition(
 		SoundCommands.playSound(args.enabled ? SoundType.CameraOn : SoundType.CameraOff);
 		return 'applied';
 	} catch (error) {
+		if (args.isCurrent?.() === false) return 'failed';
 		if (args.enabled && isPermissionDeniedError(error)) {
 			MediaPermission.markCameraExplicitlyDenied();
 			if (args.sendUpdate) handleMediaPermissionBlocked('camera');

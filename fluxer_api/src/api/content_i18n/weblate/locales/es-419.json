@@ -14,8 +14,6 @@
 	"feed.video_gone": "Tu publicación del feed se eliminó porque su video ya no está disponible.",
 	"feed.video_rejected": "Tu video no pasó nuestros controles de contenido, así que no se muestra en el feed.",
 	"feed.video_too_large": "Tu video no se publicó en el feed porque supera los 500 MB.",
-	"guild.bulk_create.emoji_limit": "Se alcanzó el límite máximo de emojis ({limit}).",
-	"guild.bulk_create.sticker_limit": "Se alcanzó el límite máximo de stickers ({limit}).",
 	"guild.bulk_create.unknown_error": "Error desconocido.",
 	"guild.default_category_text": "Canales de texto",
 	"guild.default_category_voice": "Canales de voz",

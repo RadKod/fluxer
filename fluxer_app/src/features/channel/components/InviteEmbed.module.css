@@ -105,3 +105,8 @@
 	line-height: 1.2;
 	white-space: nowrap;
 }
+
+/* Micup: the raised embed card in the coal and dark themes needs a step above it for the empty icon. */
+:global(html:is(.theme-coal, .theme-dark)) .iconFallback {
+	background-color: var(--background-modifier-accent);
+}

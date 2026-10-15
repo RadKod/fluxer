@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "若要選擇使用者名稱，請更新應用程式，或使用網頁版或桌面版。",
 	"account.communication_disabled": "通訊功能已停用。",
 	"account.email_verification_required": "此操作需要驗證電子郵件。",
 	"account.guild_verification_required": "需要社群驗證。",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "你的帳號太新，無法在這個社群傳送訊息。",
 	"account.trusted_domains_wildcard_conflict": "萬用字元 (*) 無法與特定網域搭配使用。",
 	"account.unauthorized": "未經授權。",
+	"account.username_selection_required": "若要選擇使用者名稱，請更新應用程式，或使用網頁版或桌面版。",
 	"admin_and_system.acls_must_be_non_empty": "存取控制清單 (ACL) 不可為空。",
 	"admin_and_system.admin_api_key_not_found": "找不到管理 API 金鑰。",
 	"admin_and_system.deletion_failed": "我們無法刪除資源。請再試一次。",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "回應驗證失敗：{errors}。",
 	"admin_and_system.test_harness_disabled": "測試工具已停用。",
 	"admin_and_system.test_harness_forbidden": "禁止使用測試工具。",
+	"admin_and_system.unknown_suspicious_flag": "未知的可疑旗標。",
 	"admin_and_system.update_failed": "我們無法更新資源。請再試一次。",
 	"age_verification.already_verified": "你已完成年齡驗證。",
 	"application_command.bot_unavailable": "應用程式機器人無法使用。",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFK 頻道必須為語音頻道。",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "所有頻道都必須屬於此社群。",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "社群動畫橫幅需要 ANIMATED_BANNER 功能。",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "社群動畫圖示需要 ANIMATED_ICON 功能。",
 	"channels_and_guilds.announcement_channel_required": "此操作僅能在公告頻道中使用。",
 	"channels_and_guilds.bots_cannot_create_guilds": "機器人無法建立社群。",
 	"channels_and_guilds.cannot_execute_on_dm": "此動作無法在私訊中執行。",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "需要電話驗證。",
 	"premium_and_plans.animated_avatars_require_premium": "動態頭像需要Plus。",
 	"premium_and_plans.banners_require_premium": "橫幅需要Plus。",
+	"premium_and_plans.name_styles_require_premium": "名稱樣式需要Plus。",
+	"premium_and_plans.profile_themes_require_premium": "個人檔案主題需要Plus。",
 	"premium_and_plans.bio_requires_premium_for_length": "超過 {maxLength} 個字元的個人簡介需要Plus。",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "你不能用 Visionary 兌換 {premium_tier_name}。",
 	"premium_and_plans.cosmetic_already_owned": "你已擁有此物品。",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Plus 免費試用目前無法使用。",
 	"premium_and_plans.visionary_required_for_discriminator": "你必須使用 Visionary 終身方案才能使用該識別碼。",
 	"rate_limits.accent_color_changed_too_often": "你最近太常變更強調色。請在 {minutes, plural, other {# 分鐘}}後再試一次。",
+	"rate_limits.name_style_changed_too_often": "你最近太常變更名稱樣式。請在 {minutes, plural, other {# 分鐘}}後再試一次。",
+	"rate_limits.theme_colors_changed_too_often": "你最近太常變更個人檔案主題。請在 {minutes, plural, other {# 分鐘}}後再試一次。",
 	"rate_limits.avatar_changed_too_often": "你最近太常變更頭像。請在 {minutes, plural, other {# 分鐘}}後再試一次。",
 	"rate_limits.banner_changed_too_often": "你最近太常變更橫幅。請在 {minutes, plural, other {# 分鐘}}後再試一次。",
 	"rate_limits.bio_changed_too_often": "你最近太常變更個人簡介。請在 {minutes, plural, other {# 分鐘}}後再試一次。",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "顯示名稱不能是「everyone」或「here」。",
 	"usernames_and_tags.global_name_length_invalid": "全域名稱必須介於 {min} 到 {max} 個字元之間。",
 	"usernames_and_tags.global_name_reserved_value": "全域名稱不能是「everyone」或「here」。",
+	"usernames_and_tags.name_colors_not_readable": "這些名稱顏色太深，在深色背景上難以閱讀。請選擇較淺的顏色。",
 	"usernames_and_tags.tag_already_taken": "此標籤已被使用。",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "僅在使用者以電子郵件登入時才能使用標籤。",
 	"usernames_and_tags.too_many_users_with_this_username": "使用此使用者名稱的人數過多。",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "此 Webhook 服務在沒有 `thread_id` 的情況下無法在論壇頻道或媒體頻道中發文。",
 	"webhooks.thread_name_requires_forum": "`thread_name` 和 `applied_tags` 僅適用於論壇頻道和媒體頻道。",
 	"webhooks.unknown_webhook": "未知的 Webhook。",
-	"webhooks.webhook_name_length_invalid": "Webhook 名稱必須介於 {min} 到 {max} 個字元之間。",
-	"admin_and_system.unknown_suspicious_flag": "未知的可疑旗標。"
+	"webhooks.webhook_name_length_invalid": "Webhook 名稱必須介於 {min} 到 {max} 個字元之間。"
 }

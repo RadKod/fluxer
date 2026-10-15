@@ -46,3 +46,8 @@
 	border-radius: calc(var(--radius-md) + 0.1875rem);
 	background-color: var(--mention-badge-cutout-surface, transparent);
 }
+
+/* Micup: in the coal and dark themes the count on the red badge is ink, 7.1:1 against the danger fill */
+:global(html:is(.theme-coal, .theme-dark)) .badge {
+	color: var(--brand-primary-fill);
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {planArt, planSavingsPercent} from '@app/features/premium/utils/PremiumPlanSavings';
+import {planSavingsPercent} from '@app/features/premium/utils/PremiumPlanSavings';
 import type {ShopPackageEntry} from '@app/features/shop/utils/ShopEntries';
 import {describe, expect, it} from 'vitest';
 
@@ -50,13 +50,5 @@ describe('planSavingsPercent at the edges', () => {
 		expect(planSavingsPercent(all[1], all, NOW)).toBe(33);
 		const almost = [entry(1, 1000), entry(3, 2980)];
 		expect(planSavingsPercent(almost[1], almost, NOW)).toBeNull();
-	});
-});
-
-describe('planArt', () => {
-	it('gives the year its own picture and the shorter packages the month one', () => {
-		expect(planArt(12)).toBe('year');
-		expect(planArt(3)).toBe('month');
-		expect(planArt(1)).toBe('month');
 	});
 });

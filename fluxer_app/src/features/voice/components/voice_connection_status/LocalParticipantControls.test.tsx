@@ -28,6 +28,7 @@ const transitionTo = vi.fn();
 const openPicker = vi.fn();
 const preloadPicker = vi.fn();
 const openMenu = vi.fn();
+const dispatch = vi.fn();
 
 vi.mock('@lingui/core/macro', () => ({msg: (descriptor: unknown) => descriptor}));
 vi.mock('@lingui/react/macro', () => ({
@@ -37,6 +38,7 @@ vi.mock('@app/features/platform/utils/MobXPersistence', () => ({
 	makePersistent: vi.fn(),
 	awaitHydration: () => hydration.promise,
 }));
+vi.mock('@app/features/platform/utils/ComponentBus', () => ({ComponentBus: {dispatch}}));
 vi.mock('@app/features/accessibility/state/Accessibility', () => ({default: accessibility}));
 vi.mock('@app/features/messaging/utils/MessagingUrlUtils', () => ({marketingUrl: () => ''}));
 vi.mock('@app/features/channel/state/Channels', () => ({
@@ -249,7 +251,7 @@ describe('voice panel 3D room control', () => {
 		if (reason === 'context_lost' || reason === 'load_failed') VoiceSceneSettings.reportFailure(reason);
 		await render();
 		expect(roomButton()).not.toBeNull();
-		expect(host.querySelectorAll('button')).toHaveLength(3);
+		expect(host.querySelectorAll('button')).toHaveLength(4);
 	});
 
 	it.each(['flag_off', 'no_theme', 'mobile', 'no_webgl', 'software_gpu', 'weak_device'])(
@@ -263,7 +265,7 @@ describe('voice panel 3D room control', () => {
 			if (reason === 'weak_device') env.webgl.hardwareConcurrency = 2;
 			await render();
 			expect(roomButton()).toBeNull();
-			expect(host.querySelectorAll('button')).toHaveLength(2);
+			expect(host.querySelectorAll('button')).toHaveLength(3);
 		},
 	);
 
@@ -383,5 +385,29 @@ describe('voice panel 3D room control', () => {
 		expect(media.participants.local.isScreenShareEnabled).toBe(true);
 		expect(openPicker).toHaveBeenCalledTimes(1);
 		expect(openMenu).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe('voice panel soundboard entry', () => {
+	it('provides one accessible soundboard control using the existing toggle bus', async () => {
+		await render();
+		const buttons = host.querySelectorAll<HTMLButtonElement>('button[aria-label="Soundboard"]');
+		expect(buttons).toHaveLength(1);
+		expect(buttons[0].disabled).toBe(false);
+		act(() => buttons[0].click());
+		expect(dispatch).toHaveBeenCalledExactlyOnceWith('SOUNDBOARD_TOGGLE');
+	});
+
+	it.each(['disconnected', 'dm', 'missing_channel'])('does not open a soundboard for %s', async (state) => {
+		runInAction(() => {
+			if (state === 'disconnected') media.connected = false;
+			if (state === 'dm') media.guildId = null;
+		});
+		if (state === 'missing_channel') env.channelMissing = true;
+		await render();
+		const button = host.querySelector<HTMLButtonElement>('button[aria-label="Soundboard"]');
+		button?.click();
+		expect(button === null || button.disabled).toBe(true);
+		expect(dispatch).not.toHaveBeenCalled();
 	});
 });

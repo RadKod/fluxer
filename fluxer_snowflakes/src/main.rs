@@ -27,7 +27,13 @@ async fn main() -> anyhow::Result<()> {
     match config.mode {
         Mode::Router => router_impl::run_round_robin_router(&config, transport).await,
         Mode::Shard => {
-            let shard = SnowflakesShard::new(config.shard_id)?;
+            let worker_id = shard_impl::worker_id(
+                config.shard_id,
+                config.shard_count,
+                fluxer_svc::config::optional_env(shard_impl::WORKER_ID_OFFSET_ENV).as_deref(),
+            )?;
+            tracing::info!(worker_id, "snowflake worker id");
+            let shard = SnowflakesShard::new(worker_id)?;
             fluxer_svc::shard::run_shard(&config, shard, transport).await
         }
     }

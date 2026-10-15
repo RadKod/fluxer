@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Norėdami pasirinkti naudotojo vardą, atnaujinkite programėlę arba naudokite žiniatinklio ar darbalaukio programą.",
 	"account.communication_disabled": "Bendravimas išjungtas.",
 	"account.email_verification_required": "Šiam veiksmui reikia patvirtinti el. paštą.",
 	"account.guild_verification_required": "Reikalingas bendruomenės patvirtinimas.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Tavo paskyra per nauja, kad galėtum siųsti žinutes šioje bendruomenėje.",
 	"account.trusted_domains_wildcard_conflict": "Pakaitos simbolis (*) negali būti derinamas su konkrečiais domenais.",
 	"account.unauthorized": "Neturi leidimo.",
+	"account.username_selection_required": "Norėdami pasirinkti naudotojo vardą, atnaujinkite programėlę arba naudokite žiniatinklio ar darbalaukio programą.",
 	"admin_and_system.acls_must_be_non_empty": "ACL negali būti tuščias.",
 	"admin_and_system.admin_api_key_not_found": "Nerastas administratoriaus API raktas.",
 	"admin_and_system.deletion_failed": "Ištekliaus ištrinti nepavyko. Pabandyk dar kartą.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Nepavyko patikrinti atsakymo: {errors}.",
 	"admin_and_system.test_harness_disabled": "Testavimo sistema išjungta.",
 	"admin_and_system.test_harness_forbidden": "Testavimo sistema draudžiama.",
+	"admin_and_system.unknown_suspicious_flag": "Nežinoma įtartina vėliavėlė.",
 	"admin_and_system.update_failed": "Ištekliaus atnaujinti nepavyko. Pabandyk dar kartą.",
 	"age_verification.already_verified": "Amžiaus patvirtinimą jau atlikai.",
 	"application_command.bot_unavailable": "Programos botas nepasiekiamas.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFK kanalas turi būti balso kanalas.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Visi kanalai turi būti šioje bendruomenėje.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Animuotam bendruomenės baneriui reikia ANIMATED_BANNER funkcijos.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Animuotoms bendruomenės piktogramoms reikia ANIMATED_ICON funkcijos.",
 	"channels_and_guilds.announcement_channel_required": "Šis veiksmas galimas tik pranešimų kanaluose.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Botai negali kurti bendruomenių.",
 	"channels_and_guilds.cannot_execute_on_dm": "Šio veiksmo negalima atlikti DM pokalbyje.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Reikalingas telefono patvirtinimas.",
 	"premium_and_plans.animated_avatars_require_premium": "Animuotiems avatarams reikia Plus.",
 	"premium_and_plans.banners_require_premium": "Baneriams reikia Plus.",
+	"premium_and_plans.name_styles_require_premium": "Vardo stiliams reikia Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Profilio temoms reikia Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Biografijai, ilgesnei nei {maxLength} simbolių, reikia Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Negali išpirkti {premium_tier_name}, kol turi Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Šį elementą jau turi.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Nemokamas Plus bandomasis laikotarpis šiuo metu negalimas.",
 	"premium_and_plans.visionary_required_for_discriminator": "Kad galėtum naudoti tą diskriminatorių, turi turėti visam gyvenimui skirtą Visionary planą.",
 	"rate_limits.accent_color_changed_too_often": "Pastaruoju metu per dažnai keitei akcento spalvą. Bandyk dar kartą po {minutes, plural, one {# minutės} few {# minučių} many {# minutės} other {# minučių}}.",
+	"rate_limits.name_style_changed_too_often": "Pastaruoju metu per dažnai keitei vardo stilių. Bandyk dar kartą po {minutes, plural, one {# minutės} few {# minučių} many {# minutės} other {# minučių}}.",
+	"rate_limits.theme_colors_changed_too_often": "Pastaruoju metu per dažnai keitei profilio temą. Bandyk dar kartą po {minutes, plural, one {# minutės} few {# minučių} many {# minutės} other {# minučių}}.",
 	"rate_limits.avatar_changed_too_often": "Pastaruoju metu per dažnai keitei avatarą. Bandyk dar kartą po {minutes, plural, one {# minutės} few {# minučių} many {# minutės} other {# minučių}}.",
 	"rate_limits.banner_changed_too_often": "Pastaruoju metu per dažnai keitei banerį. Bandyk dar kartą po {minutes, plural, one {# minutės} few {# minučių} many {# minutės} other {# minučių}}.",
 	"rate_limits.bio_changed_too_often": "Pastaruoju metu per dažnai keitei biografiją. Bandyk dar kartą po {minutes, plural, one {# minutės} few {# minučių} many {# minutės} other {# minučių}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Rodomas vardas negali būti \"everyone\" arba \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Globalus vardas turi būti {min}–{max} simbolių.",
 	"usernames_and_tags.global_name_reserved_value": "Globalus vardas negali būti \"everyone\" arba \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Šios vardo spalvos per tamsios, kad būtų įskaitomos tamsiame fone. Pasirink šviesesnę spalvą.",
 	"usernames_and_tags.tag_already_taken": "Ši žyma jau užimta.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Žymos galimos tik tada, kai žmonės prisijungia el. paštu.",
 	"usernames_and_tags.too_many_users_with_this_username": "Per daug naudotojų su šiuo vardu.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Ši webhookų paslauga negali skelbti forumo ar medijos kanale be `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` ir `applied_tags` veikia tik forumo ir medijos kanaluose.",
 	"webhooks.unknown_webhook": "Nežinomas webhookas.",
-	"webhooks.webhook_name_length_invalid": "Webhooko pavadinimas turi būti {min}–{max} simbolių.",
-	"admin_and_system.unknown_suspicious_flag": "Nežinoma įtartina vėliavėlė."
+	"webhooks.webhook_name_length_invalid": "Webhooko pavadinimas turi būti {min}–{max} simbolių."
 }

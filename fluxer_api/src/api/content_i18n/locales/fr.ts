@@ -18,8 +18,6 @@ const CONTENT_I18N_FR_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Votre publication a été retirée du fil car sa vidéo n'est plus disponible.",
 	"feed.video_rejected": "Votre vidéo n'a pas passé nos contrôles de contenu et n'apparaît donc pas dans le fil.",
 	"feed.video_too_large": "Votre vidéo n'a pas été publiée dans le fil car elle dépasse 500 MB.",
-	"guild.bulk_create.emoji_limit": "Nombre maximal d’émojis atteint ({limit}).",
-	"guild.bulk_create.sticker_limit": "Nombre maximal d’autocollants atteint ({limit}).",
 	"guild.bulk_create.unknown_error": "Erreur inconnue.",
 	"guild.default_category_text": "Salons textuels",
 	"guild.default_category_voice": "Salons vocaux",

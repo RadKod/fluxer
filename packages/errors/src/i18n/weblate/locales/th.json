@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "หากต้องการเลือกชื่อผู้ใช้ ให้อัปเดตแอปหรือใช้แอปบนเว็บหรือเดสก์ท็อป",
 	"account.communication_disabled": "ปิดใช้งานการสื่อสารแล้ว",
 	"account.email_verification_required": "ต้องยืนยันอีเมลสำหรับการดำเนินการนี้",
 	"account.guild_verification_required": "ต้องมีการยืนยันคอมมูนิตี้",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "บัญชีของคุณใหม่เกินไปที่จะส่งข้อความในคอมมูนิตี้นี้",
 	"account.trusted_domains_wildcard_conflict": "ไม่สามารถใช้เครื่องหมายดอกจัน (*) ร่วมกับโดเมนที่ระบุได้",
 	"account.unauthorized": "ไม่ได้รับอนุญาต",
+	"account.username_selection_required": "หากต้องการเลือกชื่อผู้ใช้ ให้อัปเดตแอปหรือใช้แอปบนเว็บหรือเดสก์ท็อป",
 	"admin_and_system.acls_must_be_non_empty": "ACL ต้องไม่ว่างเปล่า",
 	"admin_and_system.admin_api_key_not_found": "ไม่พบ Admin API key",
 	"admin_and_system.deletion_failed": "ไม่สามารถลบทรัพยากรได้ โปรดลองอีกครั้ง",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "การตรวจสอบการตอบกลับล้มเหลว: {errors}",
 	"admin_and_system.test_harness_disabled": "ปิดใช้งาน test harness แล้ว",
 	"admin_and_system.test_harness_forbidden": "ไม่อนุญาตให้ใช้ test harness",
+	"admin_and_system.unknown_suspicious_flag": "ไม่รู้จักแฟล็กที่น่าสงสัยนี้",
 	"admin_and_system.update_failed": "ไม่สามารถอัปเดตทรัพยากรได้ โปรดลองอีกครั้ง",
 	"age_verification.already_verified": "คุณยืนยันอายุเรียบร้อยแล้ว",
 	"application_command.bot_unavailable": "บอตของแอปพลิเคชันไม่พร้อมใช้งาน",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "ช่อง AFK ต้องเป็นช่องเสียง",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "ทุกช่องต้องอยู่ในคอมมูนิตี้นี้เท่านั้น",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "แบนเนอร์คอมมูนิตี้แบบเคลื่อนไหวต้องมีฟีเจอร์ ANIMATED_BANNER",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "ไอคอนคอมมูนิตี้แบบเคลื่อนไหวต้องมีฟีเจอร์ ANIMATED_ICON",
 	"channels_and_guilds.announcement_channel_required": "การดำเนินการนี้ใช้ได้เฉพาะในช่องประกาศเท่านั้น",
 	"channels_and_guilds.bots_cannot_create_guilds": "บอทไม่สามารถสร้างคอมมูนิตี้ได้",
 	"channels_and_guilds.cannot_execute_on_dm": "ไม่สามารถดำเนินการนี้ในข้อความส่วนตัวได้",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "จำเป็นต้องมีการยืนยันโทรศัพท์",
 	"premium_and_plans.animated_avatars_require_premium": "รูปโปรไฟล์แบบเคลื่อนไหวต้องใช้ Plus",
 	"premium_and_plans.banners_require_premium": "แบนเนอร์ต้องใช้ Plus",
+	"premium_and_plans.name_styles_require_premium": "สไตล์ชื่อต้องใช้ Plus",
+	"premium_and_plans.profile_themes_require_premium": "ธีมโปรไฟล์ต้องใช้ Plus",
 	"premium_and_plans.bio_requires_premium_for_length": "ประวัติส่วนตัวที่ยาวเกิน {maxLength} ตัวอักษรต้องใช้ Plus",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "ไม่สามารถใช้สิทธิ์ {premium_tier_name} ร่วมกับ Visionary ได้",
 	"premium_and_plans.cosmetic_already_owned": "คุณมีไอเทมนี้อยู่แล้ว",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "การทดลองใช้ Plus ฟรีไม่พร้อมให้บริการในขณะนี้",
 	"premium_and_plans.visionary_required_for_discriminator": "คุณต้องใช้แผน Visionary ตลอดชีพจึงจะใช้ discriminator นั้นได้",
 	"rate_limits.accent_color_changed_too_often": "คุณเปลี่ยนสีเน้นบ่อยเกินไปเมื่อเร็ว ๆ นี้ โปรดลองอีกครั้งใน {minutes} {minutes, plural, other {นาที}}",
+	"rate_limits.name_style_changed_too_often": "คุณเปลี่ยนสไตล์ชื่อบ่อยเกินไปเมื่อเร็ว ๆ นี้ โปรดลองอีกครั้งใน {minutes} {minutes, plural, other {นาที}}",
+	"rate_limits.theme_colors_changed_too_often": "คุณเปลี่ยนธีมโปรไฟล์บ่อยเกินไปเมื่อเร็ว ๆ นี้ โปรดลองอีกครั้งใน {minutes} {minutes, plural, other {นาที}}",
 	"rate_limits.avatar_changed_too_often": "คุณเปลี่ยนรูปโปรไฟล์บ่อยเกินไปเมื่อเร็ว ๆ นี้ โปรดลองอีกครั้งใน {minutes} {minutes, plural, other {นาที}}",
 	"rate_limits.banner_changed_too_often": "คุณเปลี่ยนแบนเนอร์บ่อยเกินไปเมื่อเร็ว ๆ นี้ โปรดลองอีกครั้งใน {minutes} {minutes, plural, other {นาที}}",
 	"rate_limits.bio_changed_too_often": "คุณเปลี่ยนประวัติส่วนตัวบ่อยเกินไปเมื่อเร็ว ๆ นี้ โปรดลองอีกครั้งใน {minutes} {minutes, plural, other {นาที}}",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "ชื่อที่แสดงห้ามเป็น \"everyone\" หรือ \"here\"",
 	"usernames_and_tags.global_name_length_invalid": "ชื่อสากลต้องมีความยาวระหว่าง {min} ถึง {max} ตัวอักษร",
 	"usernames_and_tags.global_name_reserved_value": "ชื่อสากลห้ามเป็น \"everyone\" หรือ \"here\"",
+	"usernames_and_tags.name_colors_not_readable": "สีชื่อเหล่านี้เข้มเกินไปจนอ่านไม่ออกบนพื้นหลังสีเข้ม โปรดเลือกสีที่อ่อนกว่า",
 	"usernames_and_tags.tag_already_taken": "แท็กนี้ถูกใช้ไปแล้ว",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "แท็กใช้ได้เฉพาะเมื่อผู้ใช้ลงชื่อเข้าใช้ด้วยอีเมลเท่านั้น",
 	"usernames_and_tags.too_many_users_with_this_username": "มีผู้ใช้ชื่อนี้มากเกินไป",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "บริการ webhook นี้โพสต์ในช่องฟอรัมหรือช่องสื่อโดยไม่มี `thread_id` ไม่ได้",
 	"webhooks.thread_name_requires_forum": "`thread_name` และ `applied_tags` ใช้ได้เฉพาะในช่องฟอรัมและช่องสื่อ",
 	"webhooks.unknown_webhook": "ไม่พบ webhook",
-	"webhooks.webhook_name_length_invalid": "ชื่อ webhook ต้องมีความยาวระหว่าง {min} ถึง {max} ตัวอักษร",
-	"admin_and_system.unknown_suspicious_flag": "ไม่รู้จักแฟล็กที่น่าสงสัยนี้"
+	"webhooks.webhook_name_length_invalid": "ชื่อ webhook ต้องมีความยาวระหว่าง {min} ถึง {max} ตัวอักษร"
 }

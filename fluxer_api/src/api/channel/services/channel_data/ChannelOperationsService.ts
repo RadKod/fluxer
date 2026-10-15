@@ -33,6 +33,7 @@ import {
 	type ThreadViewer,
 	viewerActive,
 } from '@app/api/experiment/ChannelThreadsGate';
+import {GuildResourceWriteGuard} from '@app/api/guild/capacity/GuildResourceWriteGuard';
 import type {GuildAuditLogService} from '@app/api/guild/GuildAuditLogService';
 import {mapGuildToGuildResponse} from '@app/api/guild/GuildModel';
 import type {IGuildRepositoryAggregate} from '@app/api/guild/repositories/IGuildRepositoryAggregate';
@@ -120,6 +121,8 @@ function assertOverwriteTarget(channel: Channel, viewer: ThreadViewer | undefine
 }
 
 export class ChannelOperationsService {
+	private readonly resourceWriteGuard = new GuildResourceWriteGuard();
+
 	constructor(
 		private channelRepository: IChannelRepositoryAggregate,
 		private userRepository: IUserRepository,
@@ -346,7 +349,6 @@ export class ChannelOperationsService {
 				guildId: guildIdValue,
 				channel,
 				parentId: requestedParentId,
-				validateCapacity: requestedParentId !== null && requestedParentId !== (channel.parentId ?? null),
 			});
 		}
 		let nextBitrate = channel.bitrate;
@@ -409,6 +411,15 @@ export class ChannelOperationsService {
 		let retypedThreads: Array<ThreadState> = [];
 		const toAnnouncement =
 			nextType === ChannelTypes.GUILD_ANNOUNCEMENT && channel.type !== ChannelTypes.GUILD_ANNOUNCEMENT;
+		const writeChannel = async () => {
+			if (requestedParentId !== null && requestedParentId !== (channel.parentId ?? null)) {
+				return this.resourceWriteGuard.withGuildResourceWriteGuard(guildIdValue, 'channel', async () => {
+					await this.ensureCategoryHasCapacity({guildId: guildIdValue, categoryId: requestedParentId});
+					return this.channelRepository.channelData.upsert(updatedChannelData);
+				});
+			}
+			return this.channelRepository.channelData.upsert(updatedChannelData);
+		};
 		const updatedChannel =
 			toAnnouncement || (nextType !== channel.type && everEnabled())
 				? await withChannelFollowLock(
@@ -427,16 +438,19 @@ export class ChannelOperationsService {
 								channel,
 								nextType,
 							);
-							if (threads.length === 0) return this.channelRepository.channelData.upsert(updatedChannelData);
-							const {parent, active} = await retypeParentThreads(this.channelRepository, threads, nextType, () =>
-								this.channelRepository.channelData.upsert(updatedChannelData),
+							if (threads.length === 0) return writeChannel();
+							const {parent, active} = await retypeParentThreads(
+								this.channelRepository,
+								threads,
+								nextType,
+								writeChannel,
 							);
 							retypedThreads = active;
 							return parent;
 						},
 						everEnabled() ? PARENT_CONVERSION_LOCK_TTL_SECONDS : undefined,
 					)
-				: await this.channelRepository.channelData.upsert(updatedChannelData);
+				: await writeChannel();
 		if (channel.type === ChannelTypes.GUILD_ANNOUNCEMENT && nextType !== ChannelTypes.GUILD_ANNOUNCEMENT) {
 			await enqueueChannelFollowerRemoval({sourceChannelId: channelId, reason: 'converted'});
 		}
@@ -738,9 +752,11 @@ export class ChannelOperationsService {
 	}
 
 	private async ensureCategoryHasCapacity(params: {guildId: GuildID; categoryId: ChannelID}): Promise<void> {
-		const count = await this.gatewayService.getCategoryChannelCount(params);
+		const count = (await this.channelRepository.channelData.listGuildChannels(params.guildId, 'complete')).filter(
+			(channel) => channel.parentId === params.categoryId,
+		).length;
 		let maxChannels = MAX_CHANNELS_PER_CATEGORY;
-		const guild = await this.guildRepository.findUnique(params.guildId);
+		const [guild] = await this.guildRepository.listGuilds([params.guildId]);
 		const ctx = createLimitMatchContext({user: null, guildFeatures: guild?.features ?? null});
 		const resolved = resolveLimit(this.limitConfigService.getConfigSnapshot(), ctx, 'max_channels_per_category', {
 			evaluationContext: 'guild',
@@ -757,7 +773,6 @@ export class ChannelOperationsService {
 		guildId: GuildID;
 		channel: Channel;
 		parentId: ChannelID | null;
-		validateCapacity: boolean;
 	}): Promise<void> {
 		if (params.parentId === null) {
 			return;
@@ -772,9 +787,6 @@ export class ChannelOperationsService {
 		}
 		if (parentChannel.type !== ChannelTypes.GUILD_CATEGORY) {
 			throw InputValidationError.fromCode('parent_id', ValidationErrorCodes.PARENT_MUST_BE_CATEGORY);
-		}
-		if (params.validateCapacity) {
-			await this.ensureCategoryHasCapacity({guildId: params.guildId, categoryId: params.parentId});
 		}
 	}
 

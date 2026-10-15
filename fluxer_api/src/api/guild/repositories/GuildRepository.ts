@@ -274,6 +274,9 @@ export class GuildRepository implements IGuildRepositoryAggregate {
 		return await this.contentRepo.upsertSticker(data);
 	}
 
+	async updateStickerAnimated(sticker: GuildSticker, animated: boolean): Promise<GuildSticker | null> {
+		return this.contentRepo.updateStickerAnimated(sticker, animated);
+	}
 	async deleteSticker(guildId: GuildID, stickerId: StickerID): Promise<void> {
 		return await this.contentRepo.deleteSticker(guildId, stickerId);
 	}

@@ -17,7 +17,11 @@ import ScreenShareCodecNegotiation, {
 	getScreenShareCodecPreferenceOrder,
 } from '@app/features/voice/engine/ScreenShareCodecNegotiation';
 import {getNativeEngineAudioTrackPumpStats} from '@app/features/voice/engine/voice_screen_share_manager/NativeEngineAudioTrackPump';
-import {getPublishedScreenShareMaxBitrateBps} from '@app/features/voice/engine/voice_screen_share_manager/shared';
+import {
+	getPublishedScreenShareMaxBitrateBps,
+	resolveConfiguredScreenShareTarget,
+} from '@app/features/voice/engine/voice_screen_share_manager/shared';
+import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShareSource';
 import {ScreenShareWatchFailures} from '@app/features/voice/state/ScreenShareWatchFailures';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import {
@@ -35,9 +39,7 @@ import {
 import {readVoiceInputDiagnostics} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime';
 import {getDisplayShareEnvironment} from '@app/features/voice/utils/ScreenShareEnvironment';
 import {getRecentScreenShares} from '@app/features/voice/utils/ScreenShareLifecycleLog';
-import {getScreenShareBitrateBps, resolveStreamingModeSettings} from '@app/features/voice/utils/ScreenShareOptions';
 import {getScreenShareDecodeFailures} from '@app/features/voice/utils/VideoDecoderCapabilities';
-import {hasHigherVideoQuality} from '@app/features/voice/utils/VideoQualityEntitlement';
 import {
 	buildVoiceStatsForNerdsPresentation,
 	collectScreenShareAudioPublicationDiagnostics,
@@ -263,11 +265,9 @@ async function collectCodecMetadata(): Promise<Record<string, unknown>> {
 }
 
 async function collectVoiceSettingsMetadata(): Promise<Record<string, unknown>> {
-	const configuredScreenShare = resolveStreamingModeSettings(
-		VoiceSettings.getStreamingMode(),
-		VoiceSettings.getScreenshareResolution(),
-		VoiceSettings.getVideoFrameRate(),
-		hasHigherVideoQuality(),
+	const configuredScreenShare = resolveConfiguredScreenShareTarget(
+		ActiveScreenShareSource.getShareContext() ?? 'display',
+		ActiveScreenShareSource.getSourceDimensions(),
 	);
 	return {
 		inputDeviceIdHash: await hashString(VoiceSettings.getInputDeviceId()),
@@ -299,8 +299,7 @@ async function collectVoiceSettingsMetadata(): Promise<Record<string, unknown>> 
 		screenShareContentHint: VoiceSettings.getScreenShareContentHint(),
 		screenShareEncoderMode: VoiceSettings.getScreenShareEncoderMode(),
 		screenShareScalabilityMode: VoiceSettings.getScreenShareScalabilityMode(),
-		screenShareMaxBitrateMbps:
-			getScreenShareBitrateBps(configuredScreenShare.resolution, configuredScreenShare.frameRate) / 1000000,
+		screenShareMaxBitrateMbps: configuredScreenShare.maxBitrate / 1000000,
 		linuxAudioCapture: {
 			workaround: VoiceSettings.getLinuxAudioCaptureWorkaround(),
 			onlySpeakers: VoiceSettings.getLinuxAudioCaptureOnlySpeakers(),
@@ -465,11 +464,9 @@ async function collectDesktopMetadata(): Promise<Record<string, unknown>> {
 }
 
 export function collectStatsForNerdsSnapshot(): StatsForNerdsData {
-	const effectiveScreenShareSettings = resolveStreamingModeSettings(
-		VoiceSettings.getStreamingMode(),
-		VoiceSettings.getScreenshareResolution(),
-		VoiceSettings.getVideoFrameRate(),
-		hasHigherVideoQuality(),
+	const effectiveScreenShareSettings = resolveConfiguredScreenShareTarget(
+		ActiveScreenShareSource.getShareContext() ?? 'display',
+		ActiveScreenShareSource.getSourceDimensions(),
 	);
 	const localParticipant = MediaEngine.room?.localParticipant ?? null;
 	const voicePresentation = buildVoiceStatsForNerdsPresentation({
@@ -504,9 +501,7 @@ export function collectStatsForNerdsSnapshot(): StatsForNerdsData {
 			encoderMode: VoiceSettings.getScreenShareEncoderMode(),
 			scalabilityMode: VoiceSettings.getScreenShareScalabilityMode(),
 			maxBitrateMbps:
-				(getPublishedScreenShareMaxBitrateBps(localParticipant) ??
-					getScreenShareBitrateBps(effectiveScreenShareSettings.resolution, effectiveScreenShareSettings.frameRate)) /
-				1000000,
+				(getPublishedScreenShareMaxBitrateBps(localParticipant) ?? effectiveScreenShareSettings.maxBitrate) / 1000000,
 			audioSourceMode: VoiceSettings.getScreenShareAudioSourceMode(),
 			audioIncludeSources: VoiceSettings.getScreenShareAudioIncludeSources(),
 			audioExcludeSources: VoiceSettings.getScreenShareAudioExcludeSources(),

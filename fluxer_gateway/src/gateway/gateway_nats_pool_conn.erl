@@ -12,6 +12,7 @@
     update_persistent_term/2,
     schedule_reconnect/2,
     reset_failure_count/1,
+    log_failure/5,
     subscribe_slot/3,
     unsubscribe_slot_sids/2,
     is_rpc_subject/1,
@@ -27,13 +28,12 @@
 -define(DEFAULT_POOL_SIZE, 16).
 -define(DEFAULT_MAX_HANDLERS, 512).
 -define(RECONNECT_BASE_DELAY_MS, 2000).
--define(RECONNECT_MAX_DELAY_MS, 30000).
+-define(RECONNECT_MAX_DELAY_MS, 15000).
 -define(CONNECT_TIMEOUT_MS, 10000).
 -define(PERSISTENT_TERM_KEY, {gateway_nats_pool, connections}).
 -define(QUEUE_GROUP, <<"gateway">>).
--define(CIRCUIT_BREAKER_THRESHOLD, 5).
--define(CIRCUIT_BREAKER_COOLDOWN_MS, 15000).
 -define(FAILURE_COUNTS_KEY, {gateway_nats_pool, failure_counts}).
+-define(FAILURE_LOG_INTERVAL_MS, 60000).
 
 -spec get_pool_conn() -> {ok, nats:conn()} | {error, no_connection}.
 get_pool_conn() ->
@@ -89,9 +89,11 @@ do_connect_slot(Idx, Connecting, State) ->
             Entry = #{pid => ConnPid, token => Token, timer => TimerRef},
             State#{connecting => Connecting#{Idx => Entry}};
         {error, Reason} ->
-            logger:error("Gateway NATS pool failed to parse URL", #{reason => Reason}),
+            Logged = log_failure(
+                Idx, error, "Gateway NATS pool failed to parse URL", #{reason => Reason}, State
+            ),
             schedule_reconnect(Idx, self()),
-            State
+            Logged
     end.
 
 -spec spawn_connect_slot(non_neg_integer(), string(), inet:port_number(), map(), pid()) ->
@@ -107,11 +109,22 @@ connect_slot_and_notify(Idx, Host, Port, Opts, Parent) ->
             {ok, Conn} ->
                 ok = nats:controlling_process(Conn, Parent),
                 Parent ! {nats_pool_connect_result, Idx, self(), {ok, Conn}},
-                gateway_nats_rpc_handler:notify_connection_ready(Conn, Parent);
+                replay_ready(Conn, Parent);
             {error, Reason} ->
                 Parent ! {nats_pool_connect_result, Idx, self(), {error, Reason}}
         end,
     ok.
+
+%% Ready can arrive before the pool accepts ownership of this slot.
+-spec replay_ready(nats:conn(), pid()) -> ok.
+replay_ready(Conn, Parent) ->
+    case nats:is_ready(Conn) of
+        true ->
+            Parent ! {Conn, ready},
+            ok;
+        _ ->
+            ok
+    end.
 
 -spec connect(string(), inet:port_number(), map()) ->
     {ok, nats:conn()} | ignore | {error, term()}.
@@ -135,18 +148,22 @@ handle_conn_down(
     PoolSize,
     #{slots := Slots, subs := Subs, monitors := Monitors} = State
 ) ->
-    logger:warning("Gateway NATS pool slot connection lost, reconnecting", #{slot => Idx}),
+    Logged = log_failure(
+        Idx, warning, "Gateway NATS pool slot connection lost, reconnecting", #{}, State
+    ),
     ignore_disconnect(Conn),
     CleanMonitors = maps:filter(fun(_Ref, SlotIdx) -> SlotIdx =/= Idx end, Monitors),
     NewSlots = Slots#{Idx => undefined},
     NewSubs = maps:remove(Idx, Subs),
     update_persistent_term(NewSlots, PoolSize),
     schedule_reconnect(Idx, self()),
-    NewState = State#{slots => NewSlots, subs => NewSubs, monitors => CleanMonitors},
+    ReadySlots = maps:remove(Idx, maps:get(ready_slots, State, #{})),
+    NewState = Logged#{
+        slots => NewSlots, subs => NewSubs, monitors => CleanMonitors, ready_slots => ReadySlots
+    },
     case fluxer_gateway_env:get(cluster_enabled) of
         true ->
             Installed = maps:remove(Idx, maps:get(rpc_subscriptions, State, #{})),
-            ReadySlots = maps:remove(Idx, maps:get(ready_slots, State, #{})),
             gateway_nats_rpc_handler:cancel_subscription_retry(
                 NewState#{
                     rpc_subscriptions => Installed,
@@ -185,8 +202,20 @@ schedule_reconnect(Idx, Dest) ->
 
 -spec reset_failure_count(non_neg_integer()) -> ok.
 reset_failure_count(Idx) ->
-    persistent_term:put({?FAILURE_COUNTS_KEY, Idx}, 0),
+    persistent_term:erase({?FAILURE_COUNTS_KEY, Idx}),
     ok.
+
+-spec log_failure(non_neg_integer(), error | warning, string(), map(), map()) -> map().
+log_failure(Idx, Level, Message, Metadata, State) ->
+    Times = maps:get(failure_log_times, State, #{}),
+    Now = erlang:monotonic_time(millisecond),
+    case maps:find(Idx, Times) of
+        {ok, Last} when Now - Last < ?FAILURE_LOG_INTERVAL_MS ->
+            State;
+        _ ->
+            logger:log(Level, Message, Metadata#{slot => Idx}),
+            State#{failure_log_times => Times#{Idx => Now}}
+    end.
 
 -spec increment_failure_count(non_neg_integer()) -> non_neg_integer().
 increment_failure_count(Idx) ->
@@ -200,10 +229,11 @@ increment_failure_count(Idx) ->
     Count.
 
 -spec reconnect_delay(non_neg_integer()) -> pos_integer().
-reconnect_delay(Failures) when Failures >= ?CIRCUIT_BREAKER_THRESHOLD ->
-    ?CIRCUIT_BREAKER_COOLDOWN_MS;
 reconnect_delay(Failures) ->
-    min(?RECONNECT_MAX_DELAY_MS, ?RECONNECT_BASE_DELAY_MS * (1 bsl (Failures - 1))).
+    Exponent = min(5, max(0, Failures - 1)),
+    Ceiling = min(?RECONNECT_MAX_DELAY_MS, ?RECONNECT_BASE_DELAY_MS bsl Exponent),
+    Half = Ceiling div 2,
+    Half + rand:uniform(Ceiling - Half + 1) - 1.
 
 -spec subscribe_slot(non_neg_integer(), nats:conn(), map()) -> map().
 subscribe_slot(Idx, Conn, #{subs := Subs} = State) ->
@@ -422,20 +452,22 @@ coerce_sid(_) ->
 -include_lib("eunit/include/eunit.hrl").
 
 reconnect_delay_first_failure_test() ->
-    ?assertEqual(?RECONNECT_BASE_DELAY_MS, reconnect_delay(1)).
+    assert_delay_bounds(1, ?RECONNECT_BASE_DELAY_MS).
 
 reconnect_delay_exponential_backoff_test() ->
-    ?assertEqual(?RECONNECT_BASE_DELAY_MS * 2, reconnect_delay(2)),
-    ?assertEqual(?RECONNECT_BASE_DELAY_MS * 4, reconnect_delay(3)).
+    assert_delay_bounds(2, ?RECONNECT_BASE_DELAY_MS * 2),
+    assert_delay_bounds(3, ?RECONNECT_BASE_DELAY_MS * 4).
 
 reconnect_delay_capped_at_max_test() ->
-    ?assert(reconnect_delay(4) =< ?RECONNECT_MAX_DELAY_MS).
+    assert_delay_bounds(6, ?RECONNECT_MAX_DELAY_MS).
 
-reconnect_delay_circuit_breaker_kicks_in_test() ->
-    ?assertEqual(?CIRCUIT_BREAKER_COOLDOWN_MS, reconnect_delay(?CIRCUIT_BREAKER_THRESHOLD)),
-    ?assertEqual(
-        ?CIRCUIT_BREAKER_COOLDOWN_MS, reconnect_delay(?CIRCUIT_BREAKER_THRESHOLD + 10)
-    ).
+reconnect_delay_large_failure_count_test() ->
+    assert_delay_bounds(1000000, ?RECONNECT_MAX_DELAY_MS).
+
+assert_delay_bounds(Failures, Ceiling) ->
+    Delay = reconnect_delay(Failures),
+    ?assert(Delay >= Ceiling div 2),
+    ?assert(Delay =< Ceiling).
 
 reset_failure_count_resets_test() ->
     Idx = 999,

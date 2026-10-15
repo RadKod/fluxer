@@ -87,3 +87,9 @@
 	left: calc(var(--layout-guild-list-width) + var(--outline-frame-border-width));
 	width: var(--layout-sidebar-width);
 }
+
+/* Micup: the placeholder box matches the coal and dark user area box (panel color inside a hairline) */
+:global(html:is(.theme-coal, .theme-dark):not(:has(#fluxer-custom-theme-style))) .panel {
+	background-color: var(--side-panel-background);
+	box-shadow: inset 0 0 0 0.0625rem var(--user-area-divider-color);
+}

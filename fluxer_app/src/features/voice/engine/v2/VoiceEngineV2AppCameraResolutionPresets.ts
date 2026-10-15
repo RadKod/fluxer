@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import type {VoiceMediaGraphVideoQuality} from '@app/features/voice/engine/VoiceMediaGraphSubscriptionTypes';
 import type {CameraResolution} from '@app/features/voice/state/VoiceSettings';
+import type {VideoQualityProfile} from '@app/features/voice/utils/VideoQualityEntitlement';
+import type {VideoEncoding} from 'livekit-client';
 import {VideoPresets} from 'livekit-client';
 
 export interface CameraCaptureDimensions {
@@ -33,11 +35,33 @@ function resolvePresetEntry(resolution: CameraResolution) {
 	return CAMERA_RESOLUTION_PRESET_TABLE.low;
 }
 
-export function getCameraCaptureDimensions(resolution: CameraResolution): CameraCaptureDimensions {
-	const dimensions = resolvePresetEntry(resolution).capture;
+export function getCameraCaptureDimensions(
+	resolution: CameraResolution,
+	profile: VideoQualityProfile = {maxHeight: 1080, maxFrameRate: 30},
+): CameraCaptureDimensions {
+	const entry = resolvePresetEntry(resolution);
+	const capture =
+		entry.capture.height > profile.maxHeight ? CAMERA_RESOLUTION_PRESET_TABLE.medium.capture : entry.capture;
+	const maxFrameRate = Math.max(
+		...(profile.profiles ?? [profile])
+			.filter((allowed) => allowed.maxHeight >= capture.height)
+			.map((allowed) => allowed.maxFrameRate),
+	);
+	const dimensions = {
+		width: capture.width,
+		height: capture.height,
+		frameRate: Math.min(capture.frameRate, maxFrameRate),
+	};
 	assert.ok(dimensions.width > 0, 'camera capture width must be positive');
 	assert.ok(dimensions.height > 0, 'camera capture height must be positive');
 	return dimensions;
+}
+
+export function getCameraVideoEncoding(resolution: CameraResolution, profile: VideoQualityProfile): VideoEncoding {
+	const dimensions = getCameraCaptureDimensions(resolution, profile);
+	const preset =
+		dimensions.height >= 1080 ? VideoPresets.h1080 : dimensions.height >= 720 ? VideoPresets.h720 : VideoPresets.h360;
+	return {...preset.encoding, maxFramerate: dimensions.frameRate};
 }
 
 const CAMERA_SUBSCRIPTION_QUALITY_LAYERS = [

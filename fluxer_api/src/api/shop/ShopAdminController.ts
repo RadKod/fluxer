@@ -3,13 +3,14 @@
 import {AdminAuditReadActions} from '@app/api/admin/AdminAuditActions';
 import {recordAdminRead, recordAdminWrite} from '@app/api/admin/AdminAuditRecorder';
 import type {ShopConfig} from '@app/api/instance/InstanceConfigRepository';
-import {requireAdminACL} from '@app/api/middleware/AdminMiddleware';
+import {hasAnyAdminACL, requireAdminACL} from '@app/api/middleware/AdminMiddleware';
 import {RateLimitMiddleware} from '@app/api/middleware/RateLimitMiddleware';
 import {OpenAPI} from '@app/api/middleware/ResponseTypeMiddleware';
 import {ShopRateLimitConfigs} from '@app/api/rate_limit_configs/ShopRateLimitConfig';
 import type {HonoApp} from '@app/api/types/HonoEnv';
 import {Validator} from '@app/api/Validator';
 import {AdminACLs} from '@fluxer/constants/src/AdminACLs';
+import {MissingACLError} from '@fluxer/errors/src/domains/core/MissingACLError';
 import {
 	ApplyShopCampaignRequest,
 	CreateShopBundleRequest,
@@ -32,6 +33,8 @@ const SETTING_KEYS = [
 	'try_rate_override_at',
 	'visionary_on_sale',
 	'visionary_reward_item_ids',
+	'early_plus_badge_id',
+	'early_plus_open',
 ] as const satisfies ReadonlyArray<keyof ShopConfig>;
 
 // <field>_old and <field>_new for every setting the update changed.
@@ -97,7 +100,7 @@ export function ShopAdminController(app: HonoApp) {
 			operationId: 'update_admin_shop_settings',
 			summary: 'Update shop settings',
 			description:
-				'Opens or closes premium and item sales, sets the premium member discount, the US dollar to manat rate and the Visionary switches; an omitted field stays as it is. Requires SHOP_MANAGE permission.',
+				'Opens or closes premium and item sales, sets the premium member discount, the US dollar to manat rate, the Visionary switches and the Early Plus badge; an omitted field stays as it is. Every request that opens Early Plus queues a job, one per minute, that gives its badge to every earlier paid premium and Visionary buyer. Requires SHOP_MANAGE permission; choosing the Early Plus badge or opening Early Plus also requires BADGES_MANAGE.',
 			responseSchema: ShopAdminSettingsResponse,
 			statusCode: 200,
 			security: 'adminApiKey',
@@ -105,10 +108,28 @@ export function ShopAdminController(app: HonoApp) {
 		}),
 		async (ctx) => {
 			const service = ctx.get('shopCatalogService');
-			const {before, after} = await service.updateSettings(ctx.req.valid('json'));
+			const body = ctx.req.valid('json');
+			// Choosing the badge or opening gives a catalog badge to many accounts at once.
+			const grantsBadges = body.early_plus_badge_id !== undefined || body.early_plus_open === true;
+			if (grantsBadges && !hasAnyAdminACL(ctx.get('adminUserAcls'), [AdminACLs.BADGES_MANAGE])) {
+				throw new MissingACLError(AdminACLs.BADGES_MANAGE);
+			}
+			const {before, after} = await service.updateSettings(body);
 			const metadata = describeSettingsChange(before, after);
 			if (Object.keys(metadata).length > 0) {
 				await recordAdminWrite(ctx, {targetType: 'shop', targetId: 0n, action: 'update_shop_settings', metadata});
+			}
+			// Every open request queues it, so a retry after a failed queue gets one; the minute key keeps it to one a minute.
+			if (body.early_plus_open === true && after.early_plus_open) {
+				await ctx.get('workerService').addJob(
+					'backfillEarlyPlusBadges',
+					{},
+					{
+						jobKey: `backfillEarlyPlusBadges_${Math.floor(Date.now() / 60_000)}`,
+						requestedByUserId: ctx.get('adminUserId'),
+						requireLedger: true,
+					},
+				);
 			}
 			return ctx.json(service.adminSettings(after));
 		},

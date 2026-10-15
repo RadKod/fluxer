@@ -14,8 +14,6 @@
 	"feed.video_gone": "Postingan feed Anda dihapus karena videonya tidak lagi tersedia.",
 	"feed.video_rejected": "Video feed Anda tidak lolos pemeriksaan konten kami, jadi tidak ditampilkan di feed.",
 	"feed.video_too_large": "Video feed Anda tidak diposting karena ukurannya melebihi 500 MB.",
-	"guild.bulk_create.emoji_limit": "Jumlah maksimum emoji telah tercapai ({limit}).",
-	"guild.bulk_create.sticker_limit": "Jumlah maksimum stiker telah tercapai ({limit}).",
 	"guild.bulk_create.unknown_error": "Kesalahan tidak diketahui.",
 	"guild.default_category_text": "Saluran teks",
 	"guild.default_category_voice": "Saluran suara",

@@ -14,8 +14,6 @@
 	"feed.video_gone": "Postarea dvs. din flux a fost eliminată deoarece videoclipul nu mai este disponibil.",
 	"feed.video_rejected": "Videoclipul dvs. nu a trecut de verificările noastre de conținut, așa că nu este afișat în flux.",
 	"feed.video_too_large": "Videoclipul dvs. nu a fost publicat în flux deoarece depășește 500 MB.",
-	"guild.bulk_create.emoji_limit": "S-a atins numărul maxim de emojiuri ({limit}).",
-	"guild.bulk_create.sticker_limit": "S-a atins numărul maxim de stickere ({limit}).",
 	"guild.bulk_create.unknown_error": "A apărut o eroare necunoscută.",
 	"guild.default_category_text": "Canale text",
 	"guild.default_category_voice": "Canale de voce",

@@ -18,8 +18,6 @@ const CONTENT_I18N_TR_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Akış gönderin, videosu artık mevcut olmadığı için kaldırıldı.",
 	"feed.video_rejected": "Akış videon içerik denetimlerimizden geçemediği için akışta gösterilmiyor.",
 	"feed.video_too_large": "Akış videon 500 MB'tan büyük olduğu için paylaşılmadı.",
-	"guild.bulk_create.emoji_limit": "Maksimum emoji sayısına ulaşıldı ({limit}).",
-	"guild.bulk_create.sticker_limit": "Maksimum çıkartma sayısına ulaşıldı ({limit}).",
 	"guild.bulk_create.unknown_error": "Bilinmeyen bir hata oluştu.",
 	"guild.default_category_text": "Metin kanalları",
 	"guild.default_category_voice": "Sesli kanallar",

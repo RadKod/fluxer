@@ -18,8 +18,6 @@ const CONTENT_I18N_VI_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Bài đăng của bạn đã bị xóa khỏi bảng tin vì video không còn khả dụng.",
 	"feed.video_rejected": "Video của bạn không vượt qua quy trình kiểm tra nội dung nên không hiển thị trên bảng tin.",
 	"feed.video_too_large": "Video của bạn chưa được đăng lên bảng tin vì dung lượng vượt quá 500 MB.",
-	"guild.bulk_create.emoji_limit": "Đã đạt đến số lượng biểu tượng cảm xúc tối đa ({limit}).",
-	"guild.bulk_create.sticker_limit": "Đã đạt đến số lượng tối đa nhãn dán ({limit}).",
 	"guild.bulk_create.unknown_error": "Đã xảy ra lỗi không xác định.",
 	"guild.default_category_text": "Kênh văn bản",
 	"guild.default_category_voice": "Kênh thoại",

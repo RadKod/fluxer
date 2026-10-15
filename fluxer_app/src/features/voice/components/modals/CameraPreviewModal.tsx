@@ -34,7 +34,11 @@ import VoiceSettings, {
 	CAMERA_EFFECT_STRENGTH_MIN,
 	NONE_BACKGROUND_ID,
 } from '@app/features/voice/state/VoiceSettings';
-import {applyBackgroundProcessor} from '@app/features/voice/utils/VideoBackgroundProcessor';
+import {applyBackgroundProcessor, clearCameraVideoProcessor} from '@app/features/voice/utils/VideoBackgroundProcessor';
+import {
+	getEffectiveVideoQualityProfile,
+	type VideoQualityProfile,
+} from '@app/features/voice/utils/VideoQualityEntitlement';
 import {areVoiceBackgroundsAvailable} from '@app/features/voice/utils/VoiceBackgroundAvailability';
 import {resolveEffectiveDeviceId, type VoiceDeviceState} from '@app/features/voice/utils/VoiceDeviceManager';
 import {
@@ -113,6 +117,7 @@ interface CameraPreviewConfig {
 	mirrorCamera: boolean;
 	cameraResolution: 'low' | 'medium' | 'high';
 	videoFrameRate: number;
+	videoQualityProfile: VideoQualityProfile;
 }
 
 interface CameraPreviewParticipantState {
@@ -257,6 +262,7 @@ interface CameraPreviewTrackSetupArgs {
 	mirrorCamera: boolean;
 	cameraResolution: 'low' | 'medium' | 'high';
 	videoFrameRate: number;
+	videoQualityProfile: VideoQualityProfile;
 	isCurrentInitialization: () => boolean;
 	trackRef: React.RefObject<LocalVideoTrack | null>;
 	processorRef: React.RefObject<CameraPreviewProcessor | null>;
@@ -272,7 +278,7 @@ async function setupPreviewTrackAndProcessor(args: CameraPreviewTrackSetupArgs):
 		await args.processorRef.current.destroy();
 		args.processorRef.current = null;
 	}
-	const captureDimensions = getCameraCaptureDimensions(args.cameraResolution);
+	const captureDimensions = getCameraCaptureDimensions(args.cameraResolution, args.videoQualityProfile);
 	const track = await createLocalVideoTrack({
 		deviceId:
 			args.effectiveVideoDeviceId && args.effectiveVideoDeviceId !== 'default'
@@ -281,7 +287,7 @@ async function setupPreviewTrackAndProcessor(args: CameraPreviewTrackSetupArgs):
 		resolution: {
 			width: captureDimensions.width,
 			height: captureDimensions.height,
-			frameRate: args.videoFrameRate,
+			frameRate: captureDimensions.frameRate,
 			aspectRatio: TARGET_ASPECT_RATIO,
 		},
 	});
@@ -504,8 +510,10 @@ const CameraPreviewModalContent = observer((props: CameraPreviewModalProps) => {
 				backgroundImageId,
 				backgroundBlurStrength: voiceSettings.backgroundBlurStrength,
 				mirrorCamera: voiceSettings.mirrorCamera,
-				cameraResolution: voiceSettings.getCameraResolution(),
-				videoFrameRate: voiceSettings.getVideoFrameRate(),
+				cameraResolution: voiceSettings.cameraResolution,
+				videoFrameRate: getCameraCaptureDimensions(voiceSettings.cameraResolution, getEffectiveVideoQualityProfile())
+					.frameRate,
+				videoQualityProfile: getEffectiveVideoQualityProfile(),
 			};
 			if (trackRef.current && isSameCameraPreviewConfig(prevConfigRef.current, currentConfig)) {
 				return;
@@ -519,6 +527,40 @@ const CameraPreviewModalContent = observer((props: CameraPreviewModalProps) => {
 			videoElement.playsInline = true;
 			const activeTrack = trackRef.current;
 			const activeProcessor = processorRef.current;
+			const previousConfig = prevConfigRef.current;
+			if (
+				activeTrack &&
+				previousConfig?.videoDeviceId === currentConfig.videoDeviceId &&
+				previousConfig.mirrorCamera === currentConfig.mirrorCamera &&
+				JSON.stringify(previousConfig.videoQualityProfile) !== JSON.stringify(currentConfig.videoQualityProfile)
+			) {
+				await clearCameraVideoProcessor(activeTrack);
+				processorRef.current = null;
+				if (!isCurrentInitialization()) return;
+				const dimensions = getCameraCaptureDimensions(
+					currentConfig.cameraResolution,
+					currentConfig.videoQualityProfile,
+				);
+				const sourceTrack = activeTrack.mediaStream?.getVideoTracks()[0] ?? activeTrack.mediaStreamTrack;
+				await sourceTrack.applyConstraints({
+					width: {ideal: dimensions.width},
+					height: {ideal: dimensions.height},
+					frameRate: {ideal: dimensions.frameRate},
+				});
+				if (!isCurrentInitialization()) return;
+				const processor = await applyBackgroundProcessor(activeTrack, {
+					backgroundImageId,
+					mirrorCamera: currentConfig.mirrorCamera,
+				});
+				if (!isCurrentInitialization()) {
+					await processor?.destroy();
+					return;
+				}
+				processorRef.current = processor;
+				prevConfigRef.current = currentConfig;
+				setStatus('ready');
+				return;
+			}
 			if (activeTrack && activeProcessor && hasSameCameraPreviewTopology(prevConfigRef.current, currentConfig)) {
 				try {
 					const updatedProcessor = await applyBackgroundProcessor(activeTrack, {
@@ -546,8 +588,9 @@ const CameraPreviewModalContent = observer((props: CameraPreviewModalProps) => {
 				effectiveVideoDeviceId,
 				backgroundImageId,
 				mirrorCamera: currentConfig.mirrorCamera,
-				cameraResolution: voiceSettings.getCameraResolution(),
-				videoFrameRate: voiceSettings.getVideoFrameRate(),
+				cameraResolution: voiceSettings.cameraResolution,
+				videoFrameRate: currentConfig.videoFrameRate,
+				videoQualityProfile: currentConfig.videoQualityProfile,
 				isCurrentInitialization,
 				trackRef,
 				processorRef,
@@ -672,8 +715,10 @@ const CameraPreviewModalContent = observer((props: CameraPreviewModalProps) => {
 			backgroundImageId,
 			backgroundBlurStrength: voiceSettings.backgroundBlurStrength,
 			mirrorCamera: voiceSettings.mirrorCamera,
-			cameraResolution: voiceSettings.getCameraResolution(),
-			videoFrameRate: voiceSettings.getVideoFrameRate(),
+			cameraResolution: voiceSettings.cameraResolution,
+			videoFrameRate: getCameraCaptureDimensions(voiceSettings.cameraResolution, getEffectiveVideoQualityProfile())
+				.frameRate,
+			videoQualityProfile: getEffectiveVideoQualityProfile(),
 		};
 		if (!isSameCameraPreviewConfig(prevConfigRef.current, currentConfig)) {
 			initializeCamera();
@@ -686,8 +731,8 @@ const CameraPreviewModalContent = observer((props: CameraPreviewModalProps) => {
 		VoiceSettings.backgroundImageId,
 		VoiceSettings.backgroundBlurStrength,
 		VoiceSettings.mirrorCamera,
-		VoiceSettings.getCameraResolution(),
-		VoiceSettings.getVideoFrameRate(),
+		VoiceSettings.cameraResolution,
+		JSON.stringify(getEffectiveVideoQualityProfile()),
 		voiceBackgroundsAvailable,
 	]);
 	const voiceSettings = VoiceSettings;

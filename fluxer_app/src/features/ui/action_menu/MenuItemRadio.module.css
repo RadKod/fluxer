@@ -50,3 +50,13 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
+
+/* Micup: a checked menu radio uses the signal fill with an ink dot in the coal and dark themes, like the menu checkbox. */
+:global(html:is(.theme-coal, .theme-dark)) .radioButtonSelected {
+	border-color: var(--accent-signal);
+	background-color: var(--accent-signal);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .radioIndicator {
+	background-color: var(--accent-signal-text);
+}

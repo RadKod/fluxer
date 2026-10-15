@@ -2,7 +2,7 @@
 
 import {Logger} from '@app/features/platform/utils/AppLogger';
 import * as PremiumModalCommands from '@app/features/premium/commands/PremiumModalCommands';
-import {shouldShowPremiumFeatures} from '@app/features/premium/utils/PremiumUtils';
+import {getPremiumProductName, shouldShowPremiumFeatures} from '@app/features/premium/utils/PremiumUtils';
 import {remFromPx} from '@app/features/theme/layout/RemFromPx';
 import {CheckboxItem, MenuGroupLabel} from '@app/features/ui/action_menu/ContextMenu';
 import {MenuGroup} from '@app/features/ui/action_menu/MenuGroup';
@@ -15,6 +15,7 @@ import styles from '@app/features/voice/components/StreamSettingsMenuContent.mod
 import {
 	CAPTURE_DEVICES_USE_THE_GAMING_PRESET_DESCRIPTOR,
 	type OfferedScreenShareResolution,
+	offeredScreenShareResolution,
 	type StreamSettingsAudioMenuViewState,
 	type StreamSettingsQualityWrite,
 	selectStreamSettingsAudioMenuState,
@@ -62,7 +63,10 @@ import {
 	shouldReconfigureAudioForActiveStreamSettings,
 	type WindowShareAudioScope,
 } from '@app/features/voice/utils/StreamSettingsUpdatePolicy';
-import {hasHigherVideoQuality as resolveHigherVideoQuality} from '@app/features/voice/utils/VideoQualityEntitlement';
+import {
+	getEffectiveVideoQualityProfile,
+	hasHigherVideoQuality as resolveHigherVideoQuality,
+} from '@app/features/voice/utils/VideoQualityEntitlement';
 import {formatVoiceAudioDeviceLabel} from '@app/features/voice/utils/VoiceMessageDescriptors';
 import type {NativeAudioAvailability} from '@app/types/electron.d';
 import type {I18n} from '@lingui/core';
@@ -77,28 +81,23 @@ const GAMING_DESCRIPTOR = msg({
 	message: 'Gaming',
 	comment: 'Streaming preset label in the stream settings menu. Higher frame rate, optimized for video games.',
 });
-const SMOOTH_60_FPS_AT_UP_TO_720P_DESCRIPTOR = msg({
-	message: 'Smooth 60 FPS at up to 720p',
+const SMOOTH_VIDEO_DESCRIPTOR = msg({
+	message: 'Smooth video at {resolution}, up to {frameRate} FPS',
 	comment:
-		'Description for the high-tier Gaming streaming preset (Plutonium). Resolution and frame rate are technical tokens.',
-});
-const SMOOTH_30_FPS_AT_UP_TO_720P_DESCRIPTOR = msg({
-	message: 'Smooth 30 FPS at up to 720p',
-	comment: 'Description for the free-tier Gaming streaming preset. Resolution and frame rate are technical tokens.',
+		'Gaming preset description with the effective resolution and frame rate available in the current voice channel.',
 });
 const SCREENSHARE_DESCRIPTOR = msg({
 	message: 'Screen share',
 	comment: 'Streaming preset label in the stream settings menu. Optimized for sharp text in screen shares.',
 });
-const SHARP_TEXT_AT_UP_TO_4K_DESCRIPTOR = msg({
-	message: 'Sharp text at up to 4K, up to 15 FPS',
+const SHARP_TEXT_DESCRIPTOR = msg({
+	message: 'Sharp text at {resolution}, up to {frameRate} FPS',
 	comment:
-		'Description for the high-tier Screen share streaming preset (Plutonium). Resolution and frame rate are technical tokens.',
+		'Screen share preset description with the effective resolution and frame rate available in the current voice channel.',
 });
-const SHARP_TEXT_AT_720P_DESCRIPTOR = msg({
-	message: 'Sharp text at 720p, up to 30 FPS',
-	comment:
-		'Description for the free-tier Screen share streaming preset. Resolution and frame rate are technical tokens.',
+const HIGHER_QUALITY_DESCRIPTOR = msg({
+	message: 'Server boosts or {premiumProductName} unlock higher quality.',
+	comment: 'Hint beside locked stream quality choices; premiumProductName is the configured premium product name.',
 });
 const CUSTOM_DESCRIPTOR = msg({
 	message: 'Custom',
@@ -337,24 +336,28 @@ export const StreamSettingsMenuContent = observer(
 		const {i18n} = useLingui();
 		useMediaEngineVersion();
 		const hasHigherVideoQuality = useHasHigherVideoQuality();
+		const profile = getEffectiveVideoQualityProfile();
 		const showPremiumFeatures = shouldShowPremiumFeatures();
 		const isDeviceShare = shareContext === 'device';
 		const isAppShare = shareContext === 'app';
 		const {inputDevices} = useMediaDevices({autoRefresh: true, requestPermissions: false});
 		const currentMode = VoiceSettings.getStreamingMode();
-		const currentResolution = VoiceSettings.getScreenshareResolution();
-		const currentFrameRate = resolveScreenShareFrameRate(VoiceSettings.getVideoFrameRate());
+		const currentResolution = VoiceSettings.screenshareResolution;
+		const currentFrameRate = resolveScreenShareFrameRate(VoiceSettings.videoFrameRate);
 		const quality: ScreenShareQualityInput = {
 			mode: currentMode,
 			storedResolution: currentResolution,
 			storedFrameRate: currentFrameRate,
 			entitled: hasHigherVideoQuality,
+			profile,
 			context: shareContext,
 		};
 		const target: ScreenShareTarget = resolveScreenShareTarget({
 			...quality,
 			sourceDimensions: null,
 			hintSetting: VoiceSettings.getScreenShareContentHint(),
+			codec: ScreenShareCodecNegotiation.selectScreenShareCodec(VoiceSettings.getPreferredScreenShareCodec()),
+			softwareEncoderClamp: ActiveScreenShareSource.isSoftwareEncoderClamped(),
 		});
 		const presetOverriddenByContext = selectStreamSettingsPresetOverriddenByContext(currentMode, shareContext);
 		const captureAudioEnabled = isAppShare
@@ -418,13 +421,25 @@ export const StreamSettingsMenuContent = observer(
 			],
 		);
 		const modeOptions: Array<Option<StreamingMode>> = useMemo(() => {
+			const describePreset = (mode: 'gaming' | 'screenshare') => {
+				const preset = resolveScreenShareTarget({
+					...quality,
+					mode,
+					sourceDimensions: null,
+					hintSetting: VoiceSettings.getScreenShareContentHint(),
+					codec: ScreenShareCodecNegotiation.selectScreenShareCodec(VoiceSettings.getPreferredScreenShareCodec()),
+					softwareEncoderClamp: ActiveScreenShareSource.isSoftwareEncoderClamped(),
+				});
+				return i18n._(mode === 'gaming' ? SMOOTH_VIDEO_DESCRIPTOR : SHARP_TEXT_DESCRIPTOR, {
+					resolution: getScreenShareResolutionLabel(i18n, offeredScreenShareResolution(preset.resolution)),
+					frameRate: preset.frameRate,
+				});
+			};
 			const modes: Array<Option<StreamingMode>> = [
 				{
 					value: 'gaming',
 					label: i18n._(GAMING_DESCRIPTOR),
-					description: hasHigherVideoQuality
-						? i18n._(SMOOTH_60_FPS_AT_UP_TO_720P_DESCRIPTOR)
-						: i18n._(SMOOTH_30_FPS_AT_UP_TO_720P_DESCRIPTOR),
+					description: describePreset('gaming'),
 					isPremium: false,
 				},
 			];
@@ -432,9 +447,7 @@ export const StreamSettingsMenuContent = observer(
 				modes.push({
 					value: 'screenshare',
 					label: i18n._(SCREENSHARE_DESCRIPTOR),
-					description: hasHigherVideoQuality
-						? i18n._(SHARP_TEXT_AT_UP_TO_4K_DESCRIPTOR)
-						: i18n._(SHARP_TEXT_AT_720P_DESCRIPTOR),
+					description: describePreset('screenshare'),
 					isPremium: false,
 				});
 			}
@@ -445,8 +458,15 @@ export const StreamSettingsMenuContent = observer(
 				isPremium: false,
 			});
 			return modes;
-		}, [isDeviceShare, hasHigherVideoQuality, i18n.locale]);
+		}, [isDeviceShare, quality, i18n.locale]);
 		const qualityMenuState = selectStreamSettingsQualityMenuState({quality, target, showPremiumFeatures});
+		const higherQualityHint =
+			qualityMenuState.resolutions.some((option) => option.premium) ||
+			qualityMenuState.frameRates.some((option) => option.premium) ? (
+				<MenuGroupLabel className={styles.modeDescription}>
+					{i18n._(HIGHER_QUALITY_DESCRIPTOR, {premiumProductName: getPremiumProductName()})}
+				</MenuGroupLabel>
+			) : null;
 		const audioDeviceOptions = useMemo(() => {
 			const real = inputDevices.filter((d) => d.deviceId && d.deviceId !== 'default');
 			return real;
@@ -552,6 +572,7 @@ export const StreamSettingsMenuContent = observer(
 						label={i18n._(STREAM_QUALITY_DESCRIPTOR)}
 						render={() => (
 							<>
+								{higherQualityHint}
 								<MenuGroup data-flx="voice.stream-settings-menu-content.compact-live.frame-rate-group">
 									<MenuGroupLabel
 										className={styles.compactLiveGroupLabel}
@@ -643,6 +664,7 @@ export const StreamSettingsMenuContent = observer(
 		}
 		return (
 			<>
+				{higherQualityHint}
 				<MenuGroup data-flx="voice.stream-settings-menu-content.menu-group">
 					<MenuGroupLabel data-flx="voice.stream-settings-menu-content.menu-group-label.streaming-mode">
 						{i18n._(STREAMING_MODE_DESCRIPTOR)}

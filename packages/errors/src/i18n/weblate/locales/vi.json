@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Để chọn tên người dùng, hãy cập nhật ứng dụng hoặc dùng ứng dụng web hay máy tính.",
 	"account.communication_disabled": "Quyền giao tiếp đã bị tắt.",
 	"account.email_verification_required": "Cần xác minh email cho hành động này.",
 	"account.guild_verification_required": "Yêu cầu xác minh cộng đồng.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Tài khoản của bạn quá mới để gửi tin nhắn trong cộng đồng này.",
 	"account.trusted_domains_wildcard_conflict": "Không thể kết hợp ký tự đại diện (*) với các tên miền cụ thể.",
 	"account.unauthorized": "Không được phép.",
+	"account.username_selection_required": "Để chọn tên người dùng, hãy cập nhật ứng dụng hoặc dùng ứng dụng web hay máy tính.",
 	"admin_and_system.acls_must_be_non_empty": "ACL không được để trống.",
 	"admin_and_system.admin_api_key_not_found": "Không tìm thấy khóa API quản trị.",
 	"admin_and_system.deletion_failed": "Không thể xóa tài nguyên. Vui lòng thử lại.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Xác thực phản hồi không thành công: {errors}.",
 	"admin_and_system.test_harness_disabled": "Tính năng test harness đã bị tắt.",
 	"admin_and_system.test_harness_forbidden": "Tính năng test harness bị cấm.",
+	"admin_and_system.unknown_suspicious_flag": "Cờ đáng ngờ không xác định.",
 	"admin_and_system.update_failed": "Không thể cập nhật tài nguyên. Vui lòng thử lại.",
 	"age_verification.already_verified": "Bạn đã hoàn tất xác minh tuổi.",
 	"application_command.bot_unavailable": "Bot của ứng dụng không khả dụng.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "Kênh AFK phải là kênh thoại.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Tất cả các kênh phải thuộc cộng đồng này.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Ảnh bìa động của cộng đồng yêu cầu tính năng ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Biểu tượng động của cộng đồng yêu cầu tính năng ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Hành động này chỉ khả dụng trong kênh thông báo.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Bot không thể tạo cộng đồng.",
 	"channels_and_guilds.cannot_execute_on_dm": "Không thể thực hiện hành động này trong tin nhắn trực tiếp.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Yêu cầu xác minh số điện thoại.",
 	"premium_and_plans.animated_avatars_require_premium": "Ảnh đại diện động yêu cầu gói Plus.",
 	"premium_and_plans.banners_require_premium": "Ảnh bìa yêu cầu gói Plus.",
+	"premium_and_plans.name_styles_require_premium": "Kiểu tên yêu cầu gói Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Chủ đề hồ sơ yêu cầu gói Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Tiểu sử dài hơn {maxLength} ký tự yêu cầu gói Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Bạn không thể đổi {premium_tier_name} khi đang dùng gói Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Bạn đã có vật phẩm này.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Bản dùng thử Plus miễn phí hiện không khả dụng.",
 	"premium_and_plans.visionary_required_for_discriminator": "Bạn phải sử dụng gói trọn đời Visionary để dùng mã phân biệt đó.",
 	"rate_limits.accent_color_changed_too_often": "Bạn đã thay đổi màu nhấn quá thường xuyên gần đây. Vui lòng thử lại sau {minutes} {minutes, plural, other {phút}}.",
+	"rate_limits.name_style_changed_too_often": "Bạn đã thay đổi kiểu tên quá thường xuyên gần đây. Vui lòng thử lại sau {minutes} {minutes, plural, other {phút}}.",
+	"rate_limits.theme_colors_changed_too_often": "Bạn đã thay đổi chủ đề hồ sơ quá thường xuyên gần đây. Vui lòng thử lại sau {minutes} {minutes, plural, other {phút}}.",
 	"rate_limits.avatar_changed_too_often": "Bạn đã thay đổi ảnh đại diện quá thường xuyên gần đây. Vui lòng thử lại sau {minutes} {minutes, plural, other {phút}}.",
 	"rate_limits.banner_changed_too_often": "Bạn đã thay đổi ảnh bìa quá thường xuyên gần đây. Vui lòng thử lại sau {minutes} {minutes, plural, other {phút}}.",
 	"rate_limits.bio_changed_too_often": "Bạn đã thay đổi tiểu sử quá thường xuyên gần đây. Vui lòng thử lại sau {minutes} {minutes, plural, other {phút}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Tên hiển thị không được là \"everyone\" hoặc \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Tên chung phải có độ dài từ {min} đến {max} ký tự.",
 	"usernames_and_tags.global_name_reserved_value": "Tên chung không được là \"everyone\" hoặc \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Những màu tên này quá tối để đọc trên nền tối. Hãy chọn màu sáng hơn.",
 	"usernames_and_tags.tag_already_taken": "Thẻ này đã có người sử dụng.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Thẻ chỉ khả dụng khi mọi người đăng nhập bằng email.",
 	"usernames_and_tags.too_many_users_with_this_username": "Có quá nhiều người dùng đang dùng tên người dùng này.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Dịch vụ webhook này không thể đăng vào kênh diễn đàn hoặc kênh phương tiện khi không có `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` và `applied_tags` chỉ hoạt động trong kênh diễn đàn và kênh phương tiện.",
 	"webhooks.unknown_webhook": "Webhook không xác định.",
-	"webhooks.webhook_name_length_invalid": "Tên webhook phải có độ dài từ {min} đến {max} ký tự.",
-	"admin_and_system.unknown_suspicious_flag": "Cờ đáng ngờ không xác định."
+	"webhooks.webhook_name_length_invalid": "Tên webhook phải có độ dài từ {min} đến {max} ký tự."
 }

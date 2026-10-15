@@ -109,3 +109,11 @@
 	.resetButtonText {
 	text-decoration: underline;
 }
+
+/* Micup: in the coal and dark themes the color picker is a popout on the elevated surface with the menu shape. */
+:global(html:is(.theme-coal, .theme-dark)) .container {
+	border-color: var(--background-modifier-accent);
+	border-radius: var(--radius-xl);
+	background-color: var(--form-surface-background);
+	box-shadow: var(--shadow-lg);
+}

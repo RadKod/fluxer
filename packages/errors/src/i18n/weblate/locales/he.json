@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "כדי לבחור שם משתמש, עדכן את האפליקציה או השתמש באפליקציית האינטרנט או המחשב.",
 	"account.communication_disabled": "התקשורת מושבתת.",
 	"account.email_verification_required": "נדרש אימות כתובת האימייל עבור פעולה זו.",
 	"account.guild_verification_required": "נדרש אימות קהילה.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "החשבון שלך חדש מדי כדי לשלוח הודעות בקהילה זו.",
 	"account.trusted_domains_wildcard_conflict": "לא ניתן לשלב את התו הכללי (*) עם דומיינים ספציפיים.",
 	"account.unauthorized": "אין הרשאה.",
+	"account.username_selection_required": "כדי לבחור שם משתמש, עדכן את האפליקציה או השתמש באפליקציית האינטרנט או המחשב.",
 	"admin_and_system.acls_must_be_non_empty": "רשימות ACL לא יכולות להיות ריקות.",
 	"admin_and_system.admin_api_key_not_found": "מפתח API של אדמין לא נמצא.",
 	"admin_and_system.deletion_failed": "לא הצלחנו למחוק את המשאב. ניתן לנסות שוב.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "אימות התגובה נכשל: {errors}.",
 	"admin_and_system.test_harness_disabled": "כלי הבדיקה מושבת.",
 	"admin_and_system.test_harness_forbidden": "השימוש בכלי הבדיקה אסור.",
+	"admin_and_system.unknown_suspicious_flag": "דגל חשוד לא מוכר.",
 	"admin_and_system.update_failed": "לא הצלחנו לעדכן את המשאב. ניתן לנסות שוב.",
 	"age_verification.already_verified": "כבר השלמת את אימות הגיל.",
 	"application_command.bot_unavailable": "הבוט של היישום אינו זמין.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "ערוץ AFK חייב להיות ערוץ קולי.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "כל הערוצים חייבים להשתייך לקהילה זו.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "באנר קהילה מונפש דורש את התכונה ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "סמלי קהילה מונפשים דורשים את התכונה ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "הפעולה הזו זמינה רק בערוצי הכרזות.",
 	"channels_and_guilds.bots_cannot_create_guilds": "בוטים לא יכולים ליצור קהילות.",
 	"channels_and_guilds.cannot_execute_on_dm": "לא ניתן לבצע פעולה זו ב-DM.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "נדרש אימות טלפון.",
 	"premium_and_plans.animated_avatars_require_premium": "אווטרים מונפשים דורשים מסלול Plus.",
 	"premium_and_plans.banners_require_premium": "באנרים דורשים מסלול Plus.",
+	"premium_and_plans.name_styles_require_premium": "סגנונות שם דורשים מסלול Plus.",
+	"premium_and_plans.profile_themes_require_premium": "ערכות נושא לפרופיל דורשות מסלול Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "ביוגרפיה באורך של יותר מ-{maxLength} תווים דורשת מסלול Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "לא ניתן לממש {premium_tier_name} עם Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "כבר יש לך את הפריט הזה.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "הניסיון החינמי של Plus אינו זמין כרגע.",
 	"premium_and_plans.visionary_required_for_discriminator": "עליך להיות במסלול Visionary לכל החיים כדי להשתמש במזהה הזה.",
 	"rate_limits.accent_color_changed_too_often": "שינית את צבע ההדגשה יותר מדי פעמים לאחרונה. ניתן לנסות שוב בעוד {minutes} {minutes, plural, one {דקה} other {דקות}}.",
+	"rate_limits.name_style_changed_too_often": "שינית את סגנון השם יותר מדי פעמים לאחרונה. ניתן לנסות שוב בעוד {minutes} {minutes, plural, one {דקה} other {דקות}}.",
+	"rate_limits.theme_colors_changed_too_often": "שינית את ערכת הנושא של הפרופיל יותר מדי פעמים לאחרונה. ניתן לנסות שוב בעוד {minutes} {minutes, plural, one {דקה} other {דקות}}.",
 	"rate_limits.avatar_changed_too_often": "שינית את האווטאר יותר מדי פעמים לאחרונה. ניתן לנסות שוב בעוד {minutes} {minutes, plural, one {דקה} other {דקות}}.",
 	"rate_limits.banner_changed_too_often": "שינית את הבאנר יותר מדי פעמים לאחרונה. ניתן לנסות שוב בעוד {minutes} {minutes, plural, one {דקה} other {דקות}}.",
 	"rate_limits.bio_changed_too_often": "שינית את הביוגרפיה יותר מדי פעמים לאחרונה. ניתן לנסות שוב בעוד {minutes} {minutes, plural, one {דקה} other {דקות}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "שם התצוגה אינו יכול להיות \"everyone\" או \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "השם הגלובלי חייב להיות באורך של {min} עד {max} תווים.",
 	"usernames_and_tags.global_name_reserved_value": "השם הגלובלי אינו יכול להיות \"everyone\" או \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "צבעי השם האלה כהים מדי לקריאה על רקע כהה. כדאי לבחור צבע בהיר יותר.",
 	"usernames_and_tags.tag_already_taken": "התגית הזו כבר בשימוש.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "תגיות זמינות רק כשאנשים מתחברים עם אימייל.",
 	"usernames_and_tags.too_many_users_with_this_username": "יש מספר רב מדי של משתמשים עם שם המשתמש הזה.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "שירות ה-webhook הזה לא יכול לפרסם בערוץ פורום או מדיה בלי `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` ו-`applied_tags` עובדים רק בערוצי פורום ומדיה.",
 	"webhooks.unknown_webhook": "webhook לא ידוע.",
-	"webhooks.webhook_name_length_invalid": "שם ה-webhook חייב להיות באורך של {min} עד {max} תווים.",
-	"admin_and_system.unknown_suspicious_flag": "דגל חשוד לא מוכר."
+	"webhooks.webhook_name_length_invalid": "שם ה-webhook חייב להיות באורך של {min} עד {max} תווים."
 }

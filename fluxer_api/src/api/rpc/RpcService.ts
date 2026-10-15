@@ -43,6 +43,7 @@ import {
 	mapGuildToGuildResponse,
 } from '@app/api/guild/GuildModel';
 import type {IGuildRepositoryAggregate} from '@app/api/guild/repositories/IGuildRepositoryAggregate';
+import {checkGuildSoundboardPlayRateLimit} from '@app/api/guild/soundboard/GuildSoundboardPlayRateLimit';
 import type {AvatarService} from '@app/api/infrastructure/AvatarService';
 import type {IDiscriminatorService} from '@app/api/infrastructure/DiscriminatorService';
 import type {IGatewayService} from '@app/api/infrastructure/IGatewayService';
@@ -321,23 +322,14 @@ export class RpcService {
 		await ensurePersonalNotesChannelExists({channelRepository: this.channelRepository, userId: user.id});
 	}
 
-	private async migrateStickerAnimated(sticker: GuildSticker): Promise<GuildSticker> {
+	private async migrateStickerAnimated(sticker: GuildSticker): Promise<GuildSticker | null> {
 		if (sticker.animated !== null && sticker.animated !== undefined) {
 			return sticker;
 		}
 		try {
 			const animated = await this.avatarService.checkStickerAnimated(sticker.id);
 			if (animated !== null) {
-				const updatedSticker = await this.guildRepository.upsertSticker({
-					guild_id: sticker.guildId,
-					sticker_id: sticker.id,
-					name: sticker.name,
-					description: sticker.description,
-					animated,
-					tags: sticker.tags,
-					creator_id: sticker.creatorId,
-					version: sticker.version,
-				});
+				const updatedSticker = await this.guildRepository.updateStickerAnimated(sticker, animated);
 				Logger.debug({stickerId: sticker.id, animated}, 'Migrated sticker animated field');
 				return updatedSticker;
 			}
@@ -349,6 +341,15 @@ export class RpcService {
 
 	async handleRpcRequest({request, requestCache}: HandleRpcRequestParams): Promise<RpcResponse> {
 		switch (request.type) {
+			case 'soundboard_play_rate_limit':
+				return {
+					type: 'soundboard_play_rate_limit',
+					data: await checkGuildSoundboardPlayRateLimit(
+						this.rateLimitService,
+						createUserID(request.user_id),
+						createChannelID(request.channel_id),
+					),
+				};
 			case 'get_game_activity_grants':
 				return {
 					type: 'get_game_activity_grants',
@@ -1322,6 +1323,7 @@ export class RpcService {
 				userData.settings
 					? mapUserSettingsToResponse({
 							settings: userData.settings,
+							user,
 						})
 					: null,
 			),
@@ -1743,11 +1745,8 @@ export class RpcService {
 			return stickers;
 		}
 		Logger.info({count: needsMigration.length, guildId}, 'Migrating sticker animated fields');
-		const migrated = await Promise.all(needsMigration.map((sticker) => this.migrateStickerAnimated(sticker)));
-		return stickers.map((sticker) => {
-			const migratedSticker = migrated.find((candidate) => candidate.id === sticker.id);
-			return migratedSticker ?? sticker;
-		});
+		const migrated = await Promise.all(stickers.map((sticker) => this.migrateStickerAnimated(sticker)));
+		return migrated.filter((sticker): sticker is GuildSticker => sticker !== null);
 	}
 
 	private async getUserData({

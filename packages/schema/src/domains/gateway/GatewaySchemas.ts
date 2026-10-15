@@ -10,6 +10,13 @@ export const VoiceStateResponse = z.object({
 	user_id: SnowflakeStringType.describe('The user ID this voice state is for'),
 	connection_id: z.string().nullable().optional().describe('The unique connection identifier'),
 	session_id: z.string().optional().describe('The session ID for this voice state'),
+	soundboard_epoch: z
+		.number()
+		.int()
+		.nonnegative()
+		.safe()
+		.optional()
+		.describe('The channel epoch for soundboard playback'),
 	member: GuildMemberResponse.optional().describe('The guild member data, if in a guild voice channel'),
 	mute: z.boolean().describe('Whether the user is server muted'),
 	deaf: z.boolean().describe('Whether the user is server deafened'),

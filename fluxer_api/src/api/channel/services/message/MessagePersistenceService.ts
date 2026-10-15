@@ -15,8 +15,11 @@ import {MessageEmbedAttachmentResolver} from '@app/api/channel/services/message/
 import {
 	assertAttachmentFileSizesWithinLimit,
 	collectMessageAttachments,
+	collectOwnedEmbedAttachments,
 	isCrosspostCopy,
 	keepOwnedEmbedAttachments,
+	makeAttachmentCdnKey,
+	resolveAttachmentMaxFileSize,
 } from '@app/api/channel/services/message/MessageHelpers';
 import {MessageStickerService} from '@app/api/channel/services/message/MessageStickerService';
 import {resolveNsfwScopeChannel} from '@app/api/channel/utils/ThreadNsfwScope';
@@ -33,18 +36,16 @@ import type {EmbedService} from '@app/api/infrastructure/EmbedService';
 import type {IMediaService, MediaProxyNsfwMode} from '@app/api/infrastructure/IMediaService';
 import type {ISnowflakeService} from '@app/api/infrastructure/ISnowflakeService';
 import type {IStorageService} from '@app/api/infrastructure/IStorageService';
+import {Logger} from '@app/api/Logger';
 import type {LimitConfigService} from '@app/api/limits/LimitConfigService';
-import {resolveLimitSafe} from '@app/api/limits/LimitConfigUtils';
-import {createLimitMatchContext} from '@app/api/limits/LimitMatchContextBuilder';
 import type {Channel} from '@app/api/models/Channel';
-import type {Message} from '@app/api/models/Message';
+import {Message} from '@app/api/models/Message';
 import type {MessageSnapshot} from '@app/api/models/MessageSnapshot';
 import type {User} from '@app/api/models/User';
 import type {ReadStateService} from '@app/api/read_state/ReadStateService';
 import type {IUserRepository} from '@app/api/user/IUserRepository';
 import {hasVisibleContent} from '@app/api/utils/StringUtils';
 import {MessageFlags, Permissions, SENDABLE_MESSAGE_FLAGS} from '@fluxer/constants/src/ChannelConstants';
-import {ATTACHMENT_MAX_SIZE_NON_PREMIUM} from '@fluxer/constants/src/LimitConstants';
 import {UserFlags} from '@fluxer/constants/src/UserConstants';
 import {ValidationErrorCodes} from '@fluxer/constants/src/ValidationErrorCodes';
 import {InputValidationError} from '@fluxer/errors/src/domains/core/InputValidationError';
@@ -96,6 +97,7 @@ interface CreateMessageParams {
 	attachments?: Array<AttachmentToProcess>;
 	attachmentUploadUserId?: UserID;
 	uploadChannelId?: ChannelID;
+	uploadedAttachmentSizes?: ReadonlyMap<string, number>;
 	processedAttachments?: Array<MessageAttachment>;
 	stickerIds?: Array<StickerID>;
 	messageReference?: MessageReference;
@@ -133,10 +135,10 @@ export class MessagePersistenceService {
 	constructor(
 		private channelRepository: IChannelRepositoryAggregate,
 		private userRepository: IUserRepository,
-		guildRepository: IGuildRepositoryAggregate,
+		private readonly guildRepository: IGuildRepositoryAggregate,
 		private embedService: EmbedService,
 		private readonly storageService: IStorageService,
-		attachmentUploadTraceRepository: AttachmentUploadTraceRepository,
+		private readonly attachmentUploadTraceRepository: AttachmentUploadTraceRepository,
 		mediaService: IMediaService,
 		virusScanService: IVirusScanService,
 		snowflakeService: ISnowflakeService,
@@ -258,6 +260,21 @@ export class MessagePersistenceService {
 			version: 1,
 			micup_components: params.components ? [...params.components] : null,
 		};
+		if (
+			!isCrosspostCopy({flags: params.flags}) &&
+			(processedAttachments.length > 0 || params.messageSnapshots?.length)
+		) {
+			const uploader =
+				params.user ??
+				(params.attachmentUploadUserId !== undefined
+					? await this.userRepository.findUnique(params.attachmentUploadUserId)
+					: null);
+			await this.validateNewAttachments(
+				new Message({...messageRowData, attachments: processedAttachments}),
+				uploader,
+				params.channel ? params.channel.guildId : params.guildId,
+			);
+		}
 		const message = await this.channelRepository.messages.upsertMessage(
 			messageRowData,
 			null,
@@ -292,6 +309,87 @@ export class MessagePersistenceService {
 		return hasVisibleContent(sanitizedContent) ? sanitizedContent : null;
 	}
 
+	private async validateNewAttachments(message: Message, user: User | null, guildId: GuildID | null): Promise<void> {
+		const attachments = collectMessageAttachments(message);
+		const ownedMedia = collectOwnedEmbedAttachments(message);
+		if (attachments.length === 0 && ownedMedia.length === 0) return;
+		try {
+			const sizes: Array<number | bigint> = attachments.map(({size}) => size);
+			const ownedMediaSizes = await Promise.all(
+				ownedMedia.map(async ({key}) => {
+					const metadata = await this.storageService.getObjectMetadata(Config.s3.buckets.cdn, key);
+					if (!metadata) throw InputValidationError.fromCode('attachments', ValidationErrorCodes.FILE_NOT_FOUND);
+					return metadata.contentLength;
+				}),
+			);
+			sizes.push(...ownedMediaSizes);
+			// Bypass the request prefetch: entitlements may change while media is processed.
+			const features = guildId ? ((await this.guildRepository.listGuilds([guildId]))[0]?.features ?? null) : null;
+			assertAttachmentFileSizesWithinLimit(
+				sizes,
+				resolveAttachmentMaxFileSize(user, this.limitConfigService, features),
+			);
+		} catch (error) {
+			const keys = new Set([
+				...attachments.map((attachment) => makeAttachmentCdnKey(message.channelId, attachment.id, attachment.filename)),
+				...ownedMedia.map(({key}) => key),
+			]);
+			await Promise.all(
+				[...keys].map(async (key) => {
+					try {
+						await this.storageService.deleteObject(Config.s3.buckets.cdn, key);
+					} catch (cleanupError) {
+						Logger.warn({error: cleanupError, key}, 'Failed to remove rejected message attachment');
+					}
+				}),
+			);
+			throw error;
+		}
+	}
+
+	private async validateUploadedAttachments(
+		attachments: Array<AttachmentToProcess>,
+		uploadUserId: UserID,
+		channelId: ChannelID,
+		user: User | null,
+		guildFeatures: Iterable<string> | null,
+		uploadedAttachmentSizes?: ReadonlyMap<string, number>,
+	): Promise<ReadonlyMap<string, number>> {
+		const sizes = new Map<string, number>();
+		await Promise.all(
+			attachments.map(async (attachment, index) => {
+				const pending = await this.attachmentUploadTraceRepository.getPendingUpload({
+					uploadKey: attachment.upload_filename,
+					userId: uploadUserId,
+					channelId,
+				});
+				if (!pending) {
+					throw InputValidationError.fromCode(
+						`attachments.${index}.upload_filename`,
+						ValidationErrorCodes.UPLOADED_ATTACHMENT_NOT_FOUND,
+						{filename: attachment.filename},
+					);
+				}
+				const size =
+					uploadedAttachmentSizes?.get(attachment.upload_filename) ??
+					(await this.storageService.getObjectMetadata(Config.s3.buckets.uploads, attachment.upload_filename))
+						?.contentLength;
+				if (size === undefined) {
+					throw InputValidationError.fromCode(
+						`attachments.${index}.upload_filename`,
+						ValidationErrorCodes.FILE_NOT_FOUND,
+					);
+				}
+				sizes.set(attachment.upload_filename, size);
+			}),
+		);
+		assertAttachmentFileSizesWithinLimit(
+			sizes.values(),
+			resolveAttachmentMaxFileSize(user, this.limitConfigService, guildFeatures),
+		);
+		return sizes;
+	}
+
 	private async processAttachments(
 		params: CreateMessageParams,
 		nsfwMode: MediaProxyNsfwMode,
@@ -304,6 +402,15 @@ export class MessagePersistenceService {
 		}
 		const uploadUserId = params.attachmentUploadUserId;
 		assert(uploadUserId !== undefined, 'Attachment upload actor must be resolved before processing new attachments');
+		const uploader = params.user ?? (await this.userRepository.findUnique(uploadUserId));
+		const uploadedAttachmentSizes = await this.validateUploadedAttachments(
+			params.attachments,
+			uploadUserId,
+			params.uploadChannelId ?? params.channelId,
+			uploader,
+			params.guild?.features ?? null,
+			params.uploadedAttachmentSizes,
+		);
 		return this.attachmentService.computeAttachments({
 			message: {
 				id: params.messageId,
@@ -312,6 +419,7 @@ export class MessagePersistenceService {
 			attachments: params.attachments,
 			uploadUserId,
 			uploadChannelId: params.uploadChannelId,
+			uploadedAttachmentSizes,
 			channel: params.channel,
 			guild: params.guild,
 			member: params.member,
@@ -418,6 +526,8 @@ export class MessagePersistenceService {
 			isBot: params.isBot,
 		});
 		const updatedRowData = {...message.toRow()};
+		let processedNewAttachments: Array<MessageAttachment> = [];
+		let uploader: User | null = null;
 		let hasChanges = false;
 		const allowEmbeds = params.allowEmbeds ?? true;
 		let hasUncachedUrls = false;
@@ -479,44 +589,26 @@ export class MessagePersistenceService {
 						}
 					}
 				}
-				let processedNewAttachments: Array<MessageAttachment> = [];
 				if (newAttachments.length > 0) {
 					const uploadUserId = params.attachmentUploadUserId;
 					assert(
 						uploadUserId !== undefined,
 						'Attachment upload actor must be resolved before processing new attachments',
 					);
-					const uploader = await this.userRepository.findUnique(uploadUserId);
-					const guildFeatures = guild?.features ?? null;
-					const maxFileSize = Math.floor(
-						resolveLimitSafe(
-							this.limitConfigService.getConfigSnapshot(),
-							createLimitMatchContext({user: uploader, guildFeatures}),
-							'max_attachment_file_size',
-							ATTACHMENT_MAX_SIZE_NON_PREMIUM,
-							guildFeatures ? 'guild' : 'user',
-						),
+					uploader = await this.userRepository.findUnique(uploadUserId);
+					const uploadedAttachmentSizes = await this.validateUploadedAttachments(
+						newAttachments,
+						uploadUserId,
+						channel.id,
+						uploader,
+						guild?.features ?? null,
 					);
-					const uploadedSizes: Array<number> = [];
-					for (const [index, attachment] of newAttachments.entries()) {
-						const uploadedFile = await this.storageService.getObjectMetadata(
-							Config.s3.buckets.uploads,
-							attachment.upload_filename,
-						);
-						if (!uploadedFile) {
-							throw InputValidationError.fromCode(
-								`attachments.${index}.upload_filename`,
-								ValidationErrorCodes.FILE_NOT_FOUND,
-							);
-						}
-						uploadedSizes.push(uploadedFile.contentLength);
-					}
-					assertAttachmentFileSizesWithinLimit(uploadedSizes, maxFileSize);
 					const attachmentResult = await this.attachmentService.computeAttachments({
 						message,
 						attachments: newAttachments,
 						uploadUserId,
 						channel,
+						uploadedAttachmentSizes,
 						guild,
 						member,
 						nsfwMode: isNSFWAllowed ? 'allow' : 'block',
@@ -571,6 +663,13 @@ export class MessagePersistenceService {
 		}
 		let updatedMessage = message;
 		if (hasChanges) {
+			if (processedNewAttachments.length > 0) {
+				await this.validateNewAttachments(
+					new Message({...updatedRowData, attachments: processedNewAttachments, embeds: null, message_snapshots: null}),
+					uploader,
+					channel.guildId,
+				);
+			}
 			updatedMessage = await this.channelRepository.messages.upsertMessage(updatedRowData, message.toRow());
 		}
 		const enqueueDeferredEmbeds =

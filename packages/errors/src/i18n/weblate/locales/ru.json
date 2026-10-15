@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Чтобы выбрать имя пользователя, обновите приложение или воспользуйтесь веб- или настольной версией.",
 	"account.communication_disabled": "Общение отключено.",
 	"account.email_verification_required": "Для этого действия требуется подтверждение email.",
 	"account.guild_verification_required": "Нужно пройти проверку сообщества.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Твой аккаунт слишком новый, чтобы отправлять сообщения в этом сообществе.",
 	"account.trusted_domains_wildcard_conflict": "Символ подстановки (*) нельзя использовать вместе с конкретными доменами.",
 	"account.unauthorized": "Нет доступа.",
+	"account.username_selection_required": "Чтобы выбрать имя пользователя, обновите приложение или воспользуйтесь веб- или настольной версией.",
 	"admin_and_system.acls_must_be_non_empty": "Списки ACL не могут быть пустыми.",
 	"admin_and_system.admin_api_key_not_found": "Ключ Admin API не найден.",
 	"admin_and_system.deletion_failed": "Не удалось удалить ресурс. Попробуй ещё раз.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Ошибка проверки ответа: {errors}.",
 	"admin_and_system.test_harness_disabled": "Тестовый стенд отключён.",
 	"admin_and_system.test_harness_forbidden": "Тестовый стенд запрещён.",
+	"admin_and_system.unknown_suspicious_flag": "Неизвестный подозрительный флаг.",
 	"admin_and_system.update_failed": "Не удалось обновить ресурс. Попробуй ещё раз.",
 	"age_verification.already_verified": "Возраст уже подтверждён.",
 	"application_command.bot_unavailable": "Бот приложения недоступен.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "Канал AFK должен быть голосовым.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Все каналы должны принадлежать этому сообществу.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Для анимированного баннера сообщества требуется функция ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Для анимированных значков сообщества требуется функция ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Это действие доступно только в каналах объявлений.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Боты не могут создавать сообщества.",
 	"channels_and_guilds.cannot_execute_on_dm": "Это действие нельзя выполнить в ЛС.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Требуется подтверждение телефона.",
 	"premium_and_plans.animated_avatars_require_premium": "Для анимированных аватаров нужен Micup Plus.",
 	"premium_and_plans.banners_require_premium": "Для баннеров нужен Micup Plus.",
+	"premium_and_plans.name_styles_require_premium": "Для стилей имени нужен Micup Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Для тем профиля нужен Micup Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Для биографии длиннее {maxLength} символов нужен Micup Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Нельзя активировать {premium_tier_name}, если у тебя уже есть Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "У тебя уже есть этот предмет.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Бесплатный пробный период Plus сейчас недоступен.",
 	"premium_and_plans.visionary_required_for_discriminator": "Использовать этот дискриминатор можно только с пожизненным тарифом Visionary.",
 	"rate_limits.accent_color_changed_too_often": "Ты слишком часто меняешь акцентный цвет. Попробуй ещё раз через {minutes} {minutes, plural, one {минуту} few {минуты} many {минут} other {минуты}}.",
+	"rate_limits.name_style_changed_too_often": "Ты слишком часто меняешь стиль имени. Попробуй ещё раз через {minutes} {minutes, plural, one {минуту} few {минуты} many {минут} other {минуты}}.",
+	"rate_limits.theme_colors_changed_too_often": "Ты слишком часто меняешь тему профиля. Попробуй ещё раз через {minutes} {minutes, plural, one {минуту} few {минуты} many {минут} other {минуты}}.",
 	"rate_limits.avatar_changed_too_often": "Ты слишком часто меняешь аватар. Попробуй ещё раз через {minutes} {minutes, plural, one {минуту} few {минуты} many {минут} other {минуты}}.",
 	"rate_limits.banner_changed_too_often": "Ты слишком часто меняешь баннер. Попробуй ещё раз через {minutes} {minutes, plural, one {минуту} few {минуты} many {минут} other {минуты}}.",
 	"rate_limits.bio_changed_too_often": "Ты слишком часто меняешь биографию. Попробуй ещё раз через {minutes} {minutes, plural, one {минуту} few {минуты} many {минут} other {минуты}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Отображаемое имя не может быть «everyone» или «here».",
 	"usernames_and_tags.global_name_length_invalid": "Глобальное имя должно содержать от {min} до {max} символов.",
 	"usernames_and_tags.global_name_reserved_value": "Глобальное имя не может быть «everyone» или «here».",
+	"usernames_and_tags.name_colors_not_readable": "Эти цвета имени слишком тёмные, их не прочитать на тёмном фоне. Выбери цвет посветлее.",
 	"usernames_and_tags.tag_already_taken": "Этот тег уже занят.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Теги доступны, только когда пользователи входят по электронной почте.",
 	"usernames_and_tags.too_many_users_with_this_username": "Слишком много пользователей с таким именем.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Этот сервис вебхуков не может публиковать в канал форума или медиаканал без `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` и `applied_tags` работают только в каналах форума и медиаканалах.",
 	"webhooks.unknown_webhook": "Неизвестный вебхук.",
-	"webhooks.webhook_name_length_invalid": "Имя вебхука должно содержать от {min} до {max} символов.",
-	"admin_and_system.unknown_suspicious_flag": "Неизвестный подозрительный флаг."
+	"webhooks.webhook_name_length_invalid": "Имя вебхука должно содержать от {min} до {max} символов."
 }

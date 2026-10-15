@@ -18,8 +18,6 @@ const CONTENT_I18N_JA_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "動画が利用できなくなったため、フィードの投稿が削除されました。",
 	"feed.video_rejected": "動画がコンテンツ審査を通過しなかったため、フィードには表示されません。",
 	"feed.video_too_large": "動画のサイズが 500 MB を超えているため、フィードに投稿されませんでした。",
-	"guild.bulk_create.emoji_limit": "絵文字の上限に達しました（{limit}）。",
-	"guild.bulk_create.sticker_limit": "ステッカーの上限に達しました（{limit}）。",
 	"guild.bulk_create.unknown_error": "不明なエラーが発生しました。",
 	"guild.default_category_text": "テキストチャンネル",
 	"guild.default_category_voice": "ボイスチャンネル",

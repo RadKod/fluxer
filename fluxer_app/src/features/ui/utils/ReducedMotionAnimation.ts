@@ -2,6 +2,8 @@
 
 import type {Transition} from 'framer-motion';
 
+export const EASE_OUT_QUART = [0.23, 1, 0.32, 1] as const;
+
 type MotionTarget = Record<string, string | number>;
 
 export interface MotionAnimation {
@@ -27,10 +29,7 @@ export const TOOLTIP_MOTION: MotionAnimation = {
 	initial: {opacity: 0, scale: 0.98},
 	animate: {opacity: 1, scale: 1},
 	exit: {opacity: 0, scale: 0.98},
-	transition: {
-		opacity: {duration: 0.1},
-		scale: {type: 'spring', damping: 25, stiffness: 500},
-	},
+	transition: {duration: 0.125, ease: [...EASE_OUT_QUART]},
 };
 export const FADE_MOTION: MotionAnimation = {
 	initial: {opacity: 0},

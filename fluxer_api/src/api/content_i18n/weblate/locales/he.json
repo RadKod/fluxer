@@ -14,8 +14,6 @@
 	"feed.video_gone": "הפוסט שלך הוסר מהפיד כי הסרטון שלו כבר לא זמין.",
 	"feed.video_rejected": "הסרטון שלך לא עבר את בדיקות התוכן שלנו, ולכן הוא לא מוצג בפיד.",
 	"feed.video_too_large": "הסרטון שלך לא פורסם בפיד כי גודלו עולה על 500 MB.",
-	"guild.bulk_create.emoji_limit": "הגעת למספר האמוג'י המקסימלי ({limit}).",
-	"guild.bulk_create.sticker_limit": "הגעת למספר המדבקות המקסימלי ({limit}).",
 	"guild.bulk_create.unknown_error": "שגיאה לא ידועה.",
 	"guild.default_category_text": "ערוצי טקסט",
 	"guild.default_category_voice": "ערוצים קוליים",

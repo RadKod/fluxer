@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Valitse käyttäjänimesi päivittämällä sovellus tai käyttämällä verkko- tai työpöytäsovellusta.",
 	"account.communication_disabled": "Viestintä on poistettu käytöstä.",
 	"account.email_verification_required": "Tämä toiminto vaatii sähköpostiosoitteesi vahvistamisen.",
 	"account.guild_verification_required": "Yhteisön vahvistus vaaditaan.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Tilisi on liian uusi lähettääksesi viestejä tässä yhteisössä.",
 	"account.trusted_domains_wildcard_conflict": "Jokerimerkkiä (*) ei voi yhdistää yksittäisiin verkkotunnuksiin.",
 	"account.unauthorized": "Ei valtuutettu.",
+	"account.username_selection_required": "Valitse käyttäjänimesi päivittämällä sovellus tai käyttämällä verkko- tai työpöytäsovellusta.",
 	"admin_and_system.acls_must_be_non_empty": "ACL:t eivät saa olla tyhjiä.",
 	"admin_and_system.admin_api_key_not_found": "Ylläpidon API-avainta ei löytynyt.",
 	"admin_and_system.deletion_failed": "Resurssia ei voitu poistaa. Yritä uudelleen.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Vastauksen validointi epäonnistui: {errors}.",
 	"admin_and_system.test_harness_disabled": "Testausympäristö on poistettu käytöstä.",
 	"admin_and_system.test_harness_forbidden": "Testausympäristö on kielletty.",
+	"admin_and_system.unknown_suspicious_flag": "Tuntematon epäilyttävä lippu.",
 	"admin_and_system.update_failed": "Resurssia ei voitu päivittää. Yritä uudelleen.",
 	"age_verification.already_verified": "Olet jo suorittanut iän vahvistuksen.",
 	"application_command.bot_unavailable": "Sovelluksen botti ei ole käytettävissä.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFK-kanavan on oltava äänikanava.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Kaikkien kanavien on kuuluttava tähän yhteisöön.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Animoidun yhteisöbannerin käyttö edellyttää ANIMATED_BANNER-ominaisuutta.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Animoitujen yhteisökuvakkeiden käyttö edellyttää ANIMATED_ICON-ominaisuutta.",
 	"channels_and_guilds.announcement_channel_required": "Tämä toiminto on käytettävissä vain tiedotekanavilla.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Botit eivät voi luoda yhteisöjä.",
 	"channels_and_guilds.cannot_execute_on_dm": "Tätä toimintoa ei voi suorittaa suoraviestikeskustelussa.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Puhelinvahvistus vaaditaan.",
 	"premium_and_plans.animated_avatars_require_premium": "Animoidut avatarit vaativat Plusin.",
 	"premium_and_plans.banners_require_premium": "Bannerit vaativat Plusin.",
+	"premium_and_plans.name_styles_require_premium": "Nimityylit vaativat Plusin.",
+	"premium_and_plans.profile_themes_require_premium": "Profiiliteemat vaativat Plusin.",
 	"premium_and_plans.bio_requires_premium_for_length": "Yli {maxLength} merkin pituinen esittelyteksti vaatii Plusin.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Et voi lunastaa {premium_tier_name}-pakettia, kun sinulla on Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Sinulla on jo tämä esine.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Ilmainen Plus-kokeilu ei ole juuri nyt saatavilla.",
 	"premium_and_plans.visionary_required_for_discriminator": "Tämän nelinumeroisen tunnisteen käyttö vaatii elinikäisen Visionary-jäsenyyden.",
 	"rate_limits.accent_color_changed_too_often": "Olet vaihtanut korostusväriäsi liian usein viime aikoina. Yritä uudelleen {minutes, plural, one {# minuutin} other {# minuutin}} kuluttua.",
+	"rate_limits.name_style_changed_too_often": "Olet vaihtanut nimityyliäsi liian usein viime aikoina. Yritä uudelleen {minutes, plural, one {# minuutin} other {# minuutin}} kuluttua.",
+	"rate_limits.theme_colors_changed_too_often": "Olet vaihtanut profiiliteemaasi liian usein viime aikoina. Yritä uudelleen {minutes, plural, one {# minuutin} other {# minuutin}} kuluttua.",
 	"rate_limits.avatar_changed_too_often": "Olet vaihtanut profiilikuvaasi liian usein viime aikoina. Yritä uudelleen {minutes, plural, one {# minuutin} other {# minuutin}} kuluttua.",
 	"rate_limits.banner_changed_too_often": "Olet vaihtanut banneriasi liian usein viime aikoina. Yritä uudelleen {minutes, plural, one {# minuutin} other {# minuutin}} kuluttua.",
 	"rate_limits.bio_changed_too_often": "Olet muuttanut esittelytekstiäsi liian usein viime aikoina. Yritä uudelleen {minutes, plural, one {# minuutin} other {# minuutin}} kuluttua.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Näyttönimi ei voi olla \"everyone\" tai \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Globaalin nimen on oltava {min}–{max} merkkiä pitkä.",
 	"usernames_and_tags.global_name_reserved_value": "Globaali nimi ei voi olla \"everyone\" tai \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Nämä nimen värit ovat liian tummia luettaviksi tummalla taustalla. Valitse vaaleampi väri.",
 	"usernames_and_tags.tag_already_taken": "Tämä tunniste on jo käytössä.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Tunnisteet ovat käytettävissä vain, kun ihmiset kirjautuvat sähköpostilla.",
 	"usernames_and_tags.too_many_users_with_this_username": "Tällä käyttäjänimellä on liian monta käyttäjää.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Tämä webhook-palvelu ei voi julkaista foorumi- tai mediakanavalle ilman kenttää `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` ja `applied_tags` toimivat vain foorumi- ja mediakanavilla.",
 	"webhooks.unknown_webhook": "Tuntematon webhook.",
-	"webhooks.webhook_name_length_invalid": "Webhookin nimen on oltava {min}–{max} merkkiä pitkä.",
-	"admin_and_system.unknown_suspicious_flag": "Tuntematon epäilyttävä lippu."
+	"webhooks.webhook_name_length_invalid": "Webhookin nimen on oltava {min}–{max} merkkiä pitkä."
 }

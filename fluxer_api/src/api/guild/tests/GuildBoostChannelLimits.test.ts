@@ -1,10 +1,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {createTestAccount, type TestAccount} from '@app/api/auth/tests/AuthTestUtils';
-import {createChannelID, createGuildID} from '@app/api/BrandedTypes';
+import {createChannelID, createGuildID, createUserID} from '@app/api/BrandedTypes';
+import {ChannelRepository} from '@app/api/channel/ChannelRepository';
 import {setupTestGuildWithMembers} from '@app/api/channel/tests/ChannelTestUtils';
-import {createChannel, createGuild} from '@app/api/guild/tests/GuildTestUtils';
-import {getChannelRepository, getLimitConfigService} from '@app/api/middleware/ServiceSingletons';
+import {GuildResourceWriteGuardRepository} from '@app/api/guild/capacity/GuildResourceWriteGuardRepository';
+import {ChannelOperationsService} from '@app/api/guild/services/channel/ChannelOperationsService';
+import {createChannel, createGuild, updateChannelPositions} from '@app/api/guild/tests/GuildTestUtils';
+import {createRequestCache} from '@app/api/middleware/RequestCacheMiddleware';
+import {getGatewayService, getSnowflakeService} from '@app/api/middleware/ServiceRegistry';
+import {
+	getCacheService,
+	getChannelRepository,
+	getGuildAuditLogService,
+	getGuildRepository,
+	getLimitConfigService,
+	getUserCacheService,
+	getUserRepository,
+} from '@app/api/middleware/ServiceSingletons';
 import {type ApiTestHarness, createApiTestHarness} from '@app/api/test/ApiTestHarness';
 import {NoopGatewayService} from '@app/api/test/NoopGatewayService';
 import {createBuilder} from '@app/api/test/TestRequestBuilder';
@@ -217,29 +230,119 @@ describe('Guild channel limit scope', () => {
 		expect(after.map((channel) => channel.toRow())).toEqual(before.map((channel) => channel.toRow()));
 	});
 
-	test('concurrent_last_slot_currently_allows_two_creates', async () => {
+	test('concurrent_last_slot_accepts_only_one_create', async () => {
 		setOperatorLimit(600);
 		await setFeatures([GuildFeatures.MORE_EMOJI]);
 		await seedChannels(599);
-		let releaseCounts!: () => void;
-		const bothCountsRead = new Promise<void>((resolve) => {
-			releaseCounts = resolve;
-		});
-		let reads = 0;
-		vi.spyOn(NoopGatewayService.prototype, 'getChannelCount').mockImplementation(async ({guildId}) => {
-			const count = (await getChannelRepository().listGuildChannels(guildId, 'complete')).length;
-			if (++reads === 2) releaseCounts();
-			await bothCountsRead;
-			return count;
-		});
-		// Characterize the existing read/write race; guild scope does not reserve the last slot.
-		const results = await Promise.all([
+		const results = await Promise.allSettled([
 			createChannel(harness, owner.token, guildId, 'concurrent-one'),
 			createChannel(harness, owner.token, guildId, 'concurrent-two'),
 		]);
-		expect(results[0].id).not.toBe(results[1].id);
+		expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+		expect(results.filter((result) => result.status === 'rejected')).toHaveLength(1);
 		expect(await getChannelRepository().listGuildChannels(createGuildID(BigInt(guildId)), 'complete')).toHaveLength(
-			601,
+			600,
+		);
+	});
+
+	test('stale_gateway_counter_cannot_admit_a_channel', async () => {
+		await seedChannels(500);
+		vi.spyOn(NoopGatewayService.prototype, 'getChannelCount').mockResolvedValue(0);
+		await expectLimitRejected();
+	});
+	test.each(['locked', 'list', 'sanitize'] as const)(
+		'does not acquire resource capacity for %s without a category move',
+		async (path) => {
+			const channels = await getChannelRepository().listGuildChannels(createGuildID(BigInt(guildId)), 'complete');
+			const target = channels.find((channel) => channel.type === ChannelTypes.GUILD_TEXT)!;
+			const acquire = vi.spyOn(GuildResourceWriteGuardRepository.prototype, 'acquire');
+			const operations = new ChannelOperationsService(
+				getChannelRepository(),
+				getGuildRepository(),
+				getUserCacheService(),
+				getGatewayService(),
+				getCacheService(),
+				getSnowflakeService(),
+				getGuildAuditLogService(),
+				getLimitConfigService(),
+				getUserRepository(),
+			);
+			const params = {
+				guildId: createGuildID(BigInt(guildId)),
+				userId: createUserID(BigInt(owner.userId)),
+				requestCache: createRequestCache(),
+			};
+			if (path === 'locked') {
+				await operations.updateChannelPositionsLocked({
+					...params,
+					operation: {channelId: target.id, parentId: undefined, precedingSiblingId: null},
+				});
+			} else if (path === 'list') {
+				await updateChannelPositions(harness, owner.token, guildId, [{id: target.id.toString(), position: 0}]);
+			} else {
+				await getChannelRepository().upsert({...target.toRow(), name: 'Needs Normalization'});
+				await operations.sanitizeTextChannelNames(params);
+				expect((await getChannelRepository().findUnique(target.id))?.name).toBe('needs-normalization');
+			}
+			expect(acquire).not.toHaveBeenCalled();
+		},
+	);
+
+	test('category moves hold capacity only for the authoritative count and writes', async () => {
+		const category = await createChannel(harness, owner.token, guildId, 'Destination', ChannelTypes.GUILD_CATEGORY);
+		const target = await createChannel(harness, owner.token, guildId, 'Moving');
+		let held = false;
+		const acquireImpl = GuildResourceWriteGuardRepository.prototype.acquire;
+		const acquire = vi.spyOn(GuildResourceWriteGuardRepository.prototype, 'acquire').mockImplementation(async function (
+			this: GuildResourceWriteGuardRepository,
+			...args
+		) {
+			held = await acquireImpl.apply(this, args);
+			return held;
+		});
+		const releaseImpl = GuildResourceWriteGuardRepository.prototype.release;
+		vi.spyOn(GuildResourceWriteGuardRepository.prototype, 'release').mockImplementation(async function (
+			this: GuildResourceWriteGuardRepository,
+			...args
+		) {
+			const result = await releaseImpl.apply(this, args);
+			held = false;
+			return result;
+		});
+		const repository = getChannelRepository();
+		const list = ChannelRepository.prototype.listGuildChannels;
+		let guardedCounts = 0;
+		vi.spyOn(ChannelRepository.prototype, 'listGuildChannels').mockImplementation(async function (
+			this: ChannelRepository,
+			...args
+		) {
+			if (args[1] === 'complete') {
+				expect(held).toBe(true);
+				guardedCounts++;
+			}
+			return list.apply(this, args);
+		});
+		const upsert = ChannelRepository.prototype.upsert;
+		vi.spyOn(ChannelRepository.prototype, 'upsert').mockImplementation(async function (
+			this: ChannelRepository,
+			...args
+		) {
+			expect(held).toBe(true);
+			return upsert.apply(this, args);
+		});
+		const dispatch = NoopGatewayService.prototype.dispatchGuild;
+		vi.spyOn(NoopGatewayService.prototype, 'dispatchGuild').mockImplementation(async function (
+			this: NoopGatewayService,
+			...args
+		) {
+			expect(held).toBe(false);
+			return dispatch.apply(this, args);
+		});
+		await updateChannelPositions(harness, owner.token, guildId, [{id: target.id, parent_id: category.id}]);
+		expect(acquire).toHaveBeenCalledTimes(1);
+		expect(guardedCounts).toBe(1);
+		expect((await repository.findUnique(createChannelID(BigInt(target.id))))?.parentId).toBe(
+			createChannelID(BigInt(category.id)),
 		);
 	});
 });

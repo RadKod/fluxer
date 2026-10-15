@@ -14,8 +14,6 @@
 	"feed.video_gone": "Dit opslag i feedet blev fjernet, fordi videoen ikke længere er tilgængelig.",
 	"feed.video_rejected": "Din video bestod ikke vores indholdskontrol og vises derfor ikke i feedet.",
 	"feed.video_too_large": "Din video blev ikke offentliggjort i feedet, fordi den er større end 500 MB.",
-	"guild.bulk_create.emoji_limit": "Maksimalt antal emoji nået ({limit}).",
-	"guild.bulk_create.sticker_limit": "Maksimalt antal klistermærker nået ({limit}).",
 	"guild.bulk_create.unknown_error": "Ukendt fejl.",
 	"guild.default_category_text": "Tekstkanaler",
 	"guild.default_category_voice": "Talekanaler",

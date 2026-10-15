@@ -18,8 +18,6 @@ const CONTENT_I18N_PL_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Twój wpis został usunięty z aktualności, ponieważ jego film nie jest już dostępny.",
 	"feed.video_rejected": "Twój film nie przeszedł naszych kontroli treści, więc nie jest wyświetlany w aktualnościach.",
 	"feed.video_too_large": "Twój film nie został opublikowany w aktualnościach, ponieważ jest większy niż 500 MB.",
-	"guild.bulk_create.emoji_limit": "Osiągnięto maksymalną liczbę emoji ({limit}).",
-	"guild.bulk_create.sticker_limit": "Osiągnięto maksymalną liczbę naklejek ({limit}).",
 	"guild.bulk_create.unknown_error": "Wystąpił nieznany błąd.",
 	"guild.default_category_text": "Kanały tekstowe",
 	"guild.default_category_voice": "Kanały głosowe",

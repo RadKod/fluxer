@@ -18,8 +18,6 @@ const CONTENT_I18N_SV_SE_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Ditt inlägg i flödet togs bort eftersom videon inte längre är tillgänglig.",
 	"feed.video_rejected": "Din video klarade inte våra innehållskontroller och visas därför inte i flödet.",
 	"feed.video_too_large": "Din video publicerades inte i flödet eftersom den är större än 500 MB.",
-	"guild.bulk_create.emoji_limit": "Maximalt antal emojis nått ({limit}).",
-	"guild.bulk_create.sticker_limit": "Maximalt antal klistermärken nått ({limit}).",
 	"guild.bulk_create.unknown_error": "Okänt fel.",
 	"guild.default_category_text": "Textkanaler",
 	"guild.default_category_voice": "Röstkanaler",

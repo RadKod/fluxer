@@ -685,3 +685,23 @@
 		color: var(--text-tertiary);
 	}
 }
+
+/* Micup: in the coal and dark themes the settings window reads like the app shell: the tab list is the side panel with
+   a hairline edge, tabs hover with a 5% overlay and the selected one takes the 8% overlay with ink text, and the content
+   is the chat body. The content re-scopes --background-secondary so its sticky header and every child painted with it
+   follow; raised boxes inside keep the window's step-up (--background-secondary-alt). */
+:global(html:is(.theme-coal, .theme-dark)) .desktopSidebar {
+	--settings-border-color: var(--border-color);
+	--settings-hover-background: var(--background-modifier-hover);
+	--settings-sidebar-selected-background: var(--background-modifier-selected);
+	--settings-selected-color: var(--text-primary);
+	background: var(--side-panel-background);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) :is(.desktopContent, .desktopHeader) {
+	--background-secondary: var(--background-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .desktopHeader {
+	border-bottom-color: var(--border-color);
+}

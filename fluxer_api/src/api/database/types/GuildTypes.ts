@@ -16,6 +16,22 @@ import type {MentionReplyPreference} from '@fluxer/constants/src/UserConstants';
 
 type Nullish<T> = T | null;
 
+export interface GuildResourceWriteGuardRow {
+	guild_id: GuildID;
+	owner: string;
+	operation_id: string;
+	resource_kind: string;
+	acquired_at: Date;
+}
+
+export const GUILD_RESOURCE_WRITE_GUARD_COLUMNS = [
+	'guild_id',
+	'owner',
+	'operation_id',
+	'resource_kind',
+	'acquired_at',
+] as const satisfies ReadonlyArray<keyof GuildResourceWriteGuardRow>;
+
 export interface GuildRow {
 	guild_id: GuildID;
 	owner_id: UserID;
@@ -174,6 +190,8 @@ export interface GuildRoleRow {
 	position: number;
 	hoist_position: Nullish<number>;
 	color: number;
+	color_secondary?: Nullish<number>;
+	icon_emoji_id?: Nullish<EmojiID>;
 	icon_hash: Nullish<string>;
 	unicode_emoji: Nullish<string>;
 	hoist: boolean;
@@ -189,6 +207,8 @@ export const GUILD_ROLE_COLUMNS = [
 	'position',
 	'hoist_position',
 	'color',
+	'color_secondary',
+	'icon_emoji_id',
 	'icon_hash',
 	'unicode_emoji',
 	'hoist',

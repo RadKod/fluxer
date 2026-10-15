@@ -46,6 +46,7 @@ interface ProcessAttachmentParams {
 	index: number;
 	uploadUserId: UserID;
 	uploadChannelId?: ChannelID;
+	uploadedAttachmentSizes?: ReadonlyMap<string, number>;
 	channel?: Channel;
 	guild?: GuildResponse | null;
 	member?: GuildMemberResponse | null;
@@ -83,6 +84,7 @@ export class AttachmentProcessingService {
 		attachments: Array<AttachmentToProcess>;
 		uploadUserId: UserID;
 		uploadChannelId?: ChannelID;
+		uploadedAttachmentSizes?: ReadonlyMap<string, number>;
 		channel?: Channel;
 		guild?: GuildResponse | null;
 		member?: GuildMemberResponse | null;
@@ -107,6 +109,7 @@ export class AttachmentProcessingService {
 						index,
 						uploadUserId: params.uploadUserId,
 						uploadChannelId: params.uploadChannelId,
+						uploadedAttachmentSizes: params.uploadedAttachmentSizes,
 						channel: params.channel,
 						guild: params.guild,
 						member: params.member,
@@ -193,17 +196,17 @@ export class AttachmentProcessingService {
 				{filename: attachment.filename},
 			);
 		}
-		const uploadedFile = await this.storageService.getObjectMetadata(
-			Config.s3.buckets.uploads,
-			attachment.upload_filename,
-		);
-		if (!uploadedFile) {
+		const uploadedSize =
+			params.uploadedAttachmentSizes?.get(attachment.upload_filename) ??
+			(await this.storageService.getObjectMetadata(Config.s3.buckets.uploads, attachment.upload_filename))
+				?.contentLength;
+		if (uploadedSize === undefined) {
 			throw InputValidationError.fromCode(`attachments.${index}.upload_filename`, ValidationErrorCodes.FILE_NOT_FOUND);
 		}
 		const attachmentId = createAttachmentID(await this.snowflakeService.generate());
 		const cdnKey = makeAttachmentCdnKey(message.channelId, attachmentId, attachment.filename);
 		let contentType = pendingUpload.content_type ?? getContentType(attachment.filename);
-		let size = BigInt(uploadedFile.contentLength);
+		let size = BigInt(uploadedSize);
 		const clientFlags =
 			(attachment.flags ?? 0) & (MessageAttachmentFlags.IS_SPOILER | MessageAttachmentFlags.CONTAINS_EXPLICIT_MEDIA);
 		let flags = clientFlags;

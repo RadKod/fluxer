@@ -7,6 +7,7 @@ import {HTTP_STATUS} from '@app/api/test/TestConstants';
 import {createBuilder} from '@app/api/test/TestRequestBuilder';
 import {AuditLogActionType} from '@fluxer/constants/src/AuditLogActionType';
 import {Permissions} from '@fluxer/constants/src/ChannelConstants';
+import {GuildFeatures} from '@fluxer/constants/src/GuildConstants';
 import type {GuildResponse} from '@fluxer/schema/src/domains/guild/GuildResponseSchemas';
 import {afterEach, beforeEach, describe, expect, test} from 'vitest';
 
@@ -41,8 +42,10 @@ const ROLE_SNAPSHOT_KEYS = [
 	'position',
 	'hoist_position',
 	'color',
+	'color_secondary',
 	'icon_hash',
 	'unicode_emoji',
+	'icon_emoji_id',
 	'hoist',
 	'mentionable',
 ];
@@ -110,8 +113,10 @@ describe('Guild audit log role writers', () => {
 			{key: 'position', new_value: 1},
 			{key: 'hoist_position', new_value: null},
 			{key: 'color', new_value: 0xe67e22},
+			{key: 'color_secondary', new_value: null},
 			{key: 'icon_hash', new_value: null},
 			{key: 'unicode_emoji', new_value: null},
+			{key: 'icon_emoji_id', new_value: null},
 			{key: 'hoist', new_value: false},
 			{key: 'mentionable', new_value: false},
 		]);
@@ -122,6 +127,30 @@ describe('Guild audit log role writers', () => {
 		await updateRole(harness, owner.token, guild.id, role.id, {name: 'Stable', color: 0x3498db});
 		const entries = await listEntries(harness, owner.token, guild.id, AuditLogActionType.ROLE_UPDATE);
 		expect(entries.filter((log) => log.target_id === role.id)).toEqual([]);
+	});
+
+	test('records appearance assignment and explicit clearing', async () => {
+		await createBuilder(harness, '')
+			.post(`/test/guilds/${guild.id}/features`)
+			.body({add_features: [GuildFeatures.BOOST_LEVEL_1, GuildFeatures.BOOST_LEVEL_2]})
+			.execute();
+		const role = await createRole(harness, owner.token, guild.id, {name: 'Appearance audit'});
+		const patch = (body: Record<string, unknown>) =>
+			createBuilder(harness, owner.token).patch(`/guilds/${guild.id}/roles/${role.id}`).body(body).execute();
+		await patch({unicode_emoji: '🎉', color_secondary: 123});
+		await patch({unicode_emoji: null, color_secondary: null});
+		const entries = (await listEntries(harness, owner.token, guild.id, AuditLogActionType.ROLE_UPDATE)).filter(
+			(entry) => entry.target_id === role.id,
+		);
+		expect(entries).toHaveLength(2);
+		expect(entries.flatMap((entry) => entry.changes ?? [])).toEqual(
+			expect.arrayContaining([
+				{key: 'unicode_emoji', old_value: null, new_value: '🎉'},
+				{key: 'unicode_emoji', old_value: '🎉', new_value: null},
+				{key: 'color_secondary', old_value: null, new_value: 123},
+				{key: 'color_secondary', old_value: 123, new_value: null},
+			]),
+		);
 	});
 
 	test('records the new role name on a rename', async () => {

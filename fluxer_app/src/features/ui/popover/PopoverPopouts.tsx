@@ -6,6 +6,7 @@ import {shouldDisableAutofocusOnMobile} from '@app/features/platform/utils/Autof
 import * as PopoutCommands from '@app/features/ui/commands/PopoutCommands';
 import {scopePortalHostToDocument, usePortalHost} from '@app/features/ui/overlay/PortalHostContext';
 import {type Popout, PopoutKeyContext, type PopoutReferenceRect} from '@app/features/ui/popover';
+import {getPopoutCloseDuration, getPopoutMotion, getPopoutTransformOrigin} from '@app/features/ui/popover/PopoutMotion';
 import {PopoutResizePositionContext} from '@app/features/ui/popover/PopoutResizePositionContext';
 import {getPopoutFocusManagerInsideElements} from '@app/features/ui/popover/PopoverFocusManagerUtils';
 import styles from '@app/features/ui/popover/PopoverPopout.module.css';
@@ -20,7 +21,7 @@ import {wasPointerDownInside} from '@app/lib/overlay/DismissGuard';
 import {FloatingFocusManager, useFloating, useMergeRefs, type VirtualElement} from '@floating-ui/react';
 import {LinguiContext} from '@lingui/react';
 import {clsx} from 'clsx';
-import {motion, type Transition} from 'framer-motion';
+import {motion} from 'framer-motion';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
 import {useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
@@ -34,8 +35,6 @@ type PopoutItemProps = Omit<Popout, 'key'> & {
 	onContentMouseEnter?: () => void;
 	onContentMouseLeave?: () => void;
 };
-
-type PopoutAnimationType = NonNullable<Popout['animationType']>;
 
 const FOCUSABLE_SELECTOR =
 	'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [contenteditable=""], [contenteditable="true"]';
@@ -103,48 +102,6 @@ const findInitialFocusTarget = (root: HTMLElement): HTMLElement | null => {
 	}
 	return null;
 };
-function getPopoutCloseDuration(animationType: PopoutAnimationType, prefersReducedMotion: boolean): number {
-	if (prefersReducedMotion || animationType === 'none') {
-		return 0;
-	}
-	return isProfileSlideAnimation(animationType) ? 140 : 250;
-}
-
-function isProfileSlideAnimation(animationType: PopoutAnimationType): boolean {
-	return animationType === 'profile-slide' || animationType === 'profile-slide-inverted';
-}
-
-function getPopoutMotion(
-	animationType: PopoutAnimationType,
-	shouldAnimate: boolean,
-	isOpen: boolean,
-): {
-	initial: false | Record<string, number>;
-	animate: Record<string, number>;
-	transition: Transition;
-} {
-	if (!shouldAnimate || animationType === 'none') {
-		return {
-			initial: false as const,
-			animate: {opacity: isOpen ? 1 : 0, x: 0, scale: 1},
-			transition: {duration: 0},
-		};
-	}
-	if (isProfileSlideAnimation(animationType)) {
-		const slideOffset = animationType === 'profile-slide-inverted' ? -10 : 10;
-		return {
-			initial: {opacity: 0, x: slideOffset},
-			animate: {opacity: isOpen ? 1 : 0, x: isOpen ? 0 : slideOffset},
-			transition: {duration: 0.14, ease: 'easeOut'},
-		};
-	}
-	return {
-		initial: {opacity: 0, scale: 0.98},
-		animate: {opacity: isOpen ? 1 : 0, scale: isOpen ? 1 : 0.98, x: 0},
-		transition: {duration: 0.25, ease: 'easeInOut'},
-	};
-}
-
 const isTextEntryElement = (element: HTMLElement): boolean => {
 	const ownerWindow = element.ownerDocument.defaultView;
 	if (
@@ -429,6 +386,7 @@ const PopoutItem: React.FC<PopoutItemProps> = observer(
 								...style,
 								zIndex: zIndexBoost != null ? 1000 + zIndexBoost : undefined,
 								...transitionStyles,
+								transformOrigin: getPopoutTransformOrigin(state.placement),
 								visibility: state.isReady && hasUsableReference ? 'visible' : 'hidden',
 							}}
 							initial={popoutMotion.initial}

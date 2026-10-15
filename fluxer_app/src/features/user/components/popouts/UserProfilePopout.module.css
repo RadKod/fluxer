@@ -32,6 +32,12 @@
 	background-color: var(--background-primary);
 }
 
+/* Micup: matches the raised profile card in the coal and dark themes. */
+:global(html:is(.theme-coal, .theme-dark)) .loadingContainer {
+	border-radius: var(--radius-xl);
+	background-color: var(--background-secondary-alt);
+}
+
 .profileCustomStatus {
 	display: flex;
 	align-items: center;

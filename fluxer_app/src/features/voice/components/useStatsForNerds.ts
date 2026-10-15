@@ -12,12 +12,14 @@ import MediaEngine, {
 import ScreenShareCodecNegotiation, {
 	getScreenShareCodecPreferenceOrder,
 } from '@app/features/voice/engine/ScreenShareCodecNegotiation';
-import {getPublishedScreenShareMaxBitrateBps} from '@app/features/voice/engine/voice_screen_share_manager/shared';
+import {
+	getPublishedScreenShareMaxBitrateBps,
+	resolveConfiguredScreenShareTarget,
+} from '@app/features/voice/engine/voice_screen_share_manager/shared';
+import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShareSource';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import {getNativeAudioCaptureDiagnosticState} from '@app/features/voice/utils/NativeAudioCaptureBridge';
 import {readVoiceInputDiagnostics} from '@app/features/voice/utils/noise_suppression/NoiseSuppressionRuntime';
-import {getScreenShareBitrateBps, resolveStreamingModeSettings} from '@app/features/voice/utils/ScreenShareOptions';
-import {hasHigherVideoQuality} from '@app/features/voice/utils/VideoQualityEntitlement';
 import {
 	buildVoiceStatsForNerdsPresentation,
 	collectScreenShareAudioPublicationDiagnostics,
@@ -161,11 +163,9 @@ export function useStatsForNerds({enabled = true}: UseStatsForNerdsOptions = {})
 			clearInterval(id);
 		};
 	}, [enabled]);
-	const effectiveScreenShareSettings = resolveStreamingModeSettings(
-		VoiceSettings.getStreamingMode(),
-		VoiceSettings.getScreenshareResolution(),
-		VoiceSettings.getVideoFrameRate(),
-		hasHigherVideoQuality(),
+	const effectiveScreenShareSettings = resolveConfiguredScreenShareTarget(
+		ActiveScreenShareSource.getShareContext() ?? 'display',
+		ActiveScreenShareSource.getSourceDimensions(),
 	);
 	const localParticipant = MediaEngine.room?.localParticipant ?? null;
 	const voicePresentation = buildVoiceStatsForNerdsPresentation({
@@ -200,9 +200,7 @@ export function useStatsForNerds({enabled = true}: UseStatsForNerdsOptions = {})
 			encoderMode: VoiceSettings.getScreenShareEncoderMode(),
 			scalabilityMode: VoiceSettings.getScreenShareScalabilityMode(),
 			maxBitrateMbps:
-				(getPublishedScreenShareMaxBitrateBps(localParticipant) ??
-					getScreenShareBitrateBps(effectiveScreenShareSettings.resolution, effectiveScreenShareSettings.frameRate)) /
-				1000000,
+				(getPublishedScreenShareMaxBitrateBps(localParticipant) ?? effectiveScreenShareSettings.maxBitrate) / 1000000,
 			audioSourceMode: VoiceSettings.getScreenShareAudioSourceMode(),
 			audioIncludeSources: VoiceSettings.getScreenShareAudioIncludeSources(),
 			audioExcludeSources: VoiceSettings.getScreenShareAudioExcludeSources(),

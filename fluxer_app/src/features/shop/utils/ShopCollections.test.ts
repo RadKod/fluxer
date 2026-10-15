@@ -51,7 +51,7 @@ describe('buildShopCollections', () => {
 	});
 	it('never promotes bundle-only or hidden items into individual cards', () => {
 		const visible = item('visible');
-		const hidden = item('hidden');
+		const hidden = item('hidden', 'nameplate');
 		expect(
 			buildShopCollections([visible], [bundle('first', [hidden])], 'all').map((group) =>
 				group.entries.map((entry) => entry.sku),
@@ -106,6 +106,18 @@ describe('buildShopCollections', () => {
 		]);
 		expect(buildShopCollections([plate, ultra, effect], bundles, 'nameplate').map((group) => group.id)).toEqual([
 			'bundle:regular',
+		]);
+	});
+	it('puts sets whose ultra is sold only in the bundle first', () => {
+		const plate = item('plate', 'nameplate');
+		const bundleOnlyUltra = item('bundle-only-ultra');
+		const bundlePlate = item('bundle-plate', 'nameplate');
+		const bundles = [bundle('regular', [plate]), bundle('wings', [bundleOnlyUltra, bundlePlate])];
+		expect(
+			buildShopCollections([plate], bundles, 'all').map((group) => [group.id, group.entries.map((entry) => entry.sku)]),
+		).toEqual([
+			['bundle:wings', ['bundle:wings']],
+			['bundle:regular', ['bundle:regular', 'cosmetic:plate']],
 		]);
 	});
 	it('keeps standalone items in catalog order and emits no empty fallback', () => {

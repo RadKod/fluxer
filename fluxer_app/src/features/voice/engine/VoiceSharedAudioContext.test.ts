@@ -93,4 +93,25 @@ describe('shared voice AudioContext between calls', () => {
 		shared.suspendSharedVoiceAudioContext();
 		expect(FakeVoiceAudioContext.created).toHaveLength(0);
 	});
+
+	it('leases share one context and release independently without suspending an active call', () => {
+		const api = shared as typeof shared & {
+			acquireSharedVoiceAudioContext?: () => {context: AudioContext; release: () => void} | null;
+			getSharedVoiceAudioContextLeaseCount?: () => number;
+		};
+		const first = api.acquireSharedVoiceAudioContext?.();
+		const second = api.acquireSharedVoiceAudioContext?.();
+		expect(first).toBeTruthy();
+		expect(second?.context).toBe(first?.context);
+		expect(api.getSharedVoiceAudioContextLeaseCount?.()).toBe(2);
+		first?.release();
+		first?.release();
+		expect(api.getSharedVoiceAudioContextLeaseCount?.()).toBe(1);
+		second?.release();
+		expect(api.getSharedVoiceAudioContextLeaseCount?.()).toBe(0);
+		expect(FakeVoiceAudioContext.created).toHaveLength(1);
+		expect(FakeVoiceAudioContext.created[0].suspend).not.toHaveBeenCalled();
+		shared.suspendSharedVoiceAudioContext();
+		expect(FakeVoiceAudioContext.created[0].state).toBe('suspended');
+	});
 });

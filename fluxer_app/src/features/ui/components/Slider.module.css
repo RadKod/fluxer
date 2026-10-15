@@ -323,3 +323,33 @@
 		border-color: CanvasText;
 	}
 }
+
+/* Micup: coal and dark slider. Edge-strong track, solid signal fill, white knob; a signal ring on keyboard focus. */
+:global(html:is(.theme-coal, .theme-dark)) .track {
+	background-color: var(--background-modifier-accent-focus);
+	box-shadow: none;
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .barFill,
+:global(html:is(.theme-coal, .theme-dark)) .vertical .barFill {
+	background: var(--accent-signal);
+	box-shadow: none;
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .grabber {
+	background: var(--brand-secondary);
+	border-color: var(--brand-secondary);
+	transition:
+		border-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		box-shadow var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		scale var(--duration-press, 100ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .slider:not([data-disabled]) .sliderControl:hover .grabber {
+	border-color: var(--brand-secondary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .grabber:has(:focus-visible) {
+	outline: 0.125rem solid var(--focus-primary);
+	outline-offset: 0.125rem;
+}

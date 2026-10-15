@@ -4,7 +4,10 @@ import type {ChannelID, UserID} from '@app/api/BrandedTypes';
 import {createAttachmentID, createChannelID, createMemeID, createMessageID} from '@app/api/BrandedTypes';
 import {Config} from '@app/api/Config';
 import type {IChannelRepositoryAggregate} from '@app/api/channel/repositories/IChannelRepositoryAggregate';
-import {makeAttachmentCdnKey} from '@app/api/channel/services/message/MessageHelpers';
+import {
+	assertAttachmentFileSizesWithinLimit,
+	makeAttachmentCdnKey,
+} from '@app/api/channel/services/message/MessageHelpers';
 import type {MessageAttachment} from '@app/api/database/types/MessageTypes';
 import type {IFavoriteMemeRepository} from '@app/api/favorite_meme/IFavoriteMemeRepository';
 import type {IMediaService} from '@app/api/infrastructure/IMediaService';
@@ -64,18 +67,25 @@ export class MessageOperationsHelpers {
 		user,
 		channelId,
 		favoriteMemeId,
+		maxFileSize,
 	}: {
 		user: User;
 		channelId: ChannelID;
 		favoriteMemeId: bigint;
+		maxFileSize: number;
 	}): Promise<MessageAttachment> {
 		const memeId = createMemeID(favoriteMemeId);
 		const favoriteMeme = await this.deps.favoriteMemeRepository.findById(user.id, memeId);
-		if (!favoriteMeme) {
+		if (!favoriteMeme || favoriteMeme.userId !== user.id) {
 			throw InputValidationError.fromCode('favorite_meme_id', ValidationErrorCodes.FAVORITE_MEME_NOT_FOUND);
 		}
-		const memeAttachmentId = createAttachmentID(await this.deps.snowflakeService.generate());
 		const sourceKey = favoriteMeme.storageKey;
+		const metadata = await this.deps.storageService.getObjectMetadata(Config.s3.buckets.cdn, sourceKey);
+		if (!metadata) {
+			throw InputValidationError.fromCode('favorite_meme_id', ValidationErrorCodes.FAVORITE_MEME_NOT_FOUND);
+		}
+		assertAttachmentFileSizesWithinLimit([metadata.contentLength], maxFileSize);
+		const memeAttachmentId = createAttachmentID(await this.deps.snowflakeService.generate());
 		const destKey = makeAttachmentCdnKey(channelId, memeAttachmentId, favoriteMeme.filename);
 		try {
 			await this.deps.storageService.copyObject({
@@ -96,22 +106,22 @@ export class MessageOperationsHelpers {
 			favoriteMeme.contentType !== 'image/gif' &&
 			favoriteMeme.contentType !== 'image/apng' &&
 			ANIMATION_PROBE_CONTENT_TYPES.has(favoriteMeme.contentType);
-		const metadata =
+		const mediaMetadata =
 			needsAnimationProbe || favoriteMeme.placeholder == null
 				? await this.probeFavoriteMemeMetadata(favoriteMeme)
 				: null;
-		const placeholder = favoriteMeme.placeholder ?? metadata?.placeholder ?? null;
+		const placeholder = favoriteMeme.placeholder ?? mediaMetadata?.placeholder ?? null;
 		if (placeholder != null && favoriteMeme.placeholder == null) {
 			await this.repairFavoriteMemePlaceholder(favoriteMeme, placeholder);
 		}
 		let flags = 0;
-		if (this.isFavoriteMemeAnimated(favoriteMeme, metadata)) {
+		if (this.isFavoriteMemeAnimated(favoriteMeme, mediaMetadata)) {
 			flags |= MessageAttachmentFlags.IS_ANIMATED;
 		}
 		return {
 			attachment_id: memeAttachmentId,
 			filename: favoriteMeme.filename,
-			size: favoriteMeme.size,
+			size: BigInt(metadata.contentLength),
 			title: null,
 			description: favoriteMeme.altText,
 			width: favoriteMeme.width,

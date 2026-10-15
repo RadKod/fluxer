@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Chcete-li si zvolit uživatelské jméno, aktualizujte aplikaci nebo použijte webovou či desktopovou aplikaci.",
 	"account.communication_disabled": "Komunikace je zakázána.",
 	"account.email_verification_required": "Pro tuto akci je vyžadováno ověření e-mailu.",
 	"account.guild_verification_required": "Vyžaduje se ověření komunity.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Váš účet je příliš nový na odesílání zpráv v této komunitě.",
 	"account.trusted_domains_wildcard_conflict": "Zástupný znak (*) nelze kombinovat s konkrétními doménami.",
 	"account.unauthorized": "Nemáte oprávnění.",
+	"account.username_selection_required": "Chcete-li si zvolit uživatelské jméno, aktualizujte aplikaci nebo použijte webovou či desktopovou aplikaci.",
 	"admin_and_system.acls_must_be_non_empty": "Seznamy řízení přístupu (ACL) nesmějí být prázdné.",
 	"admin_and_system.admin_api_key_not_found": "Klíč API správce se nenašel.",
 	"admin_and_system.deletion_failed": "Nepodařilo se odstranit zdroj. Zkuste to znovu.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Ověření odpovědi selhalo: {errors}.",
 	"admin_and_system.test_harness_disabled": "Testovací prostředí je vypnuté.",
 	"admin_and_system.test_harness_forbidden": "Přístup k testovacímu prostředí je zakázán.",
+	"admin_and_system.unknown_suspicious_flag": "Neznámý příznak podezřelé aktivity.",
 	"admin_and_system.update_failed": "Nepodařilo se aktualizovat zdroj. Zkuste to znovu.",
 	"age_verification.already_verified": "Ověření věku už bylo dokončeno.",
 	"application_command.bot_unavailable": "Bot aplikace není dostupný.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFK kanál musí být hlasový kanál.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Všechny kanály musí být v této komunitě.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Animovaný banner komunity vyžaduje funkci ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Animované ikony komunity vyžadují funkci ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Tato akce je dostupná jen v oznamovacích kanálech.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Boti nemohou vytvářet komunity.",
 	"channels_and_guilds.cannot_execute_on_dm": "Tuto akci nelze provést v soukromé konverzaci.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Je vyžadováno ověření telefonu.",
 	"premium_and_plans.animated_avatars_require_premium": "Animované avatary vyžadují tarif Micup Plus.",
 	"premium_and_plans.banners_require_premium": "Bannery vyžadují tarif Micup Plus.",
+	"premium_and_plans.name_styles_require_premium": "Styly jména vyžadují tarif Micup Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Motivy profilu vyžadují tarif Micup Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Bio delší než {maxLength} znaků vyžaduje tarif Micup Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Pokud máte tarif Visionary, nemůžete uplatnit {premium_tier_name}.",
 	"premium_and_plans.cosmetic_already_owned": "Tuto položku už máte.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Bezplatná zkušební verze Plus teď není k dispozici.",
 	"premium_and_plans.visionary_required_for_discriminator": "Pro použití tohoto čtyřmístného identifikátoru musíte mít doživotní tarif Visionary.",
 	"rate_limits.accent_color_changed_too_often": "V poslední době jste měnili svou akcentní barvu příliš často. Zkuste to znovu za {minutes, plural, one {# minutu} few {# minuty} many {# minuty} other {# minut}}.",
+	"rate_limits.name_style_changed_too_often": "V poslední době jste měnili styl svého jména příliš často. Zkuste to znovu za {minutes, plural, one {# minutu} few {# minuty} many {# minuty} other {# minut}}.",
+	"rate_limits.theme_colors_changed_too_often": "V poslední době jste měnili motiv svého profilu příliš často. Zkuste to znovu za {minutes, plural, one {# minutu} few {# minuty} many {# minuty} other {# minut}}.",
 	"rate_limits.avatar_changed_too_often": "V poslední době jste měnili svůj avatar příliš často. Zkuste to znovu za {minutes, plural, one {# minutu} few {# minuty} many {# minuty} other {# minut}}.",
 	"rate_limits.banner_changed_too_often": "V poslední době jste měnili svůj banner příliš často. Zkuste to znovu za {minutes, plural, one {# minutu} few {# minuty} many {# minuty} other {# minut}}.",
 	"rate_limits.bio_changed_too_often": "V poslední době jste měnili své bio příliš často. Zkuste to znovu za {minutes, plural, one {# minutu} few {# minuty} many {# minuty} other {# minut}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Zobrazované jméno nemůže být \"everyone\" ani \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Globální jméno musí být dlouhé {min} až {max} znaků.",
 	"usernames_and_tags.global_name_reserved_value": "Globální jméno nemůže být \"everyone\" ani \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Tyto barvy jména jsou na tmavém pozadí příliš tmavé a špatně čitelné. Zvolte světlejší barvu.",
 	"usernames_and_tags.tag_already_taken": "Tento tag je již obsazený.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Štítky jsou k dispozici jen tehdy, když se lidé přihlašují e-mailem.",
 	"usernames_and_tags.too_many_users_with_this_username": "Toto uživatelské jméno používá příliš mnoho uživatelů.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Tato služba webhooků nemůže bez `thread_id` publikovat do kanálu fóra ani médií.",
 	"webhooks.thread_name_requires_forum": "`thread_name` a `applied_tags` fungují jen v kanálech fóra a médií.",
 	"webhooks.unknown_webhook": "Neznámý webhook.",
-	"webhooks.webhook_name_length_invalid": "Název webhooku musí být dlouhý {min} až {max} znaků.",
-	"admin_and_system.unknown_suspicious_flag": "Neznámý příznak podezřelé aktivity."
+	"webhooks.webhook_name_length_invalid": "Název webhooku musí být dlouhý {min} až {max} znaků."
 }

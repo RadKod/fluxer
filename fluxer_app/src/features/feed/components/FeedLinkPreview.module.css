@@ -43,6 +43,17 @@
 	}
 }
 
+/* Micup: the card recipe's faint top light and, on hover, its stronger edge in the coal and dark themes. */
+:global(html:is(.theme-coal, .theme-dark)) .card {
+	box-shadow: inset 0 0.0625rem 0 var(--surface-highlight);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(html:is(.theme-coal, .theme-dark)) .card:hover {
+		border-color: var(--background-modifier-accent-focus);
+	}
+}
+
 /* 0.99, not the buttons' 0.97: the card is as wide as the post text. */
 .card:active {
 	transform: scale(0.99);

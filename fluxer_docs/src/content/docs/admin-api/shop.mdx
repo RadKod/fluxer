@@ -34,10 +34,13 @@ Every write that changes a price, a campaign, the member discount or the rate is
 | payriff_configured<sup>1</sup> | boolean | Whether the deployment has a Payriff configuration |
 | visionary_on_sale | boolean | Whether Visionary is shown and sold, or hidden |
 | visionary_reward_item_ids | array[snowflake] | The items delivered and worn with every Visionary number |
+| early_plus_badge_id | ?snowflake | The catalog badge that paid premium and Visionary orders get while Early Plus is open |
+| early_plus_open | boolean | Whether paid premium and Visionary orders get the Early Plus badge |
+| early_plus_opened_once | boolean | Whether Early Plus has opened at least once, after which its badge can no longer change |
 
 <sup>1</sup> False keeps every sale closed whatever the switches say. It comes from the deployment configuration, and no route changes it. A Fluxer process refuses to start while `FLUXER_PAYRIFF_BASE_URL` is not an https URL, even with Payriff switched off
 
-Both sales switches and `visionary_on_sale` start off, the member discount starts at 0, and the rate starts at `1700000`. The settings live in the instance configuration under the `shop_config` key.
+Both sales switches, `visionary_on_sale`, `early_plus_open` and `early_plus_opened_once` start off, `early_plus_badge_id` starts null, the member discount starts at 0, and the rate starts at `1700000`. The settings live in the instance configuration under the `shop_config` key.
 
 Payriff charges AZN; users see TL (CBAR daily rate) and the AZN amount. The price anchor remains the stored US-cent price and `usd_to_azn_rate_micro`. Changing either TRY rate never changes a quote, an order or the Payriff charge. Legacy dollar fields remain in the API for older clients.
 
@@ -204,7 +207,7 @@ The operation records one [Admin audit entry](/admin-api/#admin-audit-entry-obje
 
 <RouteHeader method="PATCH" path="/v1/admin/shop/settings" auditReason />
 
-Opens or closes sales, and sets the member discount, the rate and the Visionary settings. Returns the [shop admin settings](#shop-admin-settings-object) object.
+Opens or closes sales, and sets the member discount, the rate, the Visionary settings and Early Plus. Returns the [shop admin settings](#shop-admin-settings-object) object.
 
 ### JSON body
 
@@ -212,12 +215,14 @@ Opens or closes sales, and sets the member discount, the rate and the Visionary 
 | --- | --- | --- |
 | try_to_azn_rate_override? | ?string | Manual TL display rate in AZN per TRY, `"0.001"` through `"1"` with up to six decimals; null resumes the automatic CBAR rate |
 
-The sales switches, `premium_discount_percent`, `usd_to_azn_rate_micro`, `visionary_on_sale` and `visionary_reward_item_ids` are optional. An omitted field stays as it is. CBAR fields and override timestamps are read-only.
+The sales switches, `premium_discount_percent`, `usd_to_azn_rate_micro`, `visionary_on_sale`, `visionary_reward_item_ids`, `early_plus_badge_id` and `early_plus_open` are optional. An omitted field stays as it is. CBAR fields and override timestamps are read-only.
 
 - `premium_discount_percent` is 0 through 95.
 - `usd_to_azn_rate_micro` is 1000000 through 3000000, which catches a rate entered as 0.017 or as 17.
 - `try_to_azn_rate_override` is a decimal string from `"0.001"` through `"1"`, with up to six decimal places, in AZN per TRY, or null to resume the automatic rate. It only changes the informational TL display.
 - `visionary_reward_item_ids` replaces the list and holds at most 10 IDs. Each must be an owned-availability item without a shop price and in no bundle, and a repeated ID counts once.
+- `early_plus_badge_id` is a badge from the catalog whose text has no `{n}`, or null. It needs `badges:manage` as well. Once Early Plus has opened, the badge is fixed for good. Choose a badge made only for Early Plus, because a take-back removes that badge even when an admin gave it by hand.
+- `early_plus_open` set to true needs `badges:manage` as well, and a badge. Closing needs only `shop:manage`.
 
 ### Response
 
@@ -225,10 +230,15 @@ The sales switches, `premium_discount_percent`, `usd_to_azn_rate_micro`, `vision
 | --- | --- | --- |
 | 200 | [shop admin settings](#shop-admin-settings-object) object | The settings were saved |
 | 400 | [error response](/admin-api/#error-response) | A value is refused, or a product would fall below the [minimum price](#minimum-price) |
+| 403 | [error response](/admin-api/#error-response) | `MISSING_ACL`, because the request chooses the Early Plus badge or opens Early Plus without `badges:manage` |
 
 ### Side effects
 
 The settings are saved with a compare-and-set, and every API process picks them up through the instance configuration refresh. The shop catalog can show the old values for up to 60 seconds. A new reward item reaches only numbers delivered after the change.
+
+While Early Plus is open, every delivered premium or Visionary order gives its buyer the Early Plus badge. Gift codes, admin grants, referral rewards and trials do not, and neither does an order support refunds by hand: a premium order paid by a Visionary, or a Visionary order paid by an account that already is one. Every request that sets `early_plus_open` to true queues a `backfillEarlyPlusBadges` job, at most one a minute, shown on the jobs page. The job gives the badge to the buyer of every premium order delivered so far, and of every Visionary order whose buyer still is a Visionary. It skips deleted accounts and accounts with the `EARLY_PLUS_REFUNDED` [premium flag](/admin-api/users/#premium-flags). Its result holds `granted`, `scanned` and `duration_ms`, and a cancel on the jobs page stops it. Closing stops new badges. Badges already given stay.
+
+Ending paid premium and taking Visionary back both take the badge away and set `EARLY_PLUS_REFUNDED`, and the next delivered premium or Visionary order clears the flag. A refund made before Early Plus existed has no flag, so its badge must be taken away by hand.
 
 The operation records one [Admin audit entry](/admin-api/#admin-audit-entry-object) with action `update_shop_settings`, target type `shop`, and target ID `0`. For every field the request changed, the metadata holds `<field>_old` and `<field>_new`.
 

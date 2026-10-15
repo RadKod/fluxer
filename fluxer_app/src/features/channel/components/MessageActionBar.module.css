@@ -156,3 +156,8 @@
 img.emojiImage {
 	object-fit: contain;
 }
+
+/* Micup: the coal and dark hover toolbar casts the palette overlay shadow */
+:global(html:is(.theme-coal, .theme-dark)) .actionBar {
+	--action-toolbar-shadow: var(--shadow-md);
+}

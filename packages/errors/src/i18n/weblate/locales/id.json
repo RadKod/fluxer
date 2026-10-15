@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Untuk memilih nama pengguna, perbarui aplikasi atau gunakan aplikasi web atau desktop.",
 	"account.communication_disabled": "Komunikasi dinonaktifkan.",
 	"account.email_verification_required": "Verifikasi email diperlukan untuk tindakan ini.",
 	"account.guild_verification_required": "Verifikasi komunitas diperlukan.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Akunmu terlalu baru untuk mengirim pesan di komunitas ini.",
 	"account.trusted_domains_wildcard_conflict": "Wildcard (*) tidak dapat digabungkan dengan domain tertentu.",
 	"account.unauthorized": "Tidak diizinkan.",
+	"account.username_selection_required": "Untuk memilih nama pengguna, perbarui aplikasi atau gunakan aplikasi web atau desktop.",
 	"admin_and_system.acls_must_be_non_empty": "ACL tidak boleh kosong.",
 	"admin_and_system.admin_api_key_not_found": "Kunci API admin tidak ditemukan.",
 	"admin_and_system.deletion_failed": "Tidak bisa menghapus sumber daya. Coba lagi.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Validasi respons gagal: {errors}.",
 	"admin_and_system.test_harness_disabled": "Test harness dinonaktifkan.",
 	"admin_and_system.test_harness_forbidden": "Test harness dilarang.",
+	"admin_and_system.unknown_suspicious_flag": "Flag mencurigakan tidak dikenal.",
 	"admin_and_system.update_failed": "Tidak bisa memperbarui sumber daya. Coba lagi.",
 	"age_verification.already_verified": "Kamu sudah menyelesaikan verifikasi usia.",
 	"application_command.bot_unavailable": "Bot aplikasi tidak tersedia.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "Saluran AFK harus berupa saluran suara.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Semua saluran harus ada di komunitas ini.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Banner komunitas animasi memerlukan fitur ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Ikon komunitas animasi memerlukan fitur ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Tindakan ini hanya tersedia di saluran pengumuman.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Bot tidak bisa membuat komunitas.",
 	"channels_and_guilds.cannot_execute_on_dm": "Tindakan ini tidak bisa dilakukan di DM.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Verifikasi telepon diperlukan.",
 	"premium_and_plans.animated_avatars_require_premium": "Avatar animasi butuh paket Plus.",
 	"premium_and_plans.banners_require_premium": "Banner butuh paket Plus.",
+	"premium_and_plans.name_styles_require_premium": "Gaya nama butuh paket Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Tema profil butuh paket Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Bio lebih dari {maxLength} karakter butuh paket Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Kamu tidak bisa menukarkan {premium_tier_name} dengan Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Kamu sudah punya item ini.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Uji coba Plus gratis sedang tidak tersedia.",
 	"premium_and_plans.visionary_required_for_discriminator": "Kamu harus berlangganan paket seumur hidup Visionary untuk memakai diskriminator itu.",
 	"rate_limits.accent_color_changed_too_often": "Kamu terlalu sering mengubah warna aksen belakangan ini. Coba lagi dalam {minutes} {minutes, plural, other {menit}}.",
+	"rate_limits.name_style_changed_too_often": "Kamu terlalu sering mengubah gaya nama belakangan ini. Coba lagi dalam {minutes} {minutes, plural, other {menit}}.",
+	"rate_limits.theme_colors_changed_too_often": "Kamu terlalu sering mengubah tema profil belakangan ini. Coba lagi dalam {minutes} {minutes, plural, other {menit}}.",
 	"rate_limits.avatar_changed_too_often": "Kamu terlalu sering mengubah avatar belakangan ini. Coba lagi dalam {minutes} {minutes, plural, other {menit}}.",
 	"rate_limits.banner_changed_too_often": "Kamu terlalu sering mengubah banner belakangan ini. Coba lagi dalam {minutes} {minutes, plural, other {menit}}.",
 	"rate_limits.bio_changed_too_often": "Kamu terlalu sering mengubah bio belakangan ini. Coba lagi dalam {minutes} {minutes, plural, other {menit}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Nama tampilan tidak boleh \"everyone\" atau \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Nama global harus antara {min} dan {max} karakter.",
 	"usernames_and_tags.global_name_reserved_value": "Nama global tidak boleh \"everyone\" atau \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Warna nama ini terlalu gelap untuk dibaca di latar gelap. Pilih warna yang lebih terang.",
 	"usernames_and_tags.tag_already_taken": "Tag ini sudah digunakan.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Tag hanya tersedia jika orang masuk dengan email.",
 	"usernames_and_tags.too_many_users_with_this_username": "Terlalu banyak pengguna dengan nama pengguna ini.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Layanan webhook ini tidak bisa memposting ke saluran forum atau media tanpa `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` dan `applied_tags` hanya berfungsi di saluran forum dan media.",
 	"webhooks.unknown_webhook": "Webhook tidak dikenal.",
-	"webhooks.webhook_name_length_invalid": "Nama webhook harus antara {min} dan {max} karakter.",
-	"admin_and_system.unknown_suspicious_flag": "Flag mencurigakan tidak dikenal."
+	"webhooks.webhook_name_length_invalid": "Nama webhook harus antara {min} dan {max} karakter."
 }

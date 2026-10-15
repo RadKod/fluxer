@@ -103,7 +103,10 @@ activate_pending(ConnectionId, PendingData, PendingConnections, State) ->
 
 -spec finalize_activation(binary(), voice_state(), map(), guild_state()) ->
     {reply, map(), guild_state()}.
-finalize_activation(ConnectionId, VoiceState, VoiceStates, State) ->
+finalize_activation(ConnectionId, VoiceState0, VoiceStates, State) ->
+    VoiceState = guild_voice_soundboard:with_epoch(
+        VoiceState0, maps:get(ConnectionId, VoiceStates, #{})
+    ),
     UpdatedVoiceStates = VoiceStates#{ConnectionId => VoiceState},
     S1 = State#{voice_states => UpdatedVoiceStates},
     S2 = guild_voice_connection_util:clear_virtual_access_flags(VoiceState, S1),
@@ -127,7 +130,10 @@ try_restore_from_recently_disconnected(ConnectionId, State) ->
 
 -spec restore_recently_disconnected(binary(), voice_state(), map(), guild_state()) ->
     {reply, map(), guild_state()}.
-restore_recently_disconnected(ConnectionId, VoiceState, Cache, State) ->
+restore_recently_disconnected(ConnectionId, VoiceState0, Cache, State) ->
+    VoiceState = guild_voice_soundboard:with_epoch(
+        VoiceState0, VoiceState0#{<<"channel_id">> => null}
+    ),
     VoiceStates = voice_state_utils:voice_states(State),
     UpdatedVoiceStates = VoiceStates#{ConnectionId => VoiceState},
     NewCache = maps:remove(ConnectionId, Cache),

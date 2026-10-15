@@ -94,7 +94,18 @@ try_eligible_session(#{user_id_bin := UserIdBin, gw_timings := GwTimings0} = Ctx
         false ->
             {reply, {error, not_eligible}, maps:get(state, Ctx)};
         true ->
-            try_user_session_limit(Ctx#{gw_timings := GwTimings})
+            try_node_session_limit(Ctx#{gw_timings := GwTimings})
+    end.
+
+%% The owner node's session limit, checked again now that the fetch is done: every Identify in
+%% flight passed the check in session_manager_shard_lifecycle before its fetch.
+-spec try_node_session_limit(map()) -> {reply, start_reply(), state()}.
+try_node_session_limit(Ctx) ->
+    case gateway_ip_connections:admit_session() of
+        ok ->
+            try_user_session_limit(Ctx);
+        {error, session_at_capacity} ->
+            {reply, {error, session_at_capacity}, maps:get(state, Ctx)}
     end.
 
 -spec try_user_session_limit(map()) -> {reply, start_reply(), state()}.

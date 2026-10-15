@@ -165,6 +165,7 @@ import {
 	type GuildDiscoveryByStatusRow,
 	type GuildDiscoveryRow,
 } from '@app/api/database/types/GuildDiscoveryTypes';
+import {GUILD_SOUND_COLUMNS, type GuildSoundRow} from '@app/api/database/types/GuildSoundTypes';
 import {
 	GUILD_AUDIT_LOG_COLUMNS,
 	GUILD_BAN_BY_EMAIL_COLUMNS,
@@ -176,6 +177,7 @@ import {
 	GUILD_MEMBER_BY_USER_ID_COLUMNS,
 	GUILD_MEMBER_COLUMNS,
 	GUILD_MEMBERSHIP_METADATA_COLUMNS,
+	GUILD_RESOURCE_WRITE_GUARD_COLUMNS,
 	GUILD_ROLE_COLUMNS,
 	GUILD_STICKER_BY_STICKER_ID_COLUMNS,
 	GUILD_STICKER_COLUMNS,
@@ -187,6 +189,7 @@ import {
 	type GuildMemberByUserIdRow,
 	type GuildMemberRow,
 	type GuildMembershipMetadataRow,
+	type GuildResourceWriteGuardRow,
 	type GuildRoleRow,
 	type GuildRow,
 	type GuildStickerRow,
@@ -478,6 +481,12 @@ export const UserEntranceSounds = defineTable<UserEntranceSoundRow, 'user_id' | 
 	columns: USER_ENTRANCE_SOUND_COLUMNS,
 	primaryKey: ['user_id', 'sound_id'],
 });
+export const GuildSounds = defineTable<GuildSoundRow, 'guild_id' | 'sound_id'>({
+	name: 'guild_sounds',
+	columns: GUILD_SOUND_COLUMNS,
+	primaryKey: ['guild_id', 'sound_id'],
+	partitionKey: ['guild_id'],
+});
 export const UserEntranceSoundSelections = defineTable<UserEntranceSoundSelectionRow, 'user_id' | 'scope_id'>({
 	name: 'user_entrance_sound_selection',
 	columns: USER_ENTRANCE_SOUND_SELECTION_COLUMNS,
@@ -617,6 +626,12 @@ export const GuildRoles = defineTable<GuildRoleRow, 'guild_id' | 'role_id'>({
 	name: 'guild_roles',
 	columns: GUILD_ROLE_COLUMNS,
 	primaryKey: ['guild_id', 'role_id'],
+});
+export const GuildResourceWriteGuards = defineTable<GuildResourceWriteGuardRow, 'guild_id' | 'resource_kind'>({
+	name: 'guild_resource_write_guards',
+	columns: GUILD_RESOURCE_WRITE_GUARD_COLUMNS,
+	primaryKey: ['guild_id', 'resource_kind'],
+	partitionKey: ['guild_id', 'resource_kind'],
 });
 export const GuildMembers = defineTable<GuildMemberRow, 'guild_id' | 'user_id'>({
 	name: 'guild_members',

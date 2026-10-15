@@ -107,7 +107,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = observer(
 						type: ThemeTypes.DARK,
 						label: i18n._(DARK_THEME_DESCRIPTOR),
 						// Micup: dark and coal render the Micup palette (GenerateColorSystem.ts); swatches show its body and frame.
-						backgroundColor: '#0c0c0f',
+						backgroundColor: '#101117',
 						isLight: false,
 						icon: null,
 						tooltip: i18n._(USE_DARK_THEME_DESCRIPTOR),
@@ -123,7 +123,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = observer(
 					{
 						type: ThemeTypes.COAL,
 						label: i18n._(COAL_THEME_DESCRIPTOR),
-						backgroundColor: '#060608',
+						backgroundColor: '#08090c',
 						isLight: false,
 						icon: null,
 						tooltip: i18n._(USE_COAL_THEME_NEAR_BLACK_SURFACES_DESCRIPTOR),
@@ -139,7 +139,7 @@ export const ThemeSelector: React.FC<ThemeSelectorProps> = observer(
 					{
 						type: ThemeTypes.SYSTEM,
 						label: i18n._(SYSTEM_THEME_DESCRIPTOR),
-						backgroundColor: systemPrefersDark ? '#0c0c0f' : 'hsl(220, 10%, 98.5%)',
+						backgroundColor: systemPrefersDark ? '#101117' : 'hsl(220, 10%, 98.5%)',
 						isLight: !systemPrefersDark,
 						icon: (
 							<ArrowsCounterClockwiseIcon

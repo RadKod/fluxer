@@ -18,8 +18,6 @@ const CONTENT_I18N_NO_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Innlegget ditt i feeden ble fjernet fordi videoen ikke lenger er tilgjengelig.",
 	"feed.video_rejected": "Videoen din besto ikke innholdskontrollene våre og vises derfor ikke i feeden.",
 	"feed.video_too_large": "Videoen din ble ikke publisert i feeden fordi den er større enn 500 MB.",
-	"guild.bulk_create.emoji_limit": "Maksimalt antall emojier nådd ({limit}).",
-	"guild.bulk_create.sticker_limit": "Maksimalt antall klistremerker nådd ({limit}).",
 	"guild.bulk_create.unknown_error": "Ukjent feil.",
 	"guild.default_category_text": "Tekstkanaler",
 	"guild.default_category_voice": "Talekanaler",

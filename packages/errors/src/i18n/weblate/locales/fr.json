@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Pour choisir votre nom d'utilisateur, mettez à jour l'application ou utilisez l'application web ou de bureau.",
 	"account.communication_disabled": "La communication est désactivée.",
 	"account.email_verification_required": "Vous devez vérifier votre adresse e-mail pour effectuer cette action.",
 	"account.guild_verification_required": "La vérification de la communauté est requise.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Votre compte est trop récent pour envoyer des messages dans cette communauté.",
 	"account.trusted_domains_wildcard_conflict": "Le caractère générique (*) ne peut pas être combiné avec des domaines spécifiques.",
 	"account.unauthorized": "Non autorisé.",
+	"account.username_selection_required": "Pour choisir votre nom d'utilisateur, mettez à jour l'application ou utilisez l'application web ou de bureau.",
 	"admin_and_system.acls_must_be_non_empty": "Les listes de contrôle d'accès ne doivent pas être vides.",
 	"admin_and_system.admin_api_key_not_found": "La clé API administrateur n'a pas été trouvée.",
 	"admin_and_system.deletion_failed": "Impossible de supprimer la ressource. Réessayez.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Échec de la validation de la réponse : {errors}.",
 	"admin_and_system.test_harness_disabled": "Le banc de test est désactivé.",
 	"admin_and_system.test_harness_forbidden": "Le banc de test est interdit.",
+	"admin_and_system.unknown_suspicious_flag": "Indicateur d’activité suspecte inconnu.",
 	"admin_and_system.update_failed": "Impossible de mettre à jour la ressource. Réessayez.",
 	"age_verification.already_verified": "Vous avez déjà effectué la vérification de l’âge.",
 	"application_command.bot_unavailable": "Le bot de l’application n’est pas disponible.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "Le salon AFK doit être un salon vocal.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Tous les salons doivent appartenir à cette communauté.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "La bannière de communauté animée nécessite la fonctionnalité ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Les icônes de communauté animées nécessitent la fonctionnalité ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Cette action n'est disponible que dans les salons d'annonces.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Les bots ne peuvent pas créer de communautés.",
 	"channels_and_guilds.cannot_execute_on_dm": "Cette action ne peut pas être effectuée dans un MP.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "La vérification téléphonique est requise.",
 	"premium_and_plans.animated_avatars_require_premium": "Les avatars animés nécessitent une formule Micup Plus.",
 	"premium_and_plans.banners_require_premium": "Les bannières nécessitent une formule Micup Plus.",
+	"premium_and_plans.name_styles_require_premium": "Les styles de nom nécessitent une formule Micup Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Les thèmes de profil nécessitent une formule Micup Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Une bio de plus de {maxLength} caractères nécessite une formule Micup Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Vous ne pouvez pas activer un cadeau {premium_tier_name} avec un abonnement Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Vous possédez déjà cet objet.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "L'essai gratuit de Plus n'est pas disponible pour le moment.",
 	"premium_and_plans.visionary_required_for_discriminator": "L’abonnement à vie Visionary est nécessaire pour utiliser ce discriminateur.",
 	"rate_limits.accent_color_changed_too_often": "Vous avez changé votre couleur d’accentuation trop souvent récemment. Réessayez dans {minutes, plural, =1 {# minute} other {# minutes}}.",
+	"rate_limits.name_style_changed_too_often": "Vous avez changé le style de votre nom trop souvent récemment. Réessayez dans {minutes, plural, =1 {# minute} other {# minutes}}.",
+	"rate_limits.theme_colors_changed_too_often": "Vous avez changé le thème de votre profil trop souvent récemment. Réessayez dans {minutes, plural, =1 {# minute} other {# minutes}}.",
 	"rate_limits.avatar_changed_too_often": "Vous avez changé votre avatar trop souvent récemment. Réessayez dans {minutes, plural, =1 {# minute} other {# minutes}}.",
 	"rate_limits.banner_changed_too_often": "Vous avez changé votre bannière trop souvent récemment. Réessayez dans {minutes, plural, =1 {# minute} other {# minutes}}.",
 	"rate_limits.bio_changed_too_often": "Vous avez changé votre bio trop souvent récemment. Réessayez dans {minutes, plural, =1 {# minute} other {# minutes}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Le nom affiché ne peut pas être \"everyone\" ou \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Le nom global doit comporter entre {min} et {max} caractères.",
 	"usernames_and_tags.global_name_reserved_value": "Le nom global ne peut pas être \"everyone\" ou \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Ces couleurs de nom sont trop sombres pour être lisibles sur un fond sombre. Choisissez une couleur plus claire.",
 	"usernames_and_tags.tag_already_taken": "Cet identifiant est déjà utilisé.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Les tags ne sont disponibles que lorsque les personnes se connectent avec une adresse e-mail.",
 	"usernames_and_tags.too_many_users_with_this_username": "Trop d'utilisateurs ont ce nom d'utilisateur.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Ce service de webhook ne peut pas publier dans un salon forum ou multimédia sans `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` et `applied_tags` ne fonctionnent que dans les salons forum et multimédias.",
 	"webhooks.unknown_webhook": "Webhook inconnu.",
-	"webhooks.webhook_name_length_invalid": "Le nom du webhook doit comporter entre {min} et {max} caractères.",
-	"admin_and_system.unknown_suspicious_flag": "Indicateur d’activité suspecte inconnu."
+	"webhooks.webhook_name_length_invalid": "Le nom du webhook doit comporter entre {min} et {max} caractères."
 }

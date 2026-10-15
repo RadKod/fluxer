@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {formatPerkValue} from '@app/features/app/components/dialogs/components/FeatureComparisonTable';
+import Accessibility from '@app/features/accessibility/state/Accessibility';
 import {PREMIUM_PRODUCT_NAME} from '@app/features/app/config/I18nDisplayConstants';
 import {useShouldAnimate} from '@app/features/app/hooks/useShouldAnimate';
+import {useViewportPlayback} from '@app/features/app/hooks/useViewportPlayback';
 import {PremiumFaq} from '@app/features/premium/components/PremiumFaq';
 import {PremiumHalo} from '@app/features/premium/components/PremiumHalo';
 import {PremiumStatusCard} from '@app/features/premium/components/PremiumStatusCard';
@@ -12,28 +13,21 @@ import {ShopRedeemField} from '@app/features/shop/components/ShopRedeemField';
 import {BUY_PREMIUM_DESCRIPTOR, ONE_TIME_PAYMENT_DESCRIPTOR} from '@app/features/shop/utils/ShopMessageDescriptors';
 import {Button} from '@app/features/ui/button/Button';
 import Users from '@app/features/user/state/Users';
-import heroArtUrl from '@app/media/images/premium/plus/plus-ana.webp';
-import heroArtSmallUrl from '@app/media/images/premium/plus/plus-ana-1200.webp';
-import {isNumericTierPerk, LIMIT_TIER_PERKS} from '@fluxer/constants/src/LimitTierPerks';
+import heroArtPosterUrl from '@app/media/images/premium/plus/plus-ana.webp';
+import heroArtVideoUrl from '@app/media/videos/premium/plus/plus-ana.mp4';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {CrownIcon} from '@phosphor-icons/react';
 import {clsx} from 'clsx';
 import {observer} from 'mobx-react-lite';
 import type React from 'react';
-import {useId, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 
 // The premium page's look, one component per section; PremiumPage owns the tabs, the scroll and where buttons lead.
 
 const HERO_TITLE_DESCRIPTOR = msg({
 	message: 'Make your profile shine and your limits lift',
 	comment: 'Headline at the top of the Plus page. Sentence case.',
-});
-const HERO_LEAD_DESCRIPTOR = msg({
-	message:
-		'The {premiumProductName} badge, an animated avatar and the decorations included with {premiumProductName}. On top of that, {fileSize} uploads, {videoQuality} video and emoji everywhere.',
-	comment:
-		'Line under the Plus page headline. {fileSize} is the Plus upload limit (for example "500 MB"), {videoQuality} the best video quality (for example "4K/60fps"). Preserve the placeholders.',
 });
 const TRY_FREE_FOR_DAYS_DESCRIPTOR = msg({
 	message: '{days, plural, one {Try free for # day} other {Try free for # days}}',
@@ -43,10 +37,6 @@ const FAQ_TITLE_DESCRIPTOR = msg({
 	message: 'Frequently asked questions',
 	comment: 'Heading of the questions section at the bottom of the Plus page.',
 });
-
-// The best stream quality premium unlocks; a resolution and frame rate token, not translated.
-const PREMIUM_VIDEO_QUALITY = '4K/60fps';
-const FILE_SIZE_PERK = LIMIT_TIER_PERKS.find((perk) => perk.id === 'max_attachment_file_size');
 
 interface PremiumHeroSectionProps {
 	sectionRef: React.Ref<HTMLElement>;
@@ -65,11 +55,20 @@ export const PremiumHero = observer(({sectionRef, actionsRef, onBuy}: PremiumHer
 	// The lights and the buy halo move only while the hero is hovered or focused, and never where Fluxer
 	// holds motion.
 	const animated = useShouldAnimate({kind: 'avatar', isHovering: hovering, isFocused: focused});
+	// The art loops all the time while it is on screen; under reduced motion only its poster shows.
+	const [artElement, setArtElement] = useState<HTMLDivElement | null>(null);
+	const artVideoRef = useRef<HTMLVideoElement>(null);
+	const artPlays = useViewportPlayback(artElement) && !Accessibility.useReducedMotion;
+	useEffect(() => {
+		const video = artVideoRef.current;
+		if (!video) return;
+		if (artPlays) {
+			void video.play().catch(() => {});
+		} else {
+			video.pause();
+		}
+	}, [artPlays]);
 	const isPremium = Users.currentUser?.isPremium() ?? false;
-	const fileSize =
-		FILE_SIZE_PERK && isNumericTierPerk(FILE_SIZE_PERK)
-			? formatPerkValue(i18n, FILE_SIZE_PERK, FILE_SIZE_PERK.stockValue, true)
-			: '';
 	return (
 		<section
 			ref={sectionRef}
@@ -85,31 +84,27 @@ export const PremiumHero = observer(({sectionRef, actionsRef, onBuy}: PremiumHer
 			}}
 			data-flx="premium.premium-page.hero"
 		>
-			{/* The Plus art across the top of the page, fading into it; the perk cards stand over its lower part. */}
-			<div className={styles.heroArt} aria-hidden="true" data-flx="premium.premium-page.hero-art">
-				<img
+			{/* The looping Plus art across the top of the page, fading into it; the perk cards stand over its lower
+			part. Its first frame is the poster, which stands in until the video loads and wherever it does not play. */}
+			<div ref={setArtElement} className={styles.heroArt} aria-hidden="true" data-flx="premium.premium-page.hero-art">
+				<video
+					ref={artVideoRef}
 					className={styles.heroArtImage}
-					src={heroArtUrl}
-					srcSet={`${heroArtSmallUrl} 1200w, ${heroArtUrl} 2400w`}
-					sizes="100vw"
-					alt=""
-					fetchPriority="high"
-					decoding="async"
+					src={heroArtVideoUrl}
+					poster={heroArtPosterUrl}
+					preload="none"
+					loop
+					muted
+					playsInline
+					disablePictureInPicture
 					draggable={false}
-					data-flx="premium.premium-page.hero-art-image"
+					data-flx="premium.premium-page.hero-art-video"
 				/>
 			</div>
 			<div className={styles.heroText} data-flx="premium.premium-page.hero-text">
 				<h1 id={titleId} className={styles.heroTitle} data-flx="premium.premium-page.title">
 					{i18n._(HERO_TITLE_DESCRIPTOR)}
 				</h1>
-				<p className={styles.heroLead} data-flx="premium.premium-page.lead">
-					{i18n._(HERO_LEAD_DESCRIPTOR, {
-						premiumProductName: PREMIUM_PRODUCT_NAME,
-						fileSize,
-						videoQuality: PREMIUM_VIDEO_QUALITY,
-					})}
-				</p>
 			</div>
 			<div ref={actionsRef} className={styles.heroActions} data-flx="premium.premium-page.hero-actions">
 				<PremiumStatusCard

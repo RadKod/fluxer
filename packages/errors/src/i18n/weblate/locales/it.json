@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Per scegliere il tuo nome utente, aggiorna l'app o usa l'app web o desktop.",
 	"account.communication_disabled": "La comunicazione è disabilitata.",
 	"account.email_verification_required": "La verifica dell'email è richiesta per questa azione.",
 	"account.guild_verification_required": "La verifica della community è obbligatoria.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Il tuo account è troppo nuovo per inviare messaggi in questa community.",
 	"account.trusted_domains_wildcard_conflict": "Il carattere jolly (*) non può essere combinato con domini specifici.",
 	"account.unauthorized": "Non autorizzato.",
+	"account.username_selection_required": "Per scegliere il tuo nome utente, aggiorna l'app o usa l'app web o desktop.",
 	"admin_and_system.acls_must_be_non_empty": "Le ACL non possono essere vuote.",
 	"admin_and_system.admin_api_key_not_found": "La chiave API admin non è stata trovata.",
 	"admin_and_system.deletion_failed": "Non è stato possibile eliminare la risorsa. Riprova.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "La validazione della risposta è fallita: {errors}.",
 	"admin_and_system.test_harness_disabled": "Ambiente di test disabilitato.",
 	"admin_and_system.test_harness_forbidden": "Ambiente di test vietato.",
+	"admin_and_system.unknown_suspicious_flag": "Flag di attività sospetta sconosciuto.",
 	"admin_and_system.update_failed": "Non è stato possibile aggiornare la risorsa. Riprova.",
 	"age_verification.already_verified": "Hai già completato la verifica dell'età.",
 	"application_command.bot_unavailable": "Il bot dell’applicazione non è disponibile.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "Il canale AFK deve essere un canale vocale.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Tutti i canali devono appartenere a questa Community.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Il banner animato della community richiede la funzionalità ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Le icone animate della community richiedono la funzionalità ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Questa azione è disponibile solo nei canali annunci.",
 	"channels_and_guilds.bots_cannot_create_guilds": "I bot non possono creare community.",
 	"channels_and_guilds.cannot_execute_on_dm": "Questa azione non può essere eseguita in un DM.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "La verifica del telefono è richiesta.",
 	"premium_and_plans.animated_avatars_require_premium": "Gli avatar animati richiedono Plus.",
 	"premium_and_plans.banners_require_premium": "I banner richiedono Plus.",
+	"premium_and_plans.name_styles_require_premium": "Gli stili del nome richiedono Plus.",
+	"premium_and_plans.profile_themes_require_premium": "I temi del profilo richiedono Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Una biografia più lunga di {maxLength} caratteri richiede Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Non puoi riscattare {premium_tier_name} con Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Hai già questo oggetto.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "La prova gratuita di Plus non è disponibile al momento.",
 	"premium_and_plans.visionary_required_for_discriminator": "Devi avere il piano Visionary a vita per usare quel discriminatore.",
 	"rate_limits.accent_color_changed_too_often": "Hai cambiato il colore accento troppo spesso di recente. Riprova tra {minutes, plural, one {# minuto} other {# minuti}}.",
+	"rate_limits.name_style_changed_too_often": "Hai cambiato lo stile del nome troppo spesso di recente. Riprova tra {minutes, plural, one {# minuto} other {# minuti}}.",
+	"rate_limits.theme_colors_changed_too_often": "Hai cambiato il tema del profilo troppo spesso di recente. Riprova tra {minutes, plural, one {# minuto} other {# minuti}}.",
 	"rate_limits.avatar_changed_too_often": "Hai cambiato l'avatar troppo spesso di recente. Riprova tra {minutes, plural, one {# minuto} other {# minuti}}.",
 	"rate_limits.banner_changed_too_often": "Hai cambiato il banner troppo spesso di recente. Riprova tra {minutes, plural, one {# minuto} other {# minuti}}.",
 	"rate_limits.bio_changed_too_often": "Hai cambiato la biografia troppo spesso di recente. Riprova tra {minutes, plural, one {# minuto} other {# minuti}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Il nome visualizzato non può essere \"everyone\" o \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Il nome globale deve contenere da {min} a {max} caratteri.",
 	"usernames_and_tags.global_name_reserved_value": "Il nome globale non può essere \"everyone\" o \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Questi colori del nome sono troppo scuri per essere letti su uno sfondo scuro. Scegli un colore più chiaro.",
 	"usernames_and_tags.tag_already_taken": "Questo tag è già occupato.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "I tag sono disponibili solo quando le persone accedono con l'email.",
 	"usernames_and_tags.too_many_users_with_this_username": "Troppi utenti hanno questo nome utente.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Questo servizio di webhook non può pubblicare in un canale forum o multimediale senza un `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` e `applied_tags` funzionano solo nei canali forum e multimediali.",
 	"webhooks.unknown_webhook": "Webhook sconosciuto.",
-	"webhooks.webhook_name_length_invalid": "Il nome del webhook deve contenere da {min} a {max} caratteri.",
-	"admin_and_system.unknown_suspicious_flag": "Flag di attività sospetta sconosciuto."
+	"webhooks.webhook_name_length_invalid": "Il nome del webhook deve contenere da {min} a {max} caratteri."
 }

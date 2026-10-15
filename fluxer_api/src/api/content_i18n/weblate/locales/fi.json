@@ -14,8 +14,6 @@
 	"feed.video_gone": "Syötejulkaisusi poistettiin, koska sen video ei ole enää saatavilla.",
 	"feed.video_rejected": "Videosi ei läpäissyt sisältötarkistuksiamme, joten sitä ei näytetä syötteessä.",
 	"feed.video_too_large": "Videotasi ei julkaistu syötteessä, koska se on yli 500 MB.",
-	"guild.bulk_create.emoji_limit": "Emojien enimmäismäärä on saavutettu ({limit}).",
-	"guild.bulk_create.sticker_limit": "Tarrojen enimmäismäärä on saavutettu ({limit}).",
 	"guild.bulk_create.unknown_error": "Tuntematon virhe.",
 	"guild.default_category_text": "Tekstikanavat",
 	"guild.default_category_voice": "Äänikanavat",

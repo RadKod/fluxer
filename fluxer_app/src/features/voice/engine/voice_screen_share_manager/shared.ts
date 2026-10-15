@@ -30,7 +30,10 @@ import {
 } from '@app/features/voice/utils/ScreenShareOptions';
 import {ScreenShareRollbackIncompleteError} from '@app/features/voice/utils/ScreenShareRollbackIncompleteError';
 import {classifyVideoEncoderAcceleration} from '@app/features/voice/utils/VideoAccelerationClassification';
-import {hasHigherVideoQuality} from '@app/features/voice/utils/VideoQualityEntitlement';
+import {
+	getEffectiveVideoQualityProfile,
+	hasHigherVideoQuality,
+} from '@app/features/voice/utils/VideoQualityEntitlement';
 import {
 	BackupCodecPolicy,
 	type LocalParticipant,
@@ -215,9 +218,10 @@ export function resolveConfiguredScreenShareTarget(
 ): ScreenShareTarget {
 	return resolveScreenShareTarget({
 		mode: VoiceSettings.getStreamingMode(),
-		storedResolution: VoiceSettings.getScreenshareResolution(),
-		storedFrameRate: VoiceSettings.getVideoFrameRate(),
+		storedResolution: VoiceSettings.screenshareResolution,
+		storedFrameRate: VoiceSettings.videoFrameRate,
 		entitled: hasHigherVideoQuality(),
+		profile: getEffectiveVideoQualityProfile(),
 		context,
 		sourceDimensions,
 		hintSetting: VoiceSettings.getScreenShareContentHint(),
@@ -232,20 +236,41 @@ export function resolveActiveScreenShareTarget(
 	return resolveConfiguredScreenShareTarget(context, ActiveScreenShareSource.getSourceDimensions());
 }
 
-function recommitClampedScreenShareTarget(committed: ScreenShareTarget): ScreenShareTarget {
-	if (committed.softwareEncoderClamped) return committed;
-	const resolved = resolveActiveScreenShareTarget(committed.context);
-	if (!resolved.softwareEncoderClamped) return committed;
-	ActiveScreenShareSource.setTarget(resolved);
-	return ActiveScreenShareSource.getTarget() ?? resolved;
-}
-
 export function ensureCommittedScreenShareTarget(): ScreenShareTarget {
 	const committed = ActiveScreenShareSource.getTarget();
-	if (committed !== null) return committed;
-	const target = resolveActiveScreenShareTarget();
+	const effective =
+		committed === null
+			? resolveActiveScreenShareTarget()
+			: resolveScreenShareTarget({
+					mode: 'custom',
+					storedResolution: committed.resolution,
+					storedFrameRate: committed.frameRate,
+					entitled: hasHigherVideoQuality(),
+					profile: getEffectiveVideoQualityProfile(),
+					context: committed.context,
+					sourceDimensions: ActiveScreenShareSource.getSourceDimensions(),
+					hintSetting: committed.contentHint ?? 'auto',
+					codec: getPreferredScreenShareCodec(),
+					softwareEncoderClamp: ActiveScreenShareSource.isSoftwareEncoderClamped(),
+				});
+	const target =
+		committed === null
+			? effective
+			: {
+					...effective,
+					mode: committed.mode,
+					presetOwned: committed.presetOwned,
+					deviceMapped: committed.deviceMapped,
+				};
+	if (
+		committed !== null &&
+		Object.entries(target).every(
+			([key, value]) => key === 'degradationPreference' || committed[key as keyof ScreenShareTarget] === value,
+		)
+	)
+		return committed;
 	ActiveScreenShareSource.setTarget(target);
-	return target;
+	return ActiveScreenShareSource.getTarget() ?? target;
 }
 
 export function getStatsKind(
@@ -260,7 +285,12 @@ export function getStatsKind(
 
 function resolveScreenShareEncoding(target: ScreenShareTarget, publishOptions?: TrackPublishOptions): VideoEncoding {
 	if (publishOptions?.screenShareEncoding) {
-		return clampScreenShareEncoding(publishOptions.screenShareEncoding);
+		const encoding = clampScreenShareEncoding(publishOptions.screenShareEncoding);
+		return {
+			...encoding,
+			maxBitrate: Math.min(encoding.maxBitrate ?? target.maxBitrate, target.maxBitrate),
+			maxFramerate: Math.min(encoding.maxFramerate ?? target.frameRate, target.frameRate),
+		};
 	}
 	return {maxBitrate: target.maxBitrate, maxFramerate: target.frameRate, priority: 'high'};
 }
@@ -324,9 +354,9 @@ export async function getEffectivePublishOptions(
 	if (!enabled) {
 		return publishOptions;
 	}
-	const committed = ensureCommittedScreenShareTarget();
+	ensureCommittedScreenShareTarget();
 	await waitForGpuEncoderReportForPublish(options);
-	const target = recommitClampedScreenShareTarget(committed);
+	const target = ensureCommittedScreenShareTarget();
 	const policy = resolveVideoPublishCodecPolicy(publishOptions?.videoCodec ?? getPreferredScreenShareCodec());
 	const preferredVideoCodec = policy.primary;
 	const backupCodec = resolveBackupCodecWithinPolicy(publishOptions?.backupCodec, policy);
@@ -859,6 +889,7 @@ export function startScreenShareEncoderMonitor(options: ScreenShareEncoderMonito
 		if (!sender) return;
 		const stats = await sender.getStats();
 		syncScreenShareCaptureSize(sender);
+		if (ActiveScreenShareSource.getTarget() !== null) ensureCommittedScreenShareTarget();
 		const encoded = countEncodedVideoFrames(stats);
 		ActiveScreenShareSource.setEncoding(encoded !== null && framesEncoded !== null && encoded > framesEncoded);
 		framesEncoded = encoded;

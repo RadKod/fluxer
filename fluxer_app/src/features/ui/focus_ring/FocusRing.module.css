@@ -14,8 +14,14 @@
 	box-shadow: 0 0 0 0.25rem var(--focus-ring-color, var(--focus-primary));
 }
 
+/* Micup: a 2px ring in the coal and dark themes; with the -2 offset most controls use it sits 2px off the edge. */
+:global(html:is(.theme-coal, .theme-dark)) .focusRing {
+	box-shadow: 0 0 0 0.125rem var(--focus-ring-color, var(--focus-primary));
+}
+
 @media (forced-colors: active) {
-	.focusRing {
+	.focusRing,
+	:global(html:is(.theme-coal, .theme-dark)) .focusRing {
 		box-shadow: none;
 		outline-color: Highlight;
 	}

@@ -87,3 +87,24 @@
 	font-size: 0.75rem;
 	color: var(--status-danger);
 }
+
+/* Micup: coal and dark inline edit. Hover is the row hover tint; while editing it reads as a field (panel surface,
+   edge border, signal border when focused). */
+:global(html:is(.theme-coal, .theme-dark)) .wrapper {
+	transition:
+		background-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		border-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .idleButton:hover .wrapper {
+	background-color: var(--background-modifier-hover);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .container:has(.editable) .wrapper {
+	background-color: var(--side-panel-background);
+	border-color: var(--background-modifier-accent);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .container:has(.editable) .wrapper:focus-within {
+	border-color: var(--accent-signal);
+}

@@ -28,6 +28,7 @@ import {
 	type ForwardMediaSelection,
 	isOperationDisabled,
 	isPersonalNotesChannel,
+	resolveAttachmentMaxFileSize,
 } from '@app/api/channel/services/message/MessageHelpers';
 import {assertMessageWithinHistoryCutoff} from '@app/api/channel/services/message/MessageHistoryCutoff';
 import type {MessageMentionService} from '@app/api/channel/services/message/MessageMentionService';
@@ -660,42 +661,46 @@ export class MessageSendService {
 		user: User;
 		channelId: ChannelID;
 		guildFeatures: Iterable<string> | null;
-	}): Promise<void> {
-		if (!attachments || attachments.length === 0) return;
-		const uploadedAttachmentSizes: Array<{
-			size: number | bigint;
-		}> = [];
-		for (let index = 0; index < attachments.length; index++) {
-			const attachment = attachments[index];
-			if (!('upload_filename' in attachment) || !attachment.upload_filename) continue;
-			const pendingUpload = await this.deps.attachmentUploadTraceRepository.getPendingUpload({
-				uploadKey: attachment.upload_filename,
-				userId: user.id,
-				channelId,
-			});
-			if (!pendingUpload) {
-				throw InputValidationError.fromCode(
-					`attachments.${index}.upload_filename`,
-					ValidationErrorCodes.UPLOADED_ATTACHMENT_NOT_FOUND,
-					{filename: attachment.filename},
+	}): Promise<ReadonlyMap<string, number>> {
+		const uploadedAttachmentSizes = new Map<string, number>();
+		if (!attachments || attachments.length === 0) return uploadedAttachmentSizes;
+		await Promise.all(
+			attachments.map(async (attachment, index) => {
+				if (!('upload_filename' in attachment) || !attachment.upload_filename) return;
+				const pendingUpload = await this.deps.attachmentUploadTraceRepository.getPendingUpload({
+					uploadKey: attachment.upload_filename,
+					userId: user.id,
+					channelId,
+				});
+				if (!pendingUpload) {
+					throw InputValidationError.fromCode(
+						`attachments.${index}.upload_filename`,
+						ValidationErrorCodes.UPLOADED_ATTACHMENT_NOT_FOUND,
+						{filename: attachment.filename},
+					);
+				}
+				const metadata = await this.deps.storageService.getObjectMetadata(
+					Config.s3.buckets.uploads,
+					attachment.upload_filename,
 				);
-			}
-			const metadata = await this.deps.storageService.getObjectMetadata(
-				Config.s3.buckets.uploads,
-				attachment.upload_filename,
+				if (!metadata) {
+					throw InputValidationError.fromCode(
+						`attachments.${index}.upload_filename`,
+						ValidationErrorCodes.UPLOADED_ATTACHMENT_NOT_FOUND,
+						{filename: attachment.filename},
+					);
+				}
+				uploadedAttachmentSizes.set(attachment.upload_filename, metadata.contentLength);
+			}),
+		);
+		if (uploadedAttachmentSizes.size > 0) {
+			this.deps.validationService.validateTotalAttachmentSize(
+				[...uploadedAttachmentSizes.values()].map((size) => ({size})),
+				user,
+				guildFeatures,
 			);
-			if (!metadata) {
-				throw InputValidationError.fromCode(
-					`attachments.${index}.upload_filename`,
-					ValidationErrorCodes.UPLOADED_ATTACHMENT_NOT_FOUND,
-					{filename: attachment.filename},
-				);
-			}
-			uploadedAttachmentSizes.push({size: metadata.contentLength});
 		}
-		if (uploadedAttachmentSizes.length > 0) {
-			this.deps.validationService.validateTotalAttachmentSize(uploadedAttachmentSizes, user, guildFeatures);
-		}
+		return uploadedAttachmentSizes;
 	}
 
 	private ensureMessageRequestIsValid({
@@ -739,6 +744,7 @@ export class MessageSendService {
 		isForwardMessage,
 		user,
 		viewer,
+		guildFeatures,
 	}: {
 		data: MessageRequest;
 		channelId: ChannelID;
@@ -746,6 +752,7 @@ export class MessageSendService {
 		isForwardMessage: boolean;
 		user: User;
 		viewer: ThreadViewer;
+		guildFeatures: Iterable<string> | null;
 	}): Promise<{
 		referencedMessage: Message | null;
 		referencedChannelGuildId?: GuildID | null;
@@ -788,6 +795,7 @@ export class MessageSendService {
 				this.deps.snowflakeService,
 				this.deps.limitConfigService,
 				this.getForwardMediaSelection(data),
+				guildFeatures,
 			);
 		}
 		return {referencedMessage, referencedChannelGuildId, messageSnapshots};
@@ -855,10 +863,12 @@ export class MessageSendService {
 		user,
 		channelId,
 		data,
+		guildFeatures,
 	}: {
 		user: User;
 		channelId: ChannelID;
 		data: MessageRequest;
+		guildFeatures: Iterable<string> | null;
 	}): Promise<{
 		attachmentsToProcess?: Array<AttachmentToProcess>;
 		favoriteMemeAttachment?: MessageAttachment;
@@ -870,6 +880,7 @@ export class MessageSendService {
 				user,
 				channelId,
 				favoriteMemeId: data.favorite_meme_id,
+				maxFileSize: resolveAttachmentMaxFileSize(user, this.deps.limitConfigService, guildFeatures),
 			});
 		}
 		return {attachmentsToProcess, favoriteMemeAttachment};
@@ -985,6 +996,7 @@ export class MessageSendService {
 			isForwardMessage,
 			user,
 			viewer,
+			guildFeatures: guild?.features ?? null,
 		});
 		const {referencedMessage, referencedChannelGuildId, messageSnapshots} = referenceContext;
 		this.assertForwardableReference(isForwardMessage, referencedMessage);
@@ -1031,7 +1043,7 @@ export class MessageSendService {
 				channel,
 			});
 		}
-		await this.ensureAttachmentsExist({
+		const uploadedAttachmentSizes = await this.ensureAttachmentsExist({
 			attachments: data.attachments,
 			user,
 			channelId: uploadChannelId,
@@ -1041,6 +1053,7 @@ export class MessageSendService {
 			user,
 			channelId,
 			data,
+			guildFeatures: guild?.features ?? null,
 		});
 		const dmNsfwContext = guild ? undefined : await this.buildDmNsfwContext(channel, user.id);
 		const messageId = forumStarter ? channelIdToMessageId(channel.id) : await this.generateMessageId(channel);
@@ -1128,6 +1141,7 @@ export class MessageSendService {
 			attachments: attachmentsToProcess,
 			attachmentUploadUserId: user.id,
 			uploadChannelId,
+			uploadedAttachmentSizes,
 			processedAttachments: favoriteMemeAttachment ? [favoriteMemeAttachment] : undefined,
 			stickerIds: data.sticker_ids ? data.sticker_ids.flatMap((stickerId) => createStickerID(stickerId)) : undefined,
 			messageReference,
@@ -1301,6 +1315,7 @@ export class MessageSendService {
 					this.deps.snowflakeService,
 					this.deps.limitConfigService,
 					this.getForwardMediaSelection(data),
+					guild?.features ?? null,
 				);
 			} else {
 				const replyableTypes: ReadonlySet<Message['type']> = new Set([MessageTypes.DEFAULT, MessageTypes.REPLY]);
@@ -1526,9 +1541,10 @@ export class MessageSendService {
 			isForwardMessage,
 			user,
 			viewer,
+			guildFeatures: null,
 		});
 		this.ensureForwardGuildMatches({data, referencedChannelGuildId});
-		await this.ensureAttachmentsExist({
+		const uploadedAttachmentSizes = await this.ensureAttachmentsExist({
 			attachments: data.attachments,
 			user,
 			channelId,
@@ -1538,6 +1554,7 @@ export class MessageSendService {
 			user,
 			channelId,
 			data,
+			guildFeatures: null,
 		});
 		const messageId = createMessageID(await this.deps.snowflakeService.generateForChannel(channelId));
 		const messageReference = this.buildMessageReferencePayload({
@@ -1557,6 +1574,7 @@ export class MessageSendService {
 			embeds: data.embeds,
 			attachments: attachmentsToProcess,
 			attachmentUploadUserId: user.id,
+			uploadedAttachmentSizes,
 			processedAttachments: favoriteMemeAttachment ? [favoriteMemeAttachment] : undefined,
 			stickerIds: data.sticker_ids ? data.sticker_ids.flatMap((stickerId) => createStickerID(stickerId)) : undefined,
 			messageReference,

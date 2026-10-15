@@ -518,11 +518,33 @@
 	width: 100% !important;
 }
 
-/* Micup: in the coal and dark themes a window is the chat box (--background-primary), not the rail's near-black.
-   The token is re-scoped for the window, so its header, footer and every child painted with it follow; the rail
-   keeps its own. The palette gives --background-secondary-alt the same color, so raised boxes and hovers inside
-   take one step up (--control-button-hover-bg), the order upstream coal has (surface darker than secondary-alt). */
+/* Micup: in the coal and dark themes a window is the raised surface (--background-secondary-alt), not the rail's
+   near-black. The wrapper re-scopes --background-secondary, so the window, its header, footer and every child painted
+   with it follow while the rail keeps its own. The window then moves --background-secondary-alt one step up
+   (--control-button-hover-bg) for raised boxes and hovers inside; it cannot do both itself, since the re-scoped value
+   would read the step-up one. Depth comes from the edge hairline, a faint inner top highlight and the modal shadow. */
+:global(html:is(.theme-coal, .theme-dark)) .surface {
+	--background-secondary: var(--background-secondary-alt);
+}
+
 :global(html:is(.theme-coal, .theme-dark)) .root {
-	--background-secondary: var(--background-primary);
 	--background-secondary-alt: var(--control-button-hover-bg);
+	border-color: var(--background-modifier-accent);
+	border-radius: var(--radius-2xl);
+	box-shadow:
+		var(--shadow-xl),
+		inset 0 1px 0 var(--surface-highlight);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .layout.footer {
+	border-top: 0.0625rem solid var(--border-color);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .backdropCentered {
+	background: rgba(0, 0, 0, 0.5);
+}
+
+/* Micup: the backdrop layer rests at 0.85 opacity in every theme, so a 0.706 alpha black reads as 60% black here. */
+:global(html:is(.theme-coal, .theme-dark)) .modalBackdrop {
+	background: hsl(0 0% 0% / 0.706);
 }

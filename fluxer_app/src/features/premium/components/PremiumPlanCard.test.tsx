@@ -123,6 +123,25 @@ describe('PremiumPlanCard', () => {
 		).toEqual(['All Micup Plus perks', 'Does not renew']);
 	});
 
+	it('draws the band with the Plus crown and one more orbit and a few more sparkles for each longer plan', () => {
+		const count = (flx: string) => container.querySelectorAll(`[data-flx="premium.premium-plan-card.${flx}"]`).length;
+		const counts = ([1, 3, 12] as const).map((months) => {
+			render(pack(months, price(499)));
+			return [count('orbit'), count('sparkle')];
+		});
+		expect(counts).toEqual([
+			[1, 4],
+			[2, 5],
+			[3, 7],
+		]);
+		expect(container.querySelector('[data-flx="premium.premium-plan-card.crown"]')?.getAttribute('src')).toContain(
+			'plan-tac',
+		);
+		expect(
+			container.querySelector('[data-flx="premium.premium-plan-card.art"] img:not([data-flx$=".crown"])'),
+		).toBeNull();
+	});
+
 	it('shows monthly and daily TL on the one month plan', () => {
 		render(pack(1, price(499)));
 

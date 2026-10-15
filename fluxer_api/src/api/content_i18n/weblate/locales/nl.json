@@ -14,8 +14,6 @@
 	"feed.video_gone": "Je feedbericht is verwijderd omdat de video niet meer beschikbaar is.",
 	"feed.video_rejected": "Je video is niet door onze inhoudscontroles gekomen en wordt daarom niet in de feed getoond.",
 	"feed.video_too_large": "Je video is niet in de feed geplaatst omdat deze groter is dan 500 MB.",
-	"guild.bulk_create.emoji_limit": "Maximaal aantal emoji bereikt ({limit}).",
-	"guild.bulk_create.sticker_limit": "Maximaal aantal stickers bereikt ({limit}).",
 	"guild.bulk_create.unknown_error": "Onbekende fout.",
 	"guild.default_category_text": "Tekstkanalen",
 	"guild.default_category_voice": "Spraakkanalen",

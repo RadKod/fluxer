@@ -29,6 +29,7 @@ export const NagbarType = {
 	PROFILE_PRIVACY_WIDENED: 'profile-privacy-widened',
 	PROFILE_PUBLIC_OFFER: 'profile-public-offer',
 	DOMAIN_MOVED: 'domain-moved',
+	GAME_ACTIVITY_DEFAULT: 'game-activity-default',
 } as const;
 
 export type NagbarType = ValueOf<typeof NagbarType>;
@@ -71,4 +72,5 @@ export interface NagbarConditions {
 	canShowProfilePrivacyWidened: boolean;
 	canShowProfilePublicOffer: boolean;
 	canShowDomainMoved: boolean;
+	canShowGameActivityDefault: boolean;
 }

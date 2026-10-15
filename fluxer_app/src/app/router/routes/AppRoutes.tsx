@@ -225,7 +225,7 @@ const premiumRoute = createRoute({
 	id: 'premium',
 	path: Routes.PREMIUM,
 	preload: PremiumPage.preload,
-	onEnter: () => (isPremiumPageAvailable() ? undefined : new Redirect(Routes.ME)),
+	onEnter: whenAuthenticated(() => (isPremiumPageAvailable() ? undefined : new Redirect(Routes.ME))),
 	component: () => (
 		<DMLayout data-flx="app.router.app-routes.premium-dm-layout">
 			<PremiumPage data-flx="app.router.app-routes.premium-page" />
@@ -237,7 +237,7 @@ const shopRoute = createRoute({
 	id: 'shop',
 	path: Routes.SHOP,
 	preload: ShopPage.preload,
-	onEnter: () => (isShopPageAvailable() ? undefined : new Redirect(Routes.ME)),
+	onEnter: whenAuthenticated(() => (isShopPageAvailable() ? undefined : new Redirect(Routes.ME))),
 	component: () => (
 		<DMLayout data-flx="app.router.app-routes.shop-dm-layout">
 			<ShopPage data-flx="app.router.app-routes.shop-page" />
@@ -305,7 +305,7 @@ const feedPremiumRoute = createRoute({
 	id: 'feedPremium',
 	path: Routes.FEED_PREMIUM,
 	preload: () => Promise.all([FeedPage.preload(), PremiumPage.preload()]),
-	onEnter: () => (isPremiumPageAvailable() ? undefined : new Redirect(Routes.FEED)),
+	onEnter: whenAuthenticated(() => (isPremiumPageAvailable() ? undefined : new Redirect(Routes.FEED))),
 	component: () => (
 		<FeedPage data-flx="app.router.app-routes.feed-premium-page">
 			<PremiumPage data-flx="app.router.app-routes.feed-premium-page.premium-page" />
@@ -317,7 +317,7 @@ const feedShopRoute = createRoute({
 	id: 'feedShop',
 	path: Routes.FEED_SHOP,
 	preload: () => Promise.all([FeedPage.preload(), ShopPage.preload()]),
-	onEnter: () => (isShopPageAvailable() ? undefined : new Redirect(Routes.FEED)),
+	onEnter: whenAuthenticated(() => (isShopPageAvailable() ? undefined : new Redirect(Routes.FEED))),
 	component: () => (
 		<FeedPage data-flx="app.router.app-routes.feed-shop-page">
 			<ShopPage data-flx="app.router.app-routes.feed-shop-page.shop-page" />
@@ -338,7 +338,7 @@ const feedBotsRoute = createRoute({
 const plutoniumRoute = createRoute({
 	getParentRoute: () => guildsLayoutRoute,
 	id: 'plutonium',
-	onEnter: () => (isPremiumPageAvailable() ? undefined : new Redirect(Routes.ME)),
+	onEnter: whenAuthenticated(() => (isPremiumPageAvailable() ? undefined : new Redirect(Routes.ME))),
 	path: Routes.PLUTONIUM,
 	preload: PremiumPage.preload,
 	component: () => (

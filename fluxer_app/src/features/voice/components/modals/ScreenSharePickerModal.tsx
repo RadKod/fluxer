@@ -58,10 +58,7 @@ import {
 	shouldCheckDesktopSourceScreenRecordingPermission,
 	useScreenSharePickerDisplayPermission,
 } from '@app/features/voice/components/modals/screen_share_picker_modal/useScreenSharePickerDisplayPermission';
-import {
-	StreamSettingsMenuContent,
-	useHasHigherVideoQuality,
-} from '@app/features/voice/components/StreamSettingsMenuContent';
+import {StreamSettingsMenuContent} from '@app/features/voice/components/StreamSettingsMenuContent';
 import {
 	offeredScreenShareResolution,
 	selectStreamSettingsAudioMenuState,
@@ -69,6 +66,7 @@ import {
 import MediaEngine, {useVoiceEngineV2Model} from '@app/features/voice/engine/MediaEngineFacade';
 import VoiceDevicePermissionState from '@app/features/voice/engine/VoiceDevicePermissionState';
 import {selectVoiceEngineV2AppConnection} from '@app/features/voice/engine/v2/VoiceEngineV2AppSelectors';
+import {resolveConfiguredScreenShareTarget} from '@app/features/voice/engine/voice_screen_share_manager/shared';
 import {useMediaDevices} from '@app/features/voice/hooks/useMediaDevices';
 import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShareSource';
 import VoiceSettings, {
@@ -89,7 +87,6 @@ import {
 	supportsDeviceScreenShare,
 	usesNativeDisplaySharePicker,
 } from '@app/features/voice/utils/ScreenShareEnvironment';
-import {resolveScreenShareTarget} from '@app/features/voice/utils/ScreenShareOptions';
 import {
 	startConfiguredDeviceScreenShare,
 	startConfiguredDisplayScreenShare,
@@ -988,7 +985,6 @@ const ScreenSharePickerModalLoadedContent = observer(
 			autoRefresh: activeTab === 'devices',
 			requestPermissions: false,
 		});
-		const hasHigherVideoQuality = useHasHigherVideoQuality();
 		const usesNativeDisplayPicker = usesNativeDisplaySharePicker(displayShareEnvironment);
 		const showDesktopDownloadCta = shouldShowDesktopDownloadCta(displayShareEnvironment);
 		const [desktopSources, setDesktopSources] = useState<Array<DesktopSource>>(
@@ -1420,15 +1416,7 @@ const ScreenSharePickerModalLoadedContent = observer(
 		const emptyStateIcon =
 			activeTab === 'apps' ? AppWindowIcon : activeTab === 'displays' ? MonitorIcon : VideoCameraIcon;
 		const shareContext = activeTab === 'devices' ? 'device' : activeTab === 'apps' ? 'app' : 'display';
-		const streamSummary = resolveScreenShareTarget({
-			mode: VoiceSettings.getStreamingMode(),
-			storedResolution: VoiceSettings.getScreenshareResolution(),
-			storedFrameRate: VoiceSettings.getVideoFrameRate(),
-			entitled: hasHigherVideoQuality,
-			context: shareContext,
-			sourceDimensions: null,
-			hintSetting: VoiceSettings.getScreenShareContentHint(),
-		});
+		const streamSummary = resolveConfiguredScreenShareTarget(shareContext, null);
 		const streamSummaryTitle =
 			streamSummary.mode === 'gaming'
 				? i18n._(GAMING_DESCRIPTOR)

@@ -151,6 +151,17 @@ export interface GatewayMentionSourcesPage {
 }
 
 export abstract class IGatewayService {
+	abstract playGuildSoundboardSound(params: {
+		guild_id: string;
+		channel_id: string;
+		user_id: string;
+		session_id: string;
+		connection_id: string;
+		sound_id: string;
+		event_id: string;
+		asset_version: string;
+		volume: number;
+	}): Promise<{success: boolean; error?: string}>;
 	abstract gameActivityPolicy(request: GameActivityPolicyRequest): Promise<GameActivityPolicyAck>;
 	abstract gameActivityPairPolicy(request: GameActivityPairPolicyRequest): Promise<GameActivityPairPolicyAck>;
 	abstract dispatchGuild(params: {guildId: GuildID; event: GatewayDispatchEvent; data: unknown}): Promise<void>;

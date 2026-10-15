@@ -28,5 +28,7 @@ export abstract class IGuildContentRepository {
 
 	abstract upsertSticker(data: GuildStickerRow): Promise<GuildSticker>;
 
+	abstract updateStickerAnimated(sticker: GuildSticker, animated: boolean): Promise<GuildSticker | null>;
+
 	abstract deleteSticker(guildId: GuildID, stickerId: StickerID): Promise<void>;
 }

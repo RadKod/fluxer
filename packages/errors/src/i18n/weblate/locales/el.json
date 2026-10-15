@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Για να επιλέξετε όνομα χρήστη, ενημερώστε την εφαρμογή ή χρησιμοποιήστε την εφαρμογή web ή υπολογιστή.",
 	"account.communication_disabled": "Η επικοινωνία είναι απενεργοποιημένη.",
 	"account.email_verification_required": "Απαιτείται επιβεβαίωση της διεύθυνσης email σου για αυτήν την ενέργεια.",
 	"account.guild_verification_required": "Απαιτείται επαλήθευση κοινότητας.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Ο λογαριασμός σου είναι πολύ καινούριος για να στείλεις μηνύματα σε αυτήν την κοινότητα.",
 	"account.trusted_domains_wildcard_conflict": "Ο χαρακτήρας μπαλαντέρ (*) δεν μπορεί να συνδυαστεί με συγκεκριμένους τομείς.",
 	"account.unauthorized": "Μη εξουσιοδοτημένο.",
+	"account.username_selection_required": "Για να επιλέξετε όνομα χρήστη, ενημερώστε την εφαρμογή ή χρησιμοποιήστε την εφαρμογή web ή υπολογιστή.",
 	"admin_and_system.acls_must_be_non_empty": "Οι ACLs δεν μπορούν να είναι κενές.",
 	"admin_and_system.admin_api_key_not_found": "Το κλειδί API διαχειριστή δεν βρέθηκε.",
 	"admin_and_system.deletion_failed": "Δεν μπορέσαμε να διαγράψουμε τον πόρο. Δοκίμασε ξανά.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Απέτυχε η επικύρωση της απάντησης: {errors}.",
 	"admin_and_system.test_harness_disabled": "Το test harness είναι απενεργοποιημένο.",
 	"admin_and_system.test_harness_forbidden": "Το test harness απαγορεύεται.",
+	"admin_and_system.unknown_suspicious_flag": "Άγνωστη ύποπτη σημαία.",
 	"admin_and_system.update_failed": "Δεν μπορέσαμε να ενημερώσουμε τον πόρο. Δοκίμασε ξανά.",
 	"age_verification.already_verified": "Έχεις ήδη ολοκληρώσει την επαλήθευση ηλικίας.",
 	"application_command.bot_unavailable": "Το bot της εφαρμογής δεν είναι διαθέσιμο.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "Το κανάλι AFK πρέπει να είναι φωνητικό κανάλι.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Όλα τα κανάλια πρέπει να βρίσκονται σε αυτήν την κοινότητα.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Το κινούμενο banner κοινότητας απαιτεί τη λειτουργία ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Τα κινούμενα εικονίδια κοινότητας απαιτούν τη λειτουργία ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Αυτή η ενέργεια είναι διαθέσιμη μόνο σε κανάλια ανακοινώσεων.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Τα bot δεν μπορούν να δημιουργήσουν κοινότητες.",
 	"channels_and_guilds.cannot_execute_on_dm": "Αυτή η ενέργεια δεν μπορεί να γίνει σε ένα DM.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Απαιτείται επαλήθευση τηλεφώνου.",
 	"premium_and_plans.animated_avatars_require_premium": "Τα κινούμενα avatar απαιτούν Plus.",
 	"premium_and_plans.banners_require_premium": "Τα banner απαιτούν Plus.",
+	"premium_and_plans.name_styles_require_premium": "Τα στυλ ονόματος απαιτούν Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Τα θέματα προφίλ απαιτούν Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "Ένα βιογραφικό μεγαλύτερο από {maxLength} χαρακτήρες απαιτεί Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Δεν μπορείς να εξαργυρώσεις {premium_tier_name} με το Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Έχεις ήδη αυτό το αντικείμενο.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Η δωρεάν δοκιμή του Plus δεν είναι διαθέσιμη αυτήν τη στιγμή.",
 	"premium_and_plans.visionary_required_for_discriminator": "Πρέπει να έχεις το ισόβιο πρόγραμμα Visionary για να χρησιμοποιήσεις αυτό το διακριτικό.",
 	"rate_limits.accent_color_changed_too_often": "Άλλαξες το χρώμα έμφασής σου πολύ συχνά πρόσφατα. Δοκίμασε ξανά μετά από {minutes} {minutes, plural, one {λεπτό} other {λεπτά}}.",
+	"rate_limits.name_style_changed_too_often": "Άλλαξες το στυλ του ονόματός σου πολύ συχνά πρόσφατα. Δοκίμασε ξανά μετά από {minutes} {minutes, plural, one {λεπτό} other {λεπτά}}.",
+	"rate_limits.theme_colors_changed_too_often": "Άλλαξες το θέμα του προφίλ σου πολύ συχνά πρόσφατα. Δοκίμασε ξανά μετά από {minutes} {minutes, plural, one {λεπτό} other {λεπτά}}.",
 	"rate_limits.avatar_changed_too_often": "Άλλαξες το avatar σου πολύ συχνά πρόσφατα. Δοκίμασε ξανά μετά από {minutes} {minutes, plural, one {λεπτό} other {λεπτά}}.",
 	"rate_limits.banner_changed_too_often": "Άλλαξες το banner σου πολύ συχνά πρόσφατα. Δοκίμασε ξανά μετά από {minutes} {minutes, plural, one {λεπτό} other {λεπτά}}.",
 	"rate_limits.bio_changed_too_often": "Άλλαξες το βιογραφικό σου πολύ συχνά πρόσφατα. Δοκίμασε ξανά μετά από {minutes} {minutes, plural, one {λεπτό} other {λεπτά}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Το εμφανιζόμενο όνομα δεν μπορεί να είναι \"everyone\" ή \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Το καθολικό όνομα πρέπει να είναι μεταξύ {min} και {max} χαρακτήρων.",
 	"usernames_and_tags.global_name_reserved_value": "Το καθολικό όνομα δεν μπορεί να είναι \"everyone\" ή \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Αυτά τα χρώματα ονόματος είναι πολύ σκούρα για να διαβάζονται σε σκούρο φόντο. Διάλεξε πιο ανοιχτό χρώμα.",
 	"usernames_and_tags.tag_already_taken": "Αυτό το tag χρησιμοποιείται ήδη.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Οι ετικέτες είναι διαθέσιμες μόνο όταν οι χρήστες συνδέονται με email.",
 	"usernames_and_tags.too_many_users_with_this_username": "Υπάρχουν πάρα πολλοί χρήστες με αυτό το όνομα χρήστη.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Αυτή η υπηρεσία webhook δεν μπορεί να δημοσιεύσει σε κανάλι φόρουμ ή πολυμέσων χωρίς `thread_id`.",
 	"webhooks.thread_name_requires_forum": "Τα `thread_name` και `applied_tags` λειτουργούν μόνο σε κανάλια φόρουμ και πολυμέσων.",
 	"webhooks.unknown_webhook": "Άγνωστο webhook.",
-	"webhooks.webhook_name_length_invalid": "Το όνομα webhook πρέπει να είναι μεταξύ {min} και {max} χαρακτήρων.",
-	"admin_and_system.unknown_suspicious_flag": "Άγνωστη ύποπτη σημαία."
+	"webhooks.webhook_name_length_invalid": "Το όνομα webhook πρέπει να είναι μεταξύ {min} και {max} χαρακτήρων."
 }

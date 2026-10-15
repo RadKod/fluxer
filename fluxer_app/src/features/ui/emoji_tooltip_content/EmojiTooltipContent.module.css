@@ -19,6 +19,14 @@
 	--emoji-tooltip-shadow: 0 0.5rem 1rem rgb(0 0 0 / 0.12);
 }
 
+/* Micup: the emoji tooltip matches the coal and dark tooltip surface. */
+:global(html:is(.theme-coal, .theme-dark)) .container {
+	--emoji-tooltip-surface: var(--background-modifier-accent);
+	--emoji-tooltip-border: var(--background-modifier-accent-focus);
+	--emoji-tooltip-shadow: var(--shadow-md);
+	border-radius: var(--radius-lg);
+}
+
 .emoji {
 	display: block;
 	flex-shrink: 0;

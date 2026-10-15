@@ -57,6 +57,33 @@ cluster_rpc_stability_ms_test() ->
         [-1, 60001]
     ).
 
+cluster_reconnect_interval_ms_test() ->
+    ?assertEqual(
+        0, maps:get(cluster_reconnect_interval_ms, fluxer_gateway_config:build_config(#{}))
+    ),
+    ?assertEqual(0, maps:get(cluster_reconnect_interval_ms, fluxer_gateway_config:load())),
+    Name = "FLUXER_GATEWAY_CLUSTER_RECONNECT_INTERVAL_MS",
+    lists:foreach(
+        fun(Value) ->
+            with_env(Name, integer_to_list(Value), fun() ->
+                ?assertEqual(
+                    Value, maps:get(cluster_reconnect_interval_ms, fluxer_gateway_config:load())
+                )
+            end)
+        end,
+        [0, 1000, 300000]
+    ),
+    lists:foreach(
+        fun(Value) ->
+            with_env(Name, integer_to_list(Value), fun() ->
+                ?assertError(
+                    {invalid_cluster_reconnect_interval_ms, Value}, fluxer_gateway_config:load()
+                )
+            end)
+        end,
+        [-1, 1, 999, 300001]
+    ).
+
 cluster_overrides_test() ->
     RawConfig = #{
         <<"services">> => #{
@@ -351,10 +378,39 @@ metrics_allowed_networks_reject_invalid_entries_test() ->
         ["10.77.0.0/33", "fd00::/129", "not-an-ip/24", "10.77.0.0/", "1.2.3.4/2x", "1.2.3.4/-1"]
     ).
 
+readiness_allowed_networks_default_to_loopback_only_test() ->
+    Config = fluxer_gateway_config:build_config(#{}),
+    ?assertEqual([], maps:get(readiness_allowed_networks, Config)).
+
+readiness_allowed_networks_parse_the_env_list_test() ->
+    with_env(
+        "FLUXER_GATEWAY_READINESS_ALLOWED_CIDRS", " 10.88.0.1/32 , fd00:88::/64 ", fun() ->
+            Config = fluxer_gateway_config:load(),
+            ?assertEqual(
+                [{{10, 88, 0, 1}, 32}, {{16#fd00, 16#88, 0, 0, 0, 0, 0, 0}, 64}],
+                maps:get(readiness_allowed_networks, Config)
+            ),
+            ?assertEqual([], maps:get(metrics_allowed_networks, Config))
+        end
+    ).
+
+readiness_allowed_networks_reject_invalid_entries_test() ->
+    lists:foreach(
+        fun(Entry) ->
+            with_env("FLUXER_GATEWAY_READINESS_ALLOWED_CIDRS", Entry, fun() ->
+                ?assertError(
+                    {invalid_readiness_allowed_cidr, Entry}, fluxer_gateway_config:load()
+                )
+            end)
+        end,
+        ["10.88.0.0/33", "fd00::/129", "not-an-ip/24", "10.88.0.0/"]
+    ).
+
 connection_limits_default_to_upstream_test() ->
     Config = fluxer_gateway_config:build_config(#{}),
     ?assertEqual(0, maps:get(zstd_window_log, Config)),
     ?assertEqual(0, maps:get(max_connections, Config)),
+    ?assertEqual(0, maps:get(max_sessions, Config)),
     ?assertEqual(0, maps:get(max_connections_per_ipv6_48, Config)),
     ?assertEqual(0, maps:get(max_unidentified_connections, Config)),
     ?assertEqual(0, maps:get(identify_timeout_ms, Config)),
@@ -364,6 +420,7 @@ connection_limits_read_env_test() ->
     with_envs(
         [
             {"FLUXER_GATEWAY_MAX_CONNECTIONS", "2500"},
+            {"FLUXER_GATEWAY_MAX_SESSIONS", "50000"},
             {"FLUXER_GATEWAY_MAX_CONNECTIONS_PER_IPV6_48", "1024"},
             {"FLUXER_GATEWAY_MAX_UNIDENTIFIED_CONNECTIONS", "250"},
             {"FLUXER_GATEWAY_IDENTIFY_TIMEOUT_MS", "45000"},
@@ -372,6 +429,7 @@ connection_limits_read_env_test() ->
         fun() ->
             Config = fluxer_gateway_config:load(),
             ?assertEqual(2500, maps:get(max_connections, Config)),
+            ?assertEqual(50000, maps:get(max_sessions, Config)),
             ?assertEqual(1024, maps:get(max_connections_per_ipv6_48, Config)),
             ?assertEqual(250, maps:get(max_unidentified_connections, Config)),
             ?assertEqual(45000, maps:get(identify_timeout_ms, Config)),
@@ -388,6 +446,7 @@ connection_limits_reject_non_integer_env_test() ->
         end,
         [
             {"FLUXER_GATEWAY_MAX_CONNECTIONS", "abc"},
+            {"FLUXER_GATEWAY_MAX_SESSIONS", "50k"},
             {"FLUXER_GATEWAY_MAX_CONNECTIONS_PER_IPV6_48", "1k"},
             {"FLUXER_GATEWAY_MAX_UNIDENTIFIED_CONNECTIONS", "250x"},
             {"FLUXER_GATEWAY_IDENTIFY_TIMEOUT_MS", "20s"}

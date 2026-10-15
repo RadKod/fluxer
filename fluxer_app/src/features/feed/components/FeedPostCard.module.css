@@ -605,3 +605,25 @@
 	border-radius: var(--radius-full);
 	font-weight: 700;
 }
+
+/* Micup: in the coal and dark themes the Follow pill is transparent with a hairline and the primary text; hover lifts
+   it like any other row control. Following keeps the outlined look above. */
+:global(html:is(.theme-coal, .theme-dark)) .followPill:not(.followPillFollowing) {
+	border-color: var(--border-color-hover);
+	background: transparent;
+	color: var(--text-primary);
+	transition:
+		background-color var(--duration-hover, 120ms) var(--ease-out-quart),
+		border-color var(--duration-hover, 120ms) var(--ease-out-quart);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	:global(html:is(.theme-coal, .theme-dark)) .followPill:not(.followPillFollowing):hover:not(:disabled) {
+		border-color: var(--background-modifier-accent-focus);
+		background: var(--background-modifier-hover);
+	}
+}
+
+:global(html.reduced-motion:is(.theme-coal, .theme-dark)) .followPill {
+	transition: none;
+}

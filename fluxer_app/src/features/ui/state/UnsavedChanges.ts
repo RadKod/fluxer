@@ -7,6 +7,7 @@ export interface TabData {
 	onReset?: () => void;
 	onSave?: () => void;
 	isSubmitting?: boolean;
+	saveDisabled?: boolean;
 	bannerText?: string;
 	resetLabel?: string;
 	saveLabel?: string;

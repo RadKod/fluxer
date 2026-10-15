@@ -4,7 +4,7 @@ import {PREMIUM_PRODUCT_NAME} from '@app/features/app/config/I18nDisplayConstant
 import {getCachedNumberFormat} from '@app/features/i18n/utils/IntlCache';
 import {PremiumHalo} from '@app/features/premium/components/PremiumHalo';
 import styles from '@app/features/premium/components/PremiumPlanCard.module.css';
-import {planArt, planSavingsPercent} from '@app/features/premium/utils/PremiumPlanSavings';
+import {planSavingsPercent} from '@app/features/premium/utils/PremiumPlanSavings';
 import {ShopCheckoutModal} from '@app/features/shop/components/modals/ShopCheckoutModal';
 import {ShopCountdown} from '@app/features/shop/components/ShopCountdown';
 import {ShopPrice} from '@app/features/shop/components/ShopPrice';
@@ -21,8 +21,7 @@ import {campaignShown, formatDiscount, shownCents} from '@app/features/shop/util
 import {Button} from '@app/features/ui/button/Button';
 import * as ModalCommands from '@app/features/ui/commands/ModalCommands';
 import {modal} from '@app/features/ui/commands/ModalCommands';
-import monthArtUrl from '@app/media/images/premium/plus/plan-aylik.webp';
-import yearArtUrl from '@app/media/images/premium/plus/plan-yillik.webp';
+import planCrownUrl from '@app/media/images/premium/plus/plan-tac.webp';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
 import {CheckIcon} from '@phosphor-icons/react';
@@ -41,11 +40,35 @@ const ALL_PERKS_DESCRIPTOR = msg({
 	message: 'All {premiumProductName} perks',
 	comment: 'Line on every Plus package card: the package gives every Plus perk.',
 });
-const PLAN_ART = {month: monthArtUrl, year: yearArtUrl} as const;
 const DOES_NOT_RENEW_DESCRIPTOR = msg({
 	message: 'Does not renew',
 	comment: 'Line on every Plus package card: it is a one-time payment, nothing is charged again.',
 });
+
+// The plan's band: the Plus crown on the perk cards' flat violet, one orbit and a few more sparkles for each step up in
+// length. Drawn in a 320×120 box that covers the band, so the orbits stay round at any card width.
+const PLAN_ORBITS = {1: 1, 3: 2, 12: 3} as const;
+const PLAN_SPARKLES = {1: 4, 3: 5, 12: 7} as const;
+const ORBITS: ReadonlyArray<readonly [rx: number, ry: number]> = [
+	[54, 20],
+	[72, 27],
+	[90, 34],
+];
+// x, y, size, opacity, lavender (else violet); the first ones show on every plan.
+const SPARKLES: ReadonlyArray<readonly [number, number, number, number, boolean]> = [
+	[62, 34, 7, 0.9, true],
+	[262, 86, 6, 0.75, false],
+	[240, 26, 4, 0.6, true],
+	[86, 92, 4, 0.55, false],
+	[284, 44, 5, 0.7, true],
+	[34, 66, 3.5, 0.5, true],
+	[214, 104, 3, 0.45, false],
+];
+
+function sparklePath(x: number, y: number, r: number): string {
+	const k = r * 0.22;
+	return `M${x} ${y - r}L${x + k} ${y - k}L${x + r} ${y}L${x + k} ${y + k}L${x} ${y + r}L${x - k} ${y + k}L${x - r} ${y}L${x - k} ${y - k}Z`;
+}
 
 function openCheckout(months: 1 | 3 | 12): void {
 	ModalCommands.push(
@@ -63,7 +86,7 @@ interface PremiumPlanCardProps {
 	isPremium: boolean;
 }
 
-// A plan card with its picture. Prices are display only: the checkout shows the server's
+// A plan card with its band. Prices are display only: the checkout shows the server's
 // quote and the AZN amount the order is charged.
 export const PremiumPlanCard = observer(({entry, recommended, isPremium}: PremiumPlanCardProps) => {
 	const {i18n} = useLingui();
@@ -90,14 +113,41 @@ export const PremiumPlanCard = observer(({entry, recommended, isPremium}: Premiu
 	return (
 		<div className={clsx(styles.card, recommended && styles.recommended)} data-flx="premium.premium-plan-card.card">
 			<div className={styles.art} aria-hidden="true" data-flx="premium.premium-plan-card.art">
+				<svg
+					className={styles.artMarks}
+					viewBox="0 0 320 120"
+					preserveAspectRatio="xMidYMid slice"
+					data-flx="premium.premium-plan-card.art-marks"
+				>
+					{ORBITS.slice(0, PLAN_ORBITS[months]).map(([rx, ry]) => (
+						<ellipse
+							key={rx}
+							className={styles.orbit}
+							cx={160}
+							cy={60}
+							rx={rx}
+							ry={ry}
+							transform="rotate(-12 160 60)"
+							vectorEffect="non-scaling-stroke"
+							data-flx="premium.premium-plan-card.orbit"
+						/>
+					))}
+					{SPARKLES.slice(0, PLAN_SPARKLES[months]).map(([x, y, size, opacity, lavender]) => (
+						<path
+							key={`${x}-${y}`}
+							className={lavender ? styles.sparkleLavender : styles.sparkleViolet}
+							d={sparklePath(x, y, size)}
+							opacity={opacity}
+							data-flx="premium.premium-plan-card.sparkle"
+						/>
+					))}
+				</svg>
 				<img
-					className={styles.artImage}
-					src={PLAN_ART[planArt(months)]}
+					className={styles.crown}
+					src={planCrownUrl}
 					alt=""
-					loading="lazy"
-					decoding="async"
 					draggable={false}
-					data-flx="premium.premium-plan-card.art-image"
+					data-flx="premium.premium-plan-card.crown"
 				/>
 			</div>
 			{recommended && (

@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "要选择用户名，请更新应用，或使用网页版或桌面版。",
 	"account.communication_disabled": "你已被禁言。",
 	"account.email_verification_required": "此操作需要验证邮箱。",
 	"account.guild_verification_required": "需要社区验证。",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "你的账号太新，无法在此社区发送消息。",
 	"account.trusted_domains_wildcard_conflict": "通配符（*）不能与特定域名组合使用。",
 	"account.unauthorized": "未授权。",
+	"account.username_selection_required": "要选择用户名，请更新应用，或使用网页版或桌面版。",
 	"admin_and_system.acls_must_be_non_empty": "ACL 不能为空。",
 	"admin_and_system.admin_api_key_not_found": "未找到管理员 API 密钥。",
 	"admin_and_system.deletion_failed": "无法删除资源。请重试。",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "响应验证失败：{errors}。",
 	"admin_and_system.test_harness_disabled": "测试工具已禁用。",
 	"admin_and_system.test_harness_forbidden": "禁止使用测试工具。",
+	"admin_and_system.unknown_suspicious_flag": "未知可疑标志。",
 	"admin_and_system.update_failed": "无法更新资源。请重试。",
 	"age_verification.already_verified": "你已完成年龄验证。",
 	"application_command.bot_unavailable": "应用机器人不可用。",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFK 频道必须是语音频道。",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "所有频道必须属于此社区。",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "社区动态横幅需要启用 ANIMATED_BANNER 功能。",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "社区动态图标需要启用 ANIMATED_ICON 功能。",
 	"channels_and_guilds.announcement_channel_required": "此操作仅在公告频道中可用。",
 	"channels_and_guilds.bots_cannot_create_guilds": "机器人无法创建社区。",
 	"channels_and_guilds.cannot_execute_on_dm": "此操作不能在私信中执行。",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "需要手机号码验证。",
 	"premium_and_plans.animated_avatars_require_premium": "动态头像需要 Micup Plus 会员。",
 	"premium_and_plans.banners_require_premium": "横幅需要 Micup Plus 会员。",
+	"premium_and_plans.name_styles_require_premium": "名字样式需要 Micup Plus 会员。",
+	"premium_and_plans.profile_themes_require_premium": "个人资料主题需要 Micup Plus 会员。",
 	"premium_and_plans.bio_requires_premium_for_length": "个人简介超过 {maxLength} 个字符需要 Micup Plus 会员。",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "无法使用 Visionary 兑换 {premium_tier_name}。",
 	"premium_and_plans.cosmetic_already_owned": "你已拥有此物品。",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Plus 免费试用目前不可用。",
 	"premium_and_plans.visionary_required_for_discriminator": "你必须拥有 Visionary 终身计划才能使用该识别码。",
 	"rate_limits.accent_color_changed_too_often": "你最近修改强调色过于频繁。请在 {minutes, plural, other {# 分钟}}后重试。",
+	"rate_limits.name_style_changed_too_often": "你最近修改名字样式过于频繁。请在 {minutes, plural, other {# 分钟}}后重试。",
+	"rate_limits.theme_colors_changed_too_often": "你最近修改个人资料主题过于频繁。请在 {minutes, plural, other {# 分钟}}后重试。",
 	"rate_limits.avatar_changed_too_often": "你最近修改头像过于频繁。请在 {minutes, plural, other {# 分钟}}后重试。",
 	"rate_limits.banner_changed_too_often": "你最近修改横幅过于频繁。请在 {minutes, plural, other {# 分钟}}后重试。",
 	"rate_limits.bio_changed_too_often": "你最近修改个人简介过于频繁。请在 {minutes, plural, other {# 分钟}}后重试。",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "显示名称不能是“everyone”或“here”。",
 	"usernames_and_tags.global_name_length_invalid": "全局名称长度必须在 {min} 到 {max} 个字符之间。",
 	"usernames_and_tags.global_name_reserved_value": "全局名称不能是“everyone”或“here”。",
+	"usernames_and_tags.name_colors_not_readable": "这些名字颜色太深，在深色背景上难以看清。请选择更浅的颜色。",
 	"usernames_and_tags.tag_already_taken": "此标签已被占用。",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "仅当用户使用电子邮件登录时才可使用标签。",
 	"usernames_and_tags.too_many_users_with_this_username": "使用此用户名的用户过多。",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "此 webhook 服务在没有 `thread_id` 的情况下无法在论坛频道或媒体频道中发帖。",
 	"webhooks.thread_name_requires_forum": "`thread_name` 和 `applied_tags` 仅适用于论坛频道和媒体频道。",
 	"webhooks.unknown_webhook": "未知 webhook。",
-	"webhooks.webhook_name_length_invalid": "Webhook 名称长度必须在 {min} 到 {max} 个字符之间。",
-	"admin_and_system.unknown_suspicious_flag": "未知可疑标志。"
+	"webhooks.webhook_name_length_invalid": "Webhook 名称长度必须在 {min} 到 {max} 个字符之间。"
 }

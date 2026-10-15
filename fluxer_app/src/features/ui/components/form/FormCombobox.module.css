@@ -490,3 +490,41 @@
 :global(html:is(.theme-coal, .theme-dark)) .popup {
 	--background-modifier-hover: var(--control-button-active-bg);
 }
+
+/* Micup: coal and dark combobox. The trigger matches FormInput (panel surface, signal border and soft ring while
+   focused or open); the picked row is a soft signal tint instead of a solid white bar. */
+:global(html:is(.theme-coal, .theme-dark)) .inputGroup:not(.inputGroupCompactOverlay) {
+	background-color: var(--side-panel-background);
+	transition:
+		color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		background-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		border-color var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1)),
+		box-shadow var(--duration-hover, 120ms) var(--ease-out-quart, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+:global(
+		html:is(.theme-coal, .theme-dark):where(.window-focused, .unfocused-fully-interactive):not(
+			.window-focus-activation-guard
+		)
+	)
+	.inputGroup:not(.inputGroupCompactOverlay, .inputGroupDisabled, .inputGroupError, .inputGroupOpen):not(
+		:focus-within
+	):hover {
+	border-color: var(--background-modifier-accent-focus);
+}
+
+:global(html:is(.theme-coal, .theme-dark))
+	.inputGroup:is(.inputGroupOpen, :focus-within):not(.inputGroupCompactOverlay, .inputGroupError) {
+	border-color: var(--accent-signal);
+	box-shadow: 0 0 0 0.1875rem var(--accent-signal-soft);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .itemSelected,
+:global(html:is(.theme-coal, .theme-dark)) .itemSelected.itemHighlighted {
+	background-color: var(--accent-signal-soft);
+	color: var(--text-primary);
+}
+
+:global(html:is(.theme-coal, .theme-dark)) .itemSelected .itemIndicator {
+	color: var(--accent-signal);
+}

@@ -14,7 +14,11 @@ import {
 	isVoiceNoiseSuppressionBackend,
 	type VoiceNoiseSuppressionBackend,
 } from '@app/features/voice/utils/noise_suppression/NoiseSuppressionBackends';
-import {hasHigherVideoQuality} from '@app/features/voice/utils/VideoQualityEntitlement';
+import {
+	normaliseResolutionForContext,
+	resolveStreamingModeSettings,
+} from '@app/features/voice/utils/ScreenShareOptions';
+import {getEffectiveVideoQualityProfile} from '@app/features/voice/utils/VideoQualityEntitlement';
 import {areVoiceBackgroundsAvailable} from '@app/features/voice/utils/VoiceBackgroundAvailability';
 import {
 	DEFAULT_VOICE_PROCESSING_MODE,
@@ -54,9 +58,7 @@ const VIDEO_FRAME_RATE_MAX = 120;
 const VIDEO_FRAME_RATE_DEFAULT = 30;
 const DEFAULT_BROWSER_NOISE_SUPPRESSION = true;
 const DEFAULT_DEEP_FILTER_NOISE_SUPPRESSION = false;
-const FREE_VIDEO_FRAME_RATE_MAX = 30;
 const RETIRED_SCREENSHARE_RESOLUTION_REPLACEMENT: ScreenshareResolution = 'low_480p';
-const PREMIUM_SCREENSHARE_RESOLUTIONS: ReadonlySet<ScreenshareResolution> = new Set(['high', 'ultra', 'source']);
 export const CAMERA_EFFECT_STRENGTH_MIN = 0;
 export const CAMERA_EFFECT_STRENGTH_MAX = 100;
 export const CAMERA_EFFECT_STRENGTH_DEFAULT = 50;
@@ -895,7 +897,7 @@ class VoiceSettings {
 	}
 
 	getCameraResolution(): CameraResolution {
-		if (this.cameraResolution === 'high' && !hasHigherVideoQuality()) {
+		if (this.cameraResolution === 'high' && getEffectiveVideoQualityProfile().maxHeight < 1080) {
 			return 'medium';
 		}
 		return this.cameraResolution;
@@ -906,17 +908,22 @@ class VoiceSettings {
 	}
 
 	getScreenshareResolution(): ScreenshareResolution {
-		if (PREMIUM_SCREENSHARE_RESOLUTIONS.has(this.screenshareResolution) && !hasHigherVideoQuality()) {
-			return 'medium';
-		}
-		return this.screenshareResolution;
+		return normaliseResolutionForContext(
+			this.screenshareResolution,
+			'display',
+			false,
+			getEffectiveVideoQualityProfile(),
+		);
 	}
 
 	getVideoFrameRate(): number {
-		if (this.videoFrameRate > FREE_VIDEO_FRAME_RATE_MAX && !hasHigherVideoQuality()) {
-			return FREE_VIDEO_FRAME_RATE_MAX;
-		}
-		return this.videoFrameRate;
+		return resolveStreamingModeSettings(
+			'custom',
+			this.screenshareResolution,
+			this.videoFrameRate,
+			false,
+			getEffectiveVideoQualityProfile(),
+		).frameRate;
 	}
 
 	getStreamingMode(): StreamingMode {

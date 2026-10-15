@@ -18,8 +18,6 @@ const CONTENT_I18N_HR_MESSAGES = defineContentI18nLocaleMessages({
 	"feed.video_gone": "Vaša objava u feedu uklonjena je jer njezin video više nije dostupan.",
 	"feed.video_rejected": "Vaš video nije prošao naše provjere sadržaja, pa se ne prikazuje u feedu.",
 	"feed.video_too_large": "Vaš video nije objavljen u feedu jer je veći od 500 MB.",
-	"guild.bulk_create.emoji_limit": "Dostignut maksimalan broj emojija ({limit}).",
-	"guild.bulk_create.sticker_limit": "Dostignut maksimalan broj naljepnica ({limit}).",
 	"guild.bulk_create.unknown_error": "Nepoznata pogreška.",
 	"guild.default_category_text": "Tekstualni kanali",
 	"guild.default_category_voice": "Glasovni kanali",

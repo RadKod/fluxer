@@ -622,6 +622,8 @@ The bundled stack requires NATS for communication between services and JetStream
 
 Default `nats://127.0.0.1:4222`. The core NATS address for `api`, `worker`, and `gateway`. The Gateway defaults to `nats://nats:4222` instead. Compose forwards it from `.env` with a default of `nats://nats:4222`.
 
+The `websocket` Gateway role also uses NATS for rollout and channel thread configuration updates; configure a reachable address and authentication for it even though it consumes no Gateway RPC subjects.
+
 #### `FLUXER_NATS_CORE_URL`
 
 Alias of `FLUXER_NATS_URL` on `api` and `worker`, read only when that name is unset or empty. The core NATS address. Not read by the Gateway. Compose does not forward it, because it forwards `FLUXER_NATS_URL`.
@@ -659,6 +661,10 @@ Default `1`. How many shards exist. Compose fixes it at `1`.
 #### `FLUXER_SVC_SHARD_ID`
 
 Derived from the numeric suffix of `POD_NAME`, else `0`. Which shard this process is. A shard ID at or above the shard count is a startup error. Compose sets `0` on every shard.
+
+#### `FLUXER_SNOWFLAKES_WORKER_ID_OFFSET`
+
+Default unset. Read only by `snowflakes` shards; other services ignore it. Added to the shard ID to give the worker ID stamped into every snowflake, so two deployments writing to one database can hold disjoint worker IDs. It does not change NATS subjects or routing. A value where the offset plus `FLUXER_SVC_SHARD_COUNT` minus 1 exceeds 1023 is a startup error. Compose does not forward it.
 
 #### `FLUXER_SVC_LISTEN_HOST`
 
@@ -1153,7 +1159,7 @@ Default empty. The networks, besides loopback, that may read `/_metrics` on `api
 
 List only the address of the metrics scraper, as a `/32` (`/128` for IPv6). Never list the address of a reverse proxy, whether the bundled Caddy edge or your own, and never a network that contains it. Every request a proxy forwards arrives from its address, so listing it serves the proxied metrics paths, such as `/api/_metrics`, to anyone on the internet.
 
-The Gateway's `/_health/ready`, `/_health/drain`, and `/_health/undrain` stay gated to loopback whatever the list says. With the list empty, no proxy reaches `/_metrics` either. The probes that work from outside are `/api/_health`, `/gateway/_health`, `/media/_health`, and the edge's own `/_health`.
+The Gateway's `/_health/ready`, `/_health/drain`, and `/_health/undrain` stay gated to loopback whatever the list says; only `FLUXER_GATEWAY_READINESS_ALLOWED_CIDRS` in [Gateway settings](#gateway-settings) opens `/_health/ready` to other networks. With the list empty, no proxy reaches `/_metrics` either. The probes that work from outside are `/api/_health`, `/gateway/_health`, `/media/_health`, and the edge's own `/_health`.
 
 ## Feature flags and development switches
 
@@ -1595,6 +1601,12 @@ Default `0`, no limit. Integer. While a Gateway node holds more WebSockets or mo
 
 Gateway Rollout `max_connections` overrides this value without a restart when set to 1-200000. `0` uses this environment value. Lowering the limit leaves existing connections open and rejects only new ones. Monitor `fluxer_gateway_websocket_connection_limit` and node memory before raising it; a high connection count can exhaust memory.
 
+With `FLUXER_GATEWAY_MAX_SESSIONS` above zero, this limit counts the node's WebSockets only, since in a cluster the sessions a node holds can belong to Identifies that arrived on other nodes. A node with clustering enabled, the `sessions` or `all` role, this limit set and `FLUXER_GATEWAY_MAX_SESSIONS` at `0` logs one warning at startup, because its sessions from every WebSocket node then count against its own Identifies.
+
+#### `FLUXER_GATEWAY_MAX_SESSIONS`
+
+Default `0`, no limit. Integer. The sessions one node may hold, as an approximate ceiling. The node that would own a new session checks it before fetching the Identify data and again when the fetch completes, refuses the session once it holds this many, and the Identify closes with `4008` and reason `Gateway at capacity`, which clients back off on. Session starts that complete at the same moment can pass it, by at most the session starts admitted at once (Gateway Rollout `max_concurrent_session_starts`) on each session shard, so leave that much memory free above it. A session kept resumable after its WebSocket closed still counts. Resume and a session handed over from a draining node are never refused, and sessions already running are never closed. Set it on the nodes that run the `sessions` or `all` role, from their measured memory and `FLUXER_ERLANG_MAX_PROCESSES`. Each refusal counts in `fluxer_gateway_websocket_rejected_total` with reason `session_at_capacity` on the owning node. Like `FLUXER_GATEWAY_MAX_CONNECTIONS`, it does nothing while `FLUXER_DISABLE_RATE_LIMITS` is on. A value that is not an integer stops the Gateway at startup. Turn it on only once every Gateway node runs a release that knows it: a `websocket` node from an older release does not know the `session_at_capacity` reply, so each refusal there closes the socket with `4000` and logs an error.
+
 #### `FLUXER_GATEWAY_ZSTD_WINDOW_LOG`
 
 Default `0`, preserving the upstream zstd stream window. Empty or `0` does not set a compression window parameter. Set an integer from `10` to `23` to limit the zstd stream compression window to `2^n` bytes; an out-of-range value stops the Gateway at startup. This applies to `zstd-stream` connections created after startup. One-shot `zstd_frame` compression uses `ezstd:compress/2` and does not expose a window parameter.
@@ -1605,7 +1617,7 @@ Default `0`, no limit. Integer. When above zero, every IPv6 address in one /48 s
 
 #### `FLUXER_GATEWAY_MAX_UNIDENTIFIED_CONNECTIONS`
 
-Default `0`, no limit. Integer. When above zero, the WebSockets on a node that have not sent Identify or Resume yet share this many places. A new WebSocket past it closes with `4008` and reason `Gateway at capacity` before Hello is sent. A WebSocket leaves the budget when it sends Identify or Resume, even one that a rate limit discards. Keep it off. While the budget is full, every new WebSocket is refused, legitimate ones included, and a place frees only when a socket identifies, closes, or reaches `FLUXER_GATEWAY_IDENTIFY_TIMEOUT_MS`. A few addresses that keep reconnecting can hold the budget full more cheaply than they could fill `FLUXER_GATEWAY_MAX_CONNECTIONS`. Turn it on only once the Gateway closes the oldest unidentified WebSocket to make room for a new one, which it does not do yet. Like `FLUXER_GATEWAY_MAX_CONNECTIONS`, it does nothing while `FLUXER_DISABLE_RATE_LIMITS` is on. A value that is not an integer stops the Gateway at startup.
+Default `0`, no limit. Integer. When above zero, the WebSockets on a node that have not sent Identify or Resume yet share this many places. A new WebSocket past it closes with `4008` and reason `Gateway at capacity` before Hello is sent. A WebSocket leaves the budget when it sends Identify or Resume, even one that a rate limit discards. Keep it off. While the budget is full, every new WebSocket is refused, legitimate ones included, and a place frees only when a socket identifies, closes, or reaches `FLUXER_GATEWAY_IDENTIFY_TIMEOUT_MS`. A few addresses that keep reconnecting can hold the budget full more cheaply than they could fill `FLUXER_GATEWAY_MAX_CONNECTIONS`. Turn it on only once the Gateway closes the oldest unidentified WebSocket to make room for a new one, which it does not do yet. Like `FLUXER_GATEWAY_MAX_CONNECTIONS`, it does nothing while `FLUXER_DISABLE_RATE_LIMITS` is on. A value that is not an integer stops the Gateway at startup. Turn it on only once every Gateway node runs a release that knows it: a `websocket` node from an older release does not know the `session_at_capacity` reply, so each refusal there closes the socket with `4000` and logs an error.
 
 #### `FLUXER_GATEWAY_COUNT_IPV6_BY_64`
 
@@ -1641,7 +1653,7 @@ Default `false`. BEAM clustering. Single-node by default. Compose forwards none 
 
 #### `FLUXER_GATEWAY_CLUSTER_MIN_PEERS_FOR_RPC`
 
-Default `1`. Integer from `1` to `512`, including this node. With clustering enabled, both NATS RPC consumers wait for one local reconciliation of the discovery snapshot and at least this many admitted, connected members. RPC permission closes immediately when the count falls below the threshold or the membership process stops. Subscriptions resume after continuous membership stability unless RPC consumption was manually disabled. The loopback readiness endpoint returns `503` while membership is gated or the role's required RPC subscriptions are unavailable. The cluster-only `fluxer_gateway_cluster_rpc_ready` metric reports membership permission: `0` while gated and `1` after stability; it does not report successful NATS subscriptions. After 30 seconds blocked, the gateway logs one readiness timeout warning per blocked period and continues waiting. Membership restart monitoring retries every second.
+Default `1`. Integer from `1` to `512`, including this node. With clustering enabled, both NATS RPC consumers wait for one local reconciliation of the discovery snapshot and at least this many admitted, connected members. RPC permission closes immediately when the count falls below the threshold or the membership process stops. Subscriptions resume after continuous membership stability unless RPC consumption was manually disabled. The loopback readiness endpoint returns `503` while membership is gated or the role's required RPC subscriptions are unavailable. The cluster-only `fluxer_gateway_cluster_rpc_ready` metric reports membership permission: `0` while gated and `1` after stability; it does not report successful NATS subscriptions. The cluster-only `fluxer_gateway_cluster_node_info{node,role}` metric is always `1` and names this node and its gateway role, and `fluxer_gateway_cluster_peer_member{node,role}` lists every discovered or member peer with `1` while it is an alive member and `0` otherwise, using role `unknown` when the peer's role is not resolved. After 30 seconds blocked, the gateway logs one readiness timeout warning per blocked period and continues waiting. Membership restart monitoring retries every second.
 
 For roles with RPC subjects, readiness requires every role subject on the enabled main consumer and every configured pool slot; an absent main consumer fails closed. Deliberately disabling main consumption removes its subscription requirement, while pool requirements remain. Roles with no RPC subjects (`websocket` and `sessions`) require only membership permission. Failed subscriptions retry from `250` milliseconds, doubling up to `5000` milliseconds, while preserving successful subscriptions.
 
@@ -1667,6 +1679,14 @@ Default `5000`. Discovery poll interval. Milliseconds.
 
 Default empty. A fixed peer list. Comma separated Erlang node names, capped at 256. An entry that is not a node name fails startup.
 
+#### `FLUXER_GATEWAY_CLUSTER_RECONNECT_INTERVAL_MS`
+
+Default `0`, off. `0`, or an integer from `1000` to `300000`, in milliseconds. With clustering enabled, the node dials this often every listed or discovered peer it is not connected to, so a peer that dropped after a network break or a restart rejoins without a change to the peer list. It never dials a node that discovery did not return. Any other value stops the Gateway at startup.
+
+#### `FLUXER_GATEWAY_READINESS_ALLOWED_CIDRS`
+
+Default empty. The networks that may read the Gateway's `/_health/ready` besides loopback, so a load balancer on a private network can stop sending WebSockets to a node that is draining or has not joined its cluster. Same format and startup checks as `FLUXER_METRICS_ALLOWED_CIDRS`, judged by the connecting socket, never `X-Forwarded-For`. With the list empty only `127.0.0.1` and `::1` read it. With any entry listed, the metrics rules apply: all of `127.0.0.0/8`, `::1`, and IPv4-mapped IPv6 addresses (`::ffff:a.b.c.d`) judged as their IPv4 address, loopback included, are accepted as well. `/_health/drain` and `/_health/undrain` stay loopback only. List only the balancer's own address. When the balancer also forwards public requests to the Gateway, as the bundled edge does under `/gateway`, answer `/gateway/_health/ready` with `404` on it, or anyone can read the node's readiness through it.
+
 #### `FLUXER_ERLANG_NODE_NAME`
 
 Default `fluxer_gateway@127.0.0.1`. The BEAM node name. Must be resolvable by peers when clustering. Compose does not forward it.
@@ -1686,6 +1706,10 @@ Defaults to the container CPU count, clamped to 2 through 16. Normal scheduler c
 #### `FLUXER_ERLANG_DIRTY_CPU_SCHEDULERS`
 
 Defaults to two thirds of the scheduler count, rounded up. Dirty CPU scheduler count. Positive integer, passed as `+SDcpu N:N`. Same fallback rule as `FLUXER_ERLANG_SCHEDULERS`. Compose forwards it from `.env` to `gateway`.
+
+#### `FLUXER_ERLANG_MAX_PROCESSES`
+
+Default `262144`. The BEAM process limit, passed as `+P`. Every online user keeps at least a session and a presence process on the nodes that run those roles, so a node that holds many sessions needs a higher limit and the memory to match. `vm.args.src` substitutes it at start. Compose does not forward it.
 
 #### `FLUXER_ERLANG_SCHEDULERS_MIN`
 
@@ -1877,7 +1901,7 @@ Compose writes each of these from the `.env` name given, so setting the name its
 
 #### Names the stack has no use for
 
-`FLUXER_MEDIA_PROXY_HOST`, `FLUXER_APP_PROXY_HOST`, `FLUXER_ADMIN_HOST` and `FLUXER_PUSH_SERVICE_HOST`, whose default already listens on every interface. `FLUXER_PUSH_SERVICE_PORT`, whose default the health check of `push` reads. `FLUXER_SVC_LISTEN_HOST` and `FLUXER_SVC_PORT`, which the health checks address. `FLUXER_API_WORKER_LANE` and `FLUXER_API_WORKER_TASK`, which only the single-lane worker modes read. `FLUXER_MEDIA_PROXY_STORAGE_ROOT`, which only the local backend reads. `FLUXER_S3_BUCKET_STATIC`, which only the `static` mode of `media-proxy` reads. `FLUXER_GATEWAY_ROLE`, the `FLUXER_GATEWAY_CLUSTER_` names, `FLUXER_ERLANG_NODE_NAME` and `FLUXER_ERLANG_DIST_PORT`, since the stack runs one Gateway node. `FLUXER_GATEWAY_API_RPC_ENDPOINT`, which the Gateway derives from the internal API address. `FLUXER_SNOWFLAKE_SERVICE_SUBJECT`, `FLUXER_USERS_SERVICE_SUBJECT` and `FLUXER_GIF_SERVICE_SUBJECT`, which have to match the subjects the internal services listen on. `FLUXER_ADMIN_OAUTH_REDIRECT_URI`, which has to match what the API derives. `FLUXER_ADMIN_OAUTH_CLIENT_ID`, which has to match the admin application id built into the API. The relay-mode names of `push`, `FLUXER_PUSH_RELAY_MAX_CONCURRENT`, `FLUXER_PUSH_RELAY_MAX_BODY_BYTES`, `FLUXER_PUSH_RELAY_TRUSTED_PROXY_HOPS`, `FLUXER_PUSH_RELAY_SOURCE_BUCKET_ENABLED` and the `_ENTRIES`, `_PER_MINUTE` and `_BURST` names under `FLUXER_PUSH_RELAY_TOKEN_BUCKET` and `FLUXER_PUSH_RELAY_SOURCE_BUCKET`, since the stack runs `push` in delivery mode. `FLUXER_STATIC_DIR`, a path inside the image. `FLUXER_DOCS_ENDPOINT`, which only the docs server reads.
+`FLUXER_MEDIA_PROXY_HOST`, `FLUXER_APP_PROXY_HOST`, `FLUXER_ADMIN_HOST` and `FLUXER_PUSH_SERVICE_HOST`, whose default already listens on every interface. `FLUXER_PUSH_SERVICE_PORT`, whose default the health check of `push` reads. `FLUXER_SVC_LISTEN_HOST` and `FLUXER_SVC_PORT`, which the health checks address. `FLUXER_SNOWFLAKES_WORKER_ID_OFFSET`, since the stack runs one snowflakes shard against its own database. `FLUXER_API_WORKER_LANE` and `FLUXER_API_WORKER_TASK`, which only the single-lane worker modes read. `FLUXER_MEDIA_PROXY_STORAGE_ROOT`, which only the local backend reads. `FLUXER_S3_BUCKET_STATIC`, which only the `static` mode of `media-proxy` reads. `FLUXER_GATEWAY_ROLE`, the `FLUXER_GATEWAY_CLUSTER_` names, `FLUXER_ERLANG_NODE_NAME` and `FLUXER_ERLANG_DIST_PORT`, since the stack runs one Gateway node. `FLUXER_GATEWAY_API_RPC_ENDPOINT`, which the Gateway derives from the internal API address. `FLUXER_SNOWFLAKE_SERVICE_SUBJECT`, `FLUXER_USERS_SERVICE_SUBJECT` and `FLUXER_GIF_SERVICE_SUBJECT`, which have to match the subjects the internal services listen on. `FLUXER_ADMIN_OAUTH_REDIRECT_URI`, which has to match what the API derives. `FLUXER_ADMIN_OAUTH_CLIENT_ID`, which has to match the admin application id built into the API. The relay-mode names of `push`, `FLUXER_PUSH_RELAY_MAX_CONCURRENT`, `FLUXER_PUSH_RELAY_MAX_BODY_BYTES`, `FLUXER_PUSH_RELAY_TRUSTED_PROXY_HOPS`, `FLUXER_PUSH_RELAY_SOURCE_BUCKET_ENABLED` and the `_ENTRIES`, `_PER_MINUTE` and `_BURST` names under `FLUXER_PUSH_RELAY_TOKEN_BUCKET` and `FLUXER_PUSH_RELAY_SOURCE_BUCKET`, since the stack runs `push` in delivery mode. `FLUXER_STATIC_DIR`, a path inside the image. `FLUXER_DOCS_ENDPOINT`, which only the docs server reads.
 
 #### Allocator and image library tuning
 

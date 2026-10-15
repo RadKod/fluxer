@@ -103,6 +103,7 @@ import {
 } from '@app/features/voice/engine/VoiceStreamWatchState';
 import {type VoiceConnectionQuality, VoiceTrackSource} from '@app/features/voice/engine/VoiceTrackSource';
 import {bindVoiceEngineV2AppAudioPreferencesSync} from '@app/features/voice/engine/v2/VoiceEngineV2AppAudioPreferencesSyncBinding';
+import {getCameraCaptureDimensions} from '@app/features/voice/engine/v2/VoiceEngineV2AppCameraResolutionPresets';
 import voiceEngineV2AppConnectionHostAdapter, {
 	type VoiceServerUpdateData,
 } from '@app/features/voice/engine/v2/VoiceEngineV2AppConnectionHostAdapter';
@@ -139,6 +140,8 @@ import {VoiceEngineV2AppStatsHostAdapter} from '@app/features/voice/engine/v2/Vo
 import VoiceEngineV2AppSubscriptionAdapter from '@app/features/voice/engine/v2/VoiceEngineV2AppSubscriptionAdapter';
 import voiceEngineV2AppVoiceStateAdapter from '@app/features/voice/engine/v2/VoiceEngineV2AppVoiceStateAdapter';
 import type {DisplayScreenShareCaptureContext} from '@app/features/voice/engine/voice_screen_share_manager/shared';
+import {resolveActiveScreenShareTarget} from '@app/features/voice/engine/voice_screen_share_manager/shared';
+import ActiveScreenShareSource from '@app/features/voice/state/ActiveScreenShareSource';
 import CallMediaPrefs from '@app/features/voice/state/CallMediaPrefs';
 import {type ChannelE2EEStatus, computeChannelE2EEStatus} from '@app/features/voice/state/ChannelE2EEStatus';
 import LocalVoiceState from '@app/features/voice/state/LocalVoiceState';
@@ -147,7 +150,9 @@ import VoiceRegionTeleport from '@app/features/voice/state/VoiceRegionTeleport';
 import VoiceSessionRestore, {type VoiceSessionRestoreSnapshot} from '@app/features/voice/state/VoiceSessionRestore';
 import VoiceSettings from '@app/features/voice/state/VoiceSettings';
 import {setNativeAudioCaptureBridgeLifecycleBridge} from '@app/features/voice/utils/NativeAudioCaptureBridge';
+import {scheduleConfiguredScreenShareMutation} from '@app/features/voice/utils/ScreenShareStartFlow';
 import {areOrderedStringArraysEqual} from '@app/features/voice/utils/StringArrayUtils';
+import {getEffectiveVideoQualityProfile} from '@app/features/voice/utils/VideoQualityEntitlement';
 import {buildVoiceParticipantIdentity} from '@app/features/voice/utils/VoiceParticipantIdentity';
 import {
 	isVoiceServerMuteActive,
@@ -183,7 +188,8 @@ import type {
 	ScreenShareCaptureOptions,
 	TrackPublishOptions,
 } from 'livekit-client';
-import {makeObservable, observableRef} from 'mobx';
+import {Track} from 'livekit-client';
+import {compareStructural, makeObservable, observableRef, reaction} from 'mobx';
 
 const logger = new Logger('MediaEngineFacade');
 
@@ -318,6 +324,7 @@ class MediaEngineFacade extends Store {
 	private voiceSessionRestoreSync: VoiceSessionRestoreSyncHandle | null = null;
 	private outputDeviceSyncDisposer: (() => void) | null = null;
 	private audioPreferencesSyncDisposer: (() => void) | null = null;
+	private videoQualitySyncDisposer: (() => void) | null = null;
 	private localAudioReconcileCoalescer: VoiceLocalAudioReconcileCoalescerSnapshot =
 		createVoiceLocalAudioReconcileCoalescerSnapshot();
 	private applyingGatewayVoiceStateEcho = false;
@@ -2289,6 +2296,74 @@ class MediaEngineFacade extends Store {
 		await voiceEngineV2AppScreenShareExecutionAdapter.toggleScreenShareFromKeybind(this.room);
 	}
 
+	private bindVideoQualitySync(room: Room): () => void {
+		let disposed = false;
+		const isCurrent = () => !disposed && room === this.room && this.connected && !this.reconnecting;
+		const disposeCameraReaction = reaction(
+			() => {
+				voiceEngineV2AppConnectionHostAdapter.getMobxSnapshot();
+				return {
+					dimensions: getCameraCaptureDimensions(VoiceSettings.cameraResolution, getEffectiveVideoQualityProfile()),
+					connected: this.connected,
+					reconnecting: this.reconnecting,
+					selfVideo: LocalVoiceState.getSelfVideo(),
+				};
+			},
+			() => {
+				if (!isCurrent()) return;
+				void voiceEngineV2AppMediaExecutionAdapter
+					.refreshCameraQuality(room)
+					.catch((error) => logger.warn('Failed to refresh active camera quality', {error}));
+			},
+			{fireImmediately: true, equals: compareStructural},
+		);
+		const refresh = async () => {
+			if (!isCurrent()) return;
+			await scheduleConfiguredScreenShareMutation(async () => {
+				if (!isCurrent() || !room.localParticipant.isScreenShareEnabled) return true;
+				const track = room.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.videoTrack;
+				if (!track) return true;
+				const previousTarget = ActiveScreenShareSource.getTarget();
+				const target = resolveActiveScreenShareTarget();
+				const sameTrack = () =>
+					isCurrent() && room.localParticipant.getTrackPublication(Track.Source.ScreenShare)?.videoTrack === track;
+				ActiveScreenShareSource.setTarget(target);
+				try {
+					const updated = await voiceEngineV2AppScreenShareExecutionAdapter.updateActiveScreenShareSettings(room, {
+						resolution: {width: target.width, height: target.height, frameRate: target.frameRate},
+						contentHint: target.contentHint,
+					});
+					if (!updated && sameTrack()) {
+						ActiveScreenShareSource.setTarget(previousTarget);
+						logger.warn('Could not update active screen share quality in place');
+					}
+					return updated;
+				} catch (error) {
+					if (sameTrack()) ActiveScreenShareSource.setTarget(previousTarget);
+					throw error;
+				}
+			});
+		};
+		const disposeReaction = reaction(
+			() => {
+				voiceEngineV2AppConnectionHostAdapter.getMobxSnapshot();
+				return {
+					profile: JSON.stringify(getEffectiveVideoQualityProfile()),
+					connected: this.connected,
+					reconnecting: this.reconnecting,
+					selfStream: LocalVoiceState.getSelfStream(),
+				};
+			},
+			() => void refresh().catch((error) => logger.warn('Failed to refresh active video quality', {error})),
+			{fireImmediately: true, equals: compareStructural},
+		);
+		return () => {
+			disposed = true;
+			disposeCameraReaction();
+			disposeReaction();
+		};
+	}
+
 	private startTracking(roomOverride?: Room | null): void {
 		const room = roomOverride ?? voiceEngineV2AppConnectionHostAdapter.room;
 		if (!room) {
@@ -2305,6 +2380,8 @@ class MediaEngineFacade extends Store {
 		this.outputDeviceSyncDisposer = bindOutputDeviceSync(room);
 		this.audioPreferencesSyncDisposer?.();
 		this.audioPreferencesSyncDisposer = this.bindAudioPreferencesSync(room);
+		this.videoQualitySyncDisposer?.();
+		this.videoQualitySyncDisposer = this.bindVideoQualitySync(room);
 		this.startAfkTracking();
 		const channelId = voiceEngineV2AppConnectionHostAdapter.channelId;
 		if (channelId) {
@@ -2329,6 +2406,8 @@ class MediaEngineFacade extends Store {
 		this.outputDeviceSyncDisposer = null;
 		this.audioPreferencesSyncDisposer?.();
 		this.audioPreferencesSyncDisposer = null;
+		this.videoQualitySyncDisposer?.();
+		this.videoQualitySyncDisposer = null;
 		this.stopAfkTracking();
 		logger.info('All tracking stopped');
 	}

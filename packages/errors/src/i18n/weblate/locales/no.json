@@ -1,5 +1,4 @@
 {
-	"account.username_selection_required": "Oppdater appen eller bruk nett- eller skrivebordsappen for å velge brukernavnet ditt.",
 	"account.communication_disabled": "Kommunikasjon er deaktivert.",
 	"account.email_verification_required": "E-postbekreftelse kreves for denne handlingen.",
 	"account.guild_verification_required": "Verifisering i fellesskapet er nødvendig.",
@@ -13,6 +12,7 @@
 	"account.too_new_for_guild": "Kontoen din er for ny til å sende meldinger i dette fellesskapet.",
 	"account.trusted_domains_wildcard_conflict": "Jokertegnet (*) kan ikke kombineres med spesifikke domener.",
 	"account.unauthorized": "Uautorisert.",
+	"account.username_selection_required": "Oppdater appen eller bruk nett- eller skrivebordsappen for å velge brukernavnet ditt.",
 	"admin_and_system.acls_must_be_non_empty": "ACL-er må ikke være tomme.",
 	"admin_and_system.admin_api_key_not_found": "API-nøkkelen for administrasjon ble ikke funnet.",
 	"admin_and_system.deletion_failed": "Vi kunne ikke slette ressursen. Prøv på nytt.",
@@ -38,6 +38,7 @@
 	"admin_and_system.response_validation_failed": "Validering av svaret mislyktes: {errors}.",
 	"admin_and_system.test_harness_disabled": "Testrammeverket er deaktivert.",
 	"admin_and_system.test_harness_forbidden": "Testrammeverket er ikke tillatt.",
+	"admin_and_system.unknown_suspicious_flag": "Ukjent flagg for mistenkelig aktivitet.",
 	"admin_and_system.update_failed": "Vi kunne ikke oppdatere ressursen. Prøv på nytt.",
 	"age_verification.already_verified": "Du har allerede fullført aldersverifisering.",
 	"application_command.bot_unavailable": "Applikasjonens bot er ikke tilgjengelig.",
@@ -156,6 +157,7 @@
 	"channels_and_guilds.afk_channel_must_be_voice": "AFK-kanalen må være en talekanal.",
 	"channels_and_guilds.all_channels_must_belong_to_guild": "Alle kanaler må tilhøre dette fellesskapet.",
 	"channels_and_guilds.animated_guild_banner_requires_feature": "Et animert fellesskapsbanner krever funksjonen ANIMATED_BANNER.",
+	"channels_and_guilds.animated_guild_icon_requires_feature": "Animerte fellesskapsikoner krever funksjonen ANIMATED_ICON.",
 	"channels_and_guilds.announcement_channel_required": "Denne handlingen er bare tilgjengelig i kunngjøringskanaler.",
 	"channels_and_guilds.bots_cannot_create_guilds": "Botter kan ikke opprette fellesskap.",
 	"channels_and_guilds.cannot_execute_on_dm": "Denne handlingen kan ikke utføres i en direktemeldingssamtale.",
@@ -429,6 +431,8 @@
 	"phone.verification_required": "Telefonbekreftelse er påkrevd.",
 	"premium_and_plans.animated_avatars_require_premium": "Animerte avatarer krever Plus.",
 	"premium_and_plans.banners_require_premium": "Bannere krever Plus.",
+	"premium_and_plans.name_styles_require_premium": "Navnestiler krever Plus.",
+	"premium_and_plans.profile_themes_require_premium": "Profiltemaer krever Plus.",
 	"premium_and_plans.bio_requires_premium_for_length": "En bio på mer enn {maxLength} tegn krever Plus.",
 	"premium_and_plans.cannot_redeem_plutonium_with_visionary": "Du kan ikke løse inn {premium_tier_name} med Visionary.",
 	"premium_and_plans.cosmetic_already_owned": "Du har allerede denne gjenstanden.",
@@ -447,6 +451,8 @@
 	"premium_and_plans.trial_unavailable": "Den gratis prøveperioden for Plus er ikke tilgjengelig akkurat nå.",
 	"premium_and_plans.visionary_required_for_discriminator": "Du må ha livstidsabonnementet Visionary for å bruke den diskriminatoren.",
 	"rate_limits.accent_color_changed_too_often": "Du har endret aksentfargen din for ofte nylig. Prøv igjen om {minutes, plural, one {# minutt} other {# minutter}}.",
+	"rate_limits.name_style_changed_too_often": "Du har endret navnestilen din for ofte nylig. Prøv igjen om {minutes, plural, one {# minutt} other {# minutter}}.",
+	"rate_limits.theme_colors_changed_too_often": "Du har endret profiltemaet ditt for ofte nylig. Prøv igjen om {minutes, plural, one {# minutt} other {# minutter}}.",
 	"rate_limits.avatar_changed_too_often": "Du har endret avataren din for ofte nylig. Prøv igjen om {minutes, plural, one {# minutt} other {# minutter}}.",
 	"rate_limits.banner_changed_too_often": "Du har endret banneret ditt for ofte nylig. Prøv igjen om {minutes, plural, one {# minutt} other {# minutter}}.",
 	"rate_limits.bio_changed_too_often": "Du har endret bioen din for ofte nylig. Prøv igjen om {minutes, plural, one {# minutt} other {# minutter}}.",
@@ -534,6 +540,7 @@
 	"usernames_and_tags.display_name_reserved_value": "Visningsnavnet kan ikke være \"everyone\" eller \"here\".",
 	"usernames_and_tags.global_name_length_invalid": "Det globale navnet må inneholde mellom {min} og {max} tegn.",
 	"usernames_and_tags.global_name_reserved_value": "Det globale navnet kan ikke være \"everyone\" eller \"here\".",
+	"usernames_and_tags.name_colors_not_readable": "Disse navnefargene er for mørke til å leses på en mørk bakgrunn. Velg en lysere farge.",
 	"usernames_and_tags.tag_already_taken": "Denne taggen er allerede tatt.",
 	"usernames_and_tags.tag_style_requires_email_sign_in": "Tagger er bare tilgjengelige når folk logger på med e-post.",
 	"usernames_and_tags.too_many_users_with_this_username": "For mange brukere har dette brukernavnet.",
@@ -560,6 +567,5 @@
 	"webhooks.service_forum_unsupported": "Denne webhooktjenesten kan ikke poste i en forum- eller mediekanal uten en `thread_id`.",
 	"webhooks.thread_name_requires_forum": "`thread_name` og `applied_tags` fungerer bare i forum- og mediekanaler.",
 	"webhooks.unknown_webhook": "Ukjent webhook.",
-	"webhooks.webhook_name_length_invalid": "Webhook-navnet må inneholde mellom {min} og {max} tegn.",
-	"admin_and_system.unknown_suspicious_flag": "Ukjent flagg for mistenkelig aktivitet."
+	"webhooks.webhook_name_length_invalid": "Webhook-navnet må inneholde mellom {min} og {max} tegn."
 }

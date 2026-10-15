@@ -22,6 +22,8 @@ interface ShopItemStageProps {
 	animateNameplate?: boolean;
 	// A bundle's shop card: every item at once instead of one view (grid only).
 	composed?: boolean;
+	// A set's own showcase (its tile and its page's bundle card): a composed bundle drawn half again as large.
+	showcase?: boolean;
 }
 
 // The stage's layout: wings anywhere in a bundle need the ultra band, only nameplates the member row.
@@ -38,6 +40,7 @@ export const ShopItemStage = observer(function ShopItemStage({
 	size,
 	animateNameplate = true,
 	composed = false,
+	showcase = false,
 }: ShopItemStageProps) {
 	const grid = size === 'grid';
 	const composition = grid && composed;
@@ -56,6 +59,7 @@ export const ShopItemStage = observer(function ShopItemStage({
 			data-type={type}
 			data-size={size}
 			data-composed={composition || undefined}
+			data-showcase={(composition && showcase) || undefined}
 			data-ultra={(composition && items.some((item) => item.type === 'avatar_ultra')) || undefined}
 			data-custom-layout={layout ? true : undefined}
 			style={
@@ -83,6 +87,7 @@ export const ShopItemStage = observer(function ShopItemStage({
 							items={items}
 							user={user ?? previewUser}
 							animate={animateNameplate}
+							ultraSize={(showcase ? ULTRA_SHOWCASE_SIZE : ULTRA_CHAT_SIZE) * BUNDLE_ULTRA_GROWTH}
 							data-flx="shop.shop-item-stage.bundle-composition"
 						/>
 					) : avatarOnly ? (
@@ -130,10 +135,17 @@ interface BundleCompositionProps {
 	items: ReadonlyArray<CosmeticItemResponse>;
 	user: User;
 	animate: boolean;
+	ultraSize: number;
 }
 
 // The avatar size of a chat message, where ultra wings have their natural size.
 const ULTRA_CHAT_SIZE = 40;
+// A set's showcase draws the wings half again as large from a larger avatar, never by scaling: the image is fetched
+// at that size and the in-front layer, sized from the avatar, stays over it.
+const ULTRA_SHOWCASE_SIZE = ULTRA_CHAT_SIZE * 1.5;
+// On a bundle card the wings are hard to make out at chat size, so they come from an avatar 30% larger, again
+// fetched at that size rather than scaled.
+const BUNDLE_ULTRA_GROWTH = 1.3;
 
 // Slot order on a bundle card: avatar items, then nameplates, then profile effects.
 const COMPOSITION_RANK: Record<CosmeticItemResponse['type'], number> = {
@@ -146,7 +158,7 @@ const COMPOSITION_RANK: Record<CosmeticItemResponse['type'], number> = {
 // Every item of a bundle at once, each worn alone in its own slot and in the app's own preview: an avatar item on the
 // avatar, a nameplate in a member row, an effect on the profile card. Two items of one type get two slots. The fewer
 // the slots, the larger each part is drawn.
-function BundleComposition({items, user, animate}: BundleCompositionProps) {
+function BundleComposition({items, user, animate, ultraSize}: BundleCompositionProps) {
 	const ordered = [...items].sort((a, b) => COMPOSITION_RANK[a.type] - COMPOSITION_RANK[b.type]);
 	return (
 		<div
@@ -157,14 +169,19 @@ function BundleComposition({items, user, animate}: BundleCompositionProps) {
 		>
 			{ordered.map((item) => (
 				<div key={item.id} className={styles.compositionSlot} data-flx="shop.shop-item-stage.composition-slot">
-					<CompositionPart item={item} user={user} animate={animate} />
+					<CompositionPart item={item} user={user} animate={animate} ultraSize={ultraSize} />
 				</div>
 			))}
 		</div>
 	);
 }
 
-function CompositionPart({item, user, animate}: {item: CosmeticItemResponse; user: User; animate: boolean}) {
+function CompositionPart({
+	item,
+	user,
+	animate,
+	ultraSize,
+}: Omit<BundleCompositionProps, 'items'> & {item: CosmeticItemResponse}) {
 	const wearer = previewUserFor(user, item);
 	switch (item.type) {
 		case 'nameplate':
@@ -191,14 +208,18 @@ function CompositionPart({item, user, animate}: {item: CosmeticItemResponse; use
 				</div>
 			);
 	}
-	// Ultra wings at their natural size, exactly as in chat (a 40 px avatar on the compact surface), never scaled: the
-	// card makes room for them.
+	// Ultra wings at their natural size on the compact surface (a chat avatar, or the showcase's larger one), never
+	// scaled: the card makes room for them.
 	if (item.type === 'avatar_ultra') {
 		return (
-			<div className={styles.compositionUltra} data-flx="shop.shop-item-stage.composition-ultra">
+			<div
+				className={styles.compositionUltra}
+				style={{'--ultra-avatar-size': remFromPx(ultraSize)} as CSSProperties}
+				data-flx="shop.shop-item-stage.composition-ultra"
+			>
 				<Avatar
 					user={wearer}
-					size={ULTRA_CHAT_SIZE}
+					size={ultraSize}
 					decorationSurface="compact"
 					forceAnimate={animate}
 					data-flx="shop.shop-item-stage.composition-ultra-image"

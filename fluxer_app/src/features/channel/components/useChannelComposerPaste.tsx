@@ -81,6 +81,7 @@ export function useChannelComposerPaste({
 					ModalCommands.push(
 						modal(() => (
 							<FileSizeTooLargeModal
+								channelId={channel.id}
 								oversizedFileCount={result.oversizedFileCount}
 								data-flx="channel.use-channel-composer-paste.handle-paste-exceeds-limit.file-size-too-large-modal"
 							/>
@@ -115,6 +116,7 @@ export function useChannelComposerPaste({
 					ModalCommands.push(
 						modal(() => (
 							<FileSizeTooLargeModal
+								channelId={channel.id}
 								oversizedFileCount={result.oversizedFileCount}
 								data-flx="channel.use-channel-composer-paste.handle-paste-files.file-size-too-large-modal"
 							/>

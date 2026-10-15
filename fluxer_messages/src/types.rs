@@ -282,6 +282,13 @@ pub struct ApiCosmeticAssetData {
     pub item_id: String,
 }
 
+/// Micup: the Plus name style, a font id and one solid colour or two gradient stops.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ApiNameStyle {
+    pub font_id: i32,
+    pub colors: Vec<i32>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApiUserPartialResponse {
     pub id: String,
@@ -301,6 +308,7 @@ pub struct ApiUserPartialResponse {
     pub avatar_decoration_data: Option<ApiCosmeticAssetData>,
     pub avatar_ultra_data: Option<ApiCosmeticAssetData>,
     pub nameplate_data: Option<ApiCosmeticAssetData>,
+    pub name_style: Option<ApiNameStyle>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -900,6 +908,7 @@ mod tests {
             avatar_decoration_data: None,
             avatar_ultra_data: None,
             nameplate_data: None,
+            name_style: None,
         };
         ApiMessageResponse {
             id: "2".to_string(),

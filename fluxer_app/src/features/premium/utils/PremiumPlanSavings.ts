@@ -22,8 +22,3 @@ export function planSavingsPercent(
 	const percent = Math.floor(((whole - cents) * 100) / whole);
 	return percent > 0 ? percent : null;
 }
-
-// The plan card's picture: the year has its own, the shorter packages share the month's.
-export function planArt(months: 1 | 3 | 12): 'month' | 'year' {
-	return months === 12 ? 'year' : 'month';
-}

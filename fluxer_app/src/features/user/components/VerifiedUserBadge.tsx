@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import styles from '@app/features/guild/components/GuildBadge.module.css';
 import {VerifiedBadgeIcon} from '@app/features/ui/components/icons/VerifiedBadgeIcon';
 import {Tooltip} from '@app/features/ui/tooltip/Tooltip';
+import styles from '@app/features/user/components/VerifiedUserBadge.module.css';
 import type {User} from '@app/features/user/models/User';
 import {msg} from '@lingui/core/macro';
 import {useLingui} from '@lingui/react/macro';
@@ -36,7 +36,7 @@ export function VerifiedUserBadge({user, size = 16, className, 'data-flx': dataF
 			>
 				<VerifiedBadgeIcon
 					size={size}
-					className={styles.badgeOnLightSurface}
+					className={styles.badge}
 					data-flx="user.verified-user-badge.verified-badge-icon"
 				/>
 			</span>
